@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { forumCategories } from '@/lib/forums-data';
 import { forumTopicsData, Topic } from '@/lib/forum-topics-data';
 import { MessageCircle, Eye } from 'lucide-react';
+import { LocalTopics } from '@/components/features/LocalTopics';
 
 interface ForumPageProps {
   params: Promise<{ categorySlug: string; forumSlug: string }>;
@@ -39,34 +40,7 @@ export default async function ForumPage({ params }: ForumPageProps) {
         </Link>
       </div>
 
-      {topics.length === 0 ? (
-        <p className="text-[var(--clay-500)] dark:text-[var(--clay-400)]">No topics yet in this forum. Be the first to create one!</p>
-      ) : (
-        <div className="space-y-4">
-          {topics.map((topic) => (
-            <Card key={topic.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-4">
-                <Link href={`/forums/${categorySlug}/${forumSlug}/${topic.slug}`} passHref>
-                  <h2 className="text-xl font-semibold text-[var(--terracotta)] hover:text-[var(--terracotta-light)] dark:text-[var(--terracotta-light)] dark:hover:text-[var(--clay-200)] cursor-pointer">
-                    {topic.title}
-                  </h2>
-                </Link>
-                <p className="text-sm text-[var(--clay-600)] dark:text-[var(--clay-300)] mt-1">
-                  Started by {topic.author.name} - Last activity: {topic.lastActivity}
-                </p>
-                <div className="flex items-center space-x-4 text-sm text-[var(--clay-500)] dark:text-[var(--clay-400)] mt-2">
-                  <span className="flex items-center">
-                    <MessageCircle className="w-4 h-4 mr-1" /> {topic.replies} replies
-                  </span>
-                  <span className="flex items-center">
-                    <Eye className="w-4 h-4 mr-1" /> {topic.views} views
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      <LocalTopics categorySlug={categorySlug} forumSlug={forumSlug} fallbackTopics={topics} />
     </div>
   );
 }

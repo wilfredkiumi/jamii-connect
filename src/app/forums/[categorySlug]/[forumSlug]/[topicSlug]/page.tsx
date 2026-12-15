@@ -9,6 +9,7 @@ import { ThumbsUp, ThumbsDown, MessageCircle, ArrowLeft } from 'lucide-react';
 import { forumTopicsData, Topic, Post } from '@/lib/forum-topics-data';
 import { forumCategories } from '@/lib/forums-data';
 import { Badge } from '@/components/ui/badge'
+import { LocalTopicLoader } from '@/components/features/LocalTopicLoader';
 
 interface TopicPageProps {
   params: Promise<{ categorySlug: string; forumSlug: string; topicSlug: string }>;
@@ -31,7 +32,15 @@ export default async function TopicPage({ params }: TopicPageProps) {
   const topic = topicsInForum.find((t) => t.slug === topicSlug);
 
   if (!topic) {
-    notFound();
+    // Not in mock data — try the client-side loader (reads localStorage).
+    return (
+      <LocalTopicLoader
+        categorySlug={categorySlug}
+        forumSlug={forumSlug}
+        topicSlug={topicSlug}
+        forumName={forum.name}
+      />
+    );
   }
 
   return (

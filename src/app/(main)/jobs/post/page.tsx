@@ -203,15 +203,28 @@ export default function PostJobPage() {
         return
       }
 
-      // Here you would submit to Supabase
-      // const { data, error } = await supabase.from('jobs').insert([formData])
-      
+      const payload = {
+        ...formData,
+        salary_min: formData.salary_min ? Number(formData.salary_min) : null,
+        salary_max: formData.salary_max ? Number(formData.salary_max) : null,
+        expires_at: formData.expires_at || null,
+      }
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.error || 'Failed to post job')
+      }
+
       toast.success('Job posted successfully!')
       router.push('/jobs')
-      
+
     } catch (error) {
       console.error('Error posting job:', error)
-      toast.error('Failed to post job')
+      toast.error(error instanceof Error ? error.message : 'Failed to post job')
     } finally {
       setLoading(false)
     }
