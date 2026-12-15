@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { updateProfile, getProfileWithStats } from '@/lib/db/profiles';

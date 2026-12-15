@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { listEvents, createEvent } from '@/lib/db/events';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
