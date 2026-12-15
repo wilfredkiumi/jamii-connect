@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import PostCard from '@/components/features/PostCard'
 import JobCard from '@/components/features/JobCard'
 import EventCard from '@/components/features/EventCard'
+import InviteCard from '@/components/features/InviteCard'
 import {
   Select,
   SelectContent,
@@ -120,8 +121,9 @@ export default function DashboardPage() {
   }
 
   const countries = [
-    'Kenya', 'Nigeria', 'Ghana', 'South Africa', 'Ethiopia', 'Uganda', 'Tanzania',
-    'United Kingdom', 'United States', 'Canada', 'Australia', 'Germany', 'France'
+    'United Kingdom', 'United States', 'Nigeria', 'Kenya', 'Ghana', 'South Africa',
+    'Ethiopia', 'Uganda', 'Tanzania', 'Somalia', 'Zimbabwe', 'Sierra Leone',
+    'Canada', 'Australia', 'Germany', 'France', 'Netherlands', 'Sweden'
   ]
 
   const categories = [
@@ -203,6 +205,9 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Invite friends */}
+      <InviteCard />
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

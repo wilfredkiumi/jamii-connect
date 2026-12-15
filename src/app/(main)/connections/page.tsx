@@ -245,7 +245,7 @@ export default function ConnectionsPage() {
           Your Network
         </h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Connect with fellow Kenyans around the world. Build relationships, share experiences, and grow together.
+          Connect with the African & Caribbean diaspora around the world. Build relationships, share experiences, and grow together.
         </p>
         
         {/* Stats */}
@@ -316,10 +316,19 @@ export default function ConnectionsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Countries</SelectItem>
-            <SelectItem value="kenya">🇰🇪 Kenya</SelectItem>
-            <SelectItem value="united states">🇺🇸 United States</SelectItem>
             <SelectItem value="united kingdom">🇬🇧 United Kingdom</SelectItem>
+            <SelectItem value="united states">🇺🇸 United States</SelectItem>
+            <SelectItem value="ireland">🇮🇪 Ireland</SelectItem>
             <SelectItem value="canada">🇨🇦 Canada</SelectItem>
+            <SelectItem value="kenya">🇰🇪 Kenya</SelectItem>
+            <SelectItem value="nigeria">🇳🇬 Nigeria</SelectItem>
+            <SelectItem value="ghana">🇬🇭 Ghana</SelectItem>
+            <SelectItem value="uganda">🇺🇬 Uganda</SelectItem>
+            <SelectItem value="tanzania">🇹🇿 Tanzania</SelectItem>
+            <SelectItem value="jamaica">🇯🇲 Jamaica</SelectItem>
+            <SelectItem value="trinidad and tobago">🇹🇹 Trinidad & Tobago</SelectItem>
+            <SelectItem value="barbados">🇧🇧 Barbados</SelectItem>
+            <SelectItem value="guyana">🇬🇾 Guyana</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -355,7 +364,7 @@ export default function ConnectionsPage() {
                   No connections yet
                 </h3>
                 <p className="text-muted-foreground mb-4">
-                  Start building your network by connecting with fellow Kenyans
+                  Start building your network by connecting with the diaspora
                 </p>
                 <Button className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]">
                   Find People to Connect

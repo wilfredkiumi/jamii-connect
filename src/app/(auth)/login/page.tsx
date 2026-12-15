@@ -50,8 +50,8 @@ export default function LoginPage() {
             Welcome back to Jamii Connect
           </h1>
           <p className="text-[var(--clay-200)] text-lg leading-relaxed">
-            Your home away from home. Reconnect with the Kenyan community in the UK,
-            share experiences, and grow together.
+            Your home away from home. Reconnect with your African &amp; Caribbean diaspora
+            community, share experiences, and grow together.
           </p>
           <div className="pt-8 border-t border-[var(--clay-800)]">
             <p className="text-[var(--clay-300)] text-sm italic">

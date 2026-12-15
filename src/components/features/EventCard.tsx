@@ -310,17 +310,23 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
             </Button>
 
             {canRSVP ? (
-              <Button
-                size="sm"
-                className={`${
-                  isAttending
-                    ? 'bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white'
-                    : 'bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white'
-                }`}
-                onClick={handleRSVP}
-              >
-                {isAttending ? 'Going' : 'RSVP'}
-              </Button>
+              event.is_free ? (
+                <Button
+                  size="sm"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                  onClick={handleRSVP}
+                >
+                  {isAttending ? 'Going' : 'RSVP'}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                  asChild
+                >
+                  <Link href={`/events/${event.id}?buy=1`}>Buy Tickets</Link>
+                </Button>
+              )
             ) : (
               <Button size="sm" disabled>
                 {isEventFull ? 'Event Full' : eventStatus.status === 'past' ? 'Event Ended' : 'Ongoing'}

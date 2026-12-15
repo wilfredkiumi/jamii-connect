@@ -69,7 +69,11 @@ export async function listServices(options?: {
      FROM services s
      JOIN profiles pr ON s.provider_id = pr.id
      ${where}
-     ORDER BY s.is_verified DESC, s.created_at DESC
+     ORDER BY
+       s.is_featured DESC NULLS LAST,
+       CASE WHEN s.is_featured AND s.featured_until >= NOW() THEN 0 ELSE 1 END,
+       s.is_verified DESC,
+       s.created_at DESC
      LIMIT $${i++} OFFSET $${i}`,
     params
   );

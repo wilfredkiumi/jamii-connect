@@ -348,11 +348,18 @@ function SearchPageContent() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Countries</SelectItem>
-            <SelectItem value="kenya">🇰🇪 Kenya</SelectItem>
             <SelectItem value="united kingdom">🇬🇧 United Kingdom</SelectItem>
             <SelectItem value="united states">🇺🇸 United States</SelectItem>
+            <SelectItem value="ireland">🇮🇪 Ireland</SelectItem>
             <SelectItem value="canada">🇨🇦 Canada</SelectItem>
             <SelectItem value="nigeria">🇳🇬 Nigeria</SelectItem>
+            <SelectItem value="ghana">🇬🇭 Ghana</SelectItem>
+            <SelectItem value="kenya">🇰🇪 Kenya</SelectItem>
+            <SelectItem value="uganda">🇺🇬 Uganda</SelectItem>
+            <SelectItem value="tanzania">🇹🇿 Tanzania</SelectItem>
+            <SelectItem value="jamaica">🇯🇲 Jamaica</SelectItem>
+            <SelectItem value="trinidad and tobago">🇹🇹 Trinidad & Tobago</SelectItem>
+            <SelectItem value="barbados">🇧🇧 Barbados</SelectItem>
           </SelectContent>
         </Select>
 
@@ -418,7 +425,7 @@ function SearchPageContent() {
                 Start Your Search
               </h3>
               <p className="text-muted-foreground">
-                Search for people, jobs, events, services, and posts in the Kenyan diaspora community
+                Search for people, jobs, events, services, and posts in the African & Caribbean diaspora community
               </p>
             </CardContent>
           </Card>

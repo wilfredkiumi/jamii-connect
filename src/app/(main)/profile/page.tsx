@@ -142,18 +142,24 @@ export default function ProfilePage() {
   }
 
   const countries = [
-    'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan',
-    'United States', 'United Kingdom', 'Canada', 'Australia', 'Germany', 'France', 'Netherlands', 'Sweden'
+    'United Kingdom', 'United States', 'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan',
+    'Nigeria', 'Ghana', 'South Africa', 'Ethiopia', 'Somalia', 'Zimbabwe', 'Sierra Leone',
+    'Canada', 'Australia', 'Germany', 'France', 'Netherlands', 'Sweden'
   ]
 
   const heritageCountries = [
-    'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan', 'Ethiopia', 'Somalia'
+    'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan', 'Ethiopia', 'Somalia',
+    'Nigeria', 'Ghana', 'South Africa', 'Zimbabwe', 'Sierra Leone', 'DR Congo', 'Cameroon',
+    'Jamaica', 'Trinidad & Tobago', 'Barbados', 'Guyana'
   ]
 
   const getCountryFlag = (country: string) => {
     const countryFlags: { [key: string]: string } = {
       'Kenya': '🇰🇪', 'Uganda': '🇺🇬', 'Tanzania': '🇹🇿', 'Rwanda': '🇷🇼', 'Burundi': '🇧🇮',
       'South Sudan': '🇸🇸', 'Ethiopia': '🇪🇹', 'Somalia': '🇸🇴',
+      'Nigeria': '🇳🇬', 'Ghana': '🇬🇭', 'South Africa': '🇿🇦', 'Zimbabwe': '🇿🇼',
+      'Sierra Leone': '🇸🇱', 'DR Congo': '🇨🇩', 'Cameroon': '🇨🇲',
+      'Jamaica': '🇯🇲', 'Trinidad & Tobago': '🇹🇹', 'Barbados': '🇧🇧', 'Guyana': '🇬🇾',
       'United States': '🇺🇸', 'United Kingdom': '🇬🇧', 'Canada': '🇨🇦',
       'Australia': '🇦🇺', 'Germany': '🇩🇪', 'France': '🇫🇷', 'Netherlands': '🇳🇱', 'Sweden': '🇸🇪'
     }

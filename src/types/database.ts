@@ -15,6 +15,10 @@ export type EventType = 'conference' | 'workshop' | 'networking' | 'cultural' | 
 export type ConnectionStatus = 'pending' | 'accepted' | 'declined';
 export type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected';
 export type AttendanceStatus = 'attending' | 'maybe' | 'not_attending';
+export type AccountType = 'individual' | 'business';
+export type JobTier = 'standard' | 'featured';
+export type PaymentProductType = 'event_ticket' | 'featured_service' | 'featured_job';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
 export interface Profile {
   id: string;
@@ -42,6 +46,8 @@ export interface Profile {
   is_seeking_mentorship: boolean;
   is_verified: boolean;
   is_public_profile: boolean;
+  account_type: AccountType;
+  stripe_customer_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -121,6 +127,8 @@ export interface Job {
   is_diaspora_friendly: boolean;
   visa_sponsorship: boolean;
   is_active: boolean;
+  tier: JobTier;
+  featured_until: string | null;
   views_count: number;
   applications_count: number;
   /** Job listings are surfaced in the UI as "posted <created_at>". */
@@ -173,6 +181,8 @@ export interface Service {
   is_verified: boolean;
   rating: number;
   review_count: number;
+  is_featured: boolean;
+  featured_until: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -197,4 +207,32 @@ export interface Connection {
  */
 export interface ConnectionWithProfile extends Connection {
   profile: AuthorSummary;
+}
+
+/** Stripe Checkout session record for paid event tickets and featured listings. */
+export interface Payment {
+  id: string;
+  stripe_checkout_session_id: string;
+  stripe_payment_intent_id: string | null;
+  stripe_customer_id: string | null;
+  profile_id: string;
+  product_type: PaymentProductType;
+  reference_id: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  created_at: string;
+  paid_at: string | null;
+}
+
+/** Paid ticket for an event, created after a Checkout Session is paid. */
+export interface EventTicket {
+  id: string;
+  event_id: string;
+  profile_id: string;
+  payment_id: string | null;
+  quantity: number;
+  amount_paid: number;
+  currency: string;
+  created_at: string;
 }

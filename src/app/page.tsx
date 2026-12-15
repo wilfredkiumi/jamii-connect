@@ -1,17 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, MapPin, Users, Briefcase, Calendar, Handshake } from 'lucide-react'
-
-const communities = [
-  { name: 'Kenyan', flag: '🇰🇪', members: '2.4k' },
-  { name: 'Nigerian', flag: '🇳🇬', members: '3.1k' },
-  { name: 'Ghanaian', flag: '🇬🇭', members: '1.8k' },
-  { name: 'Zimbabwean', flag: '🇿🇼', members: '900' },
-  { name: 'South African', flag: '🇿🇦', members: '1.2k' },
-  { name: 'Somali', flag: '🇸🇴', members: '1.5k' },
-  { name: 'Ugandan', flag: '🇺🇬', members: '780' },
-  { name: 'Caribbean', flag: '🇯🇲', members: '2.8k' },
-]
+import CommunityStrip from '@/components/landing/CommunityStrip'
 
 const ukCities = [
   { name: 'London', count: '4,200+' },
@@ -25,9 +15,9 @@ const ukCities = [
 const recentActivity = [
   {
     type: 'connection',
-    text: 'Amina just connected with 3 Kenyans in Bristol — "feels like home already"',
+    text: 'Amina just connected with 3 diaspora members in Bristol — "feels like home already"',
     time: '20m ago',
-    community: '🇰🇪',
+    community: '🌍',
   },
   {
     type: 'event',
@@ -59,7 +49,7 @@ export default function LandingPage() {
             {/* Left — Message */}
             <div>
               <p className="text-[var(--gold-light)] font-medium text-sm uppercase tracking-widest mb-6">
-                For diaspora communities in the UK
+                For the African &amp; Caribbean diaspora
               </p>
               <h1 className="text-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl mb-6">
                 Your people are
@@ -67,9 +57,9 @@ export default function LandingPage() {
                 <span className="text-[var(--terracotta-light)]">already here.</span>
               </h1>
               <p className="text-lg text-[var(--clay-300)] max-w-lg mb-10 leading-relaxed">
-                Find people from your hometown, your university, your field — in your UK city.
+                Find people from your hometown, your university, your field — in your city.
                 Share experiences, attend events, help each other settle. One platform for every
-                African and Caribbean community in Britain.
+                African and Caribbean diaspora community.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
@@ -135,28 +125,10 @@ export default function LandingPage() {
               Find your community
             </h2>
             <p className="text-[var(--clay-500)] text-sm mt-2 sm:mt-0">
-              8 active diaspora communities and growing
+              12 active diaspora communities and growing
             </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-            {communities.map((community) => (
-              <Link
-                key={community.name}
-                href={`/communities/${community.name.toLowerCase()}`}
-                className="group flex flex-col items-center p-4 rounded-xl border border-[var(--clay-200)] bg-white hover:border-[var(--terracotta)]/30 hover:shadow-md transition-all duration-200"
-              >
-                <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">
-                  {community.flag}
-                </span>
-                <span className="text-sm font-medium text-[var(--clay)] text-center">
-                  {community.name}
-                </span>
-                <span className="text-xs text-[var(--clay-500)] mt-0.5">
-                  {community.members}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <CommunityStrip />
         </div>
       </section>
 
@@ -254,10 +226,10 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
             <div>
               <h2 className="text-display text-3xl sm:text-4xl text-[var(--clay)] mb-3">
-                Across the UK
+                Across the UK — and beyond
               </h2>
               <p className="text-[var(--clay-600)] text-lg">
-                Your city, your people. Community is local.
+                Your city, your people. Community is local. Launching in the UK, with the US and Europe to follow.
               </p>
             </div>
             <Link
@@ -299,7 +271,7 @@ export default function LandingPage() {
               </p>
               <footer className="text-sm">
                 <span className="font-semibold text-[var(--clay)]">James O.</span>
-                <span className="text-[var(--clay-500)]"> · Kenyan, Software Engineer, London</span>
+                <span className="text-[var(--clay-500)]"> · Software Engineer, London</span>
               </footer>
             </blockquote>
 
@@ -340,7 +312,7 @@ export default function LandingPage() {
             people are.
           </h2>
           <p className="text-[var(--clay-300)] text-lg mb-10 max-w-xl mx-auto">
-            Join thousands of diaspora community members building lives in the UK — together.
+            Join thousands of diaspora community members building lives abroad — together.
             Free to join. Always will be.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

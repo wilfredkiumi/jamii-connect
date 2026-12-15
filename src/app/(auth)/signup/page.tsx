@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { signUpUser } from '@/lib/amplify/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,13 +11,37 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
-export default function SignUpPage() {
+function SignUpForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const refCode = searchParams.get('ref')
+
+  // Persist the invite code so it survives the email-verification round trip.
+  useEffect(() => {
+    if (refCode) {
+      sessionStorage.setItem('invite_ref', refCode)
+    }
+  }, [refCode])
+
+  const claimInvitation = async () => {
+    const code = refCode || sessionStorage.getItem('invite_ref')
+    if (!code) return
+    try {
+      await fetch('/api/invitations/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      sessionStorage.removeItem('invite_ref')
+    } catch {
+      // Non-fatal: the user still signed up successfully.
+    }
+  }
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -27,6 +51,7 @@ export default function SignUpPage() {
       const { userId, isSignUpComplete, nextStep } = await signUpUser(email, password, firstName, lastName)
 
       if (isSignUpComplete) {
+        await claimInvitation()
         toast.success('Account created successfully! Welcome to Jamii Connect.')
         router.push('/dashboard')
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {
@@ -55,8 +80,8 @@ export default function SignUpPage() {
             Karibu! Join the community
           </h1>
           <p className="text-[var(--clay-200)] text-lg leading-relaxed">
-            Become part of a vibrant network of Kenyans in the UK. Find events,
-            connect with professionals, and stay rooted in your heritage.
+            Become part of a vibrant network of African &amp; Caribbean diaspora communities.
+            Find events, connect with professionals, and stay rooted in your heritage.
           </p>
           <div className="pt-8 border-t border-[var(--clay-800)]">
             <p className="text-[var(--clay-300)] text-sm italic">
@@ -81,7 +106,7 @@ export default function SignUpPage() {
               Create your account
             </h2>
             <p className="text-[var(--clay-600)]">
-              Connect with the Kenyan community in the UK
+              Join the African &amp; Caribbean diaspora community
             </p>
           </div>
 
@@ -175,5 +200,13 @@ export default function SignUpPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignUpForm />
+    </Suspense>
   )
 }

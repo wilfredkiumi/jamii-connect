@@ -93,3 +93,18 @@ export const respondToConnection = <T>(id: string, status: 'accepted' | 'decline
 export const getUserProfile = <T>() => request<T>('/api/profile');
 export const updateUserProfile = <T>(updates: unknown) =>
   request<T>('/api/profile', { method: 'PATCH', body: JSON.stringify(updates) });
+
+// Stripe checkout — creates a Checkout Session and returns the Stripe-hosted URL.
+export const createCheckoutSession = (input: {
+  product_type: 'event_ticket' | 'featured_service' | 'featured_job';
+  reference_id: string;
+  quantity?: number;
+}) =>
+  request<{ url: string }>('/api/stripe/checkout', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+
+// Stripe customer portal — view past payments / update payment methods.
+export const createPortalSession = () =>
+  request<{ url: string }>('/api/stripe/portal', { method: 'POST' });

@@ -88,20 +88,24 @@ export async function listJobs(options?: {
 
   params.push(limit, offset);
   return query<Job>(
-    `SELECT * FROM jobs ${where} ORDER BY created_at DESC LIMIT $${i++} OFFSET $${i}`,
+    `SELECT * FROM jobs ${where}
+     ORDER BY
+       CASE WHEN tier = 'featured' AND featured_until >= NOW() THEN 0 ELSE 1 END,
+       created_at DESC
+     LIMIT $${i++} OFFSET $${i}`,
     params
   );
 }
 
-export async function createJob(data: Omit<Job, 'id' | 'views_count' | 'applications_count' | 'created_at'>): Promise<Job> {
+export async function createJob(data: Omit<Job, 'id' | 'views_count' | 'applications_count' | 'created_at' | 'featured_until'>): Promise<Job> {
   const rows = await query<Job>(
     `INSERT INTO jobs (
       posted_by, title, company, company_logo, location, country,
       job_type, work_type, salary_min, salary_max, currency, description,
       requirements, benefits, skills, experience_level, company_size,
       industry, application_url, application_email, is_diaspora_friendly,
-      visa_sponsorship, is_active, expires_at
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
+      visa_sponsorship, is_active, expires_at, tier
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
     RETURNING *`,
     [
       data.posted_by, data.title, data.company, data.company_logo,
@@ -111,6 +115,7 @@ export async function createJob(data: Omit<Job, 'id' | 'views_count' | 'applicat
       data.company_size, data.industry, data.application_url,
       data.application_email, data.is_diaspora_friendly,
       data.visa_sponsorship, data.is_active, data.expires_at,
+      data.tier ?? 'standard',
     ]
   );
   return rows[0];

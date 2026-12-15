@@ -32,7 +32,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listServices, searchServices } from '@/lib/api/client'
+import { getUserProfile, listServices, searchServices, createCheckoutSession } from '@/lib/api/client'
 import type { ServiceWithProvider as Service, Profile } from '@/types/database'
 
 // full_name is nullable in the profiles table.
@@ -175,6 +175,38 @@ export default function ServicesPage() {
       />
     ))
   }
+
+  const isServiceFeatured = (service: Service) =>
+    service.is_featured && service.featured_until !== null && new Date(service.featured_until) >= new Date()
+
+  const handleFeatureService = async (service: Service) => {
+    try {
+      const { data, error } = await createCheckoutSession({
+        product_type: 'featured_service',
+        reference_id: service.id,
+      })
+      if (error || !data?.url) {
+        throw error ?? new Error('Failed to start checkout')
+      }
+      window.location.href = data.url
+    } catch (err) {
+      console.error('Checkout error:', err)
+      toast.error('Could not start checkout. Please try again.')
+    }
+  }
+
+  // Show confirmation toast when returning from Stripe checkout
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get('checkout')
+    if (status === 'featured') {
+      toast.success('Your listing is now featured for 7 days!')
+    } else if (status === 'cancelled') {
+      toast.info('Checkout cancelled.')
+    }
+    if (status) {
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [])
 
   if (loading) {
     return (
@@ -337,6 +369,12 @@ export default function ServicesPage() {
                             {service.is_verified && (
                               <Verified className="h-5 w-5 text-[var(--terracotta)]" />
                             )}
+                            {isServiceFeatured(service) && (
+                              <Badge className="bg-[var(--terracotta)] text-white flex items-center gap-1">
+                                <TrendingUp className="h-3 w-3" />
+                                Featured
+                              </Badge>
+                            )}
                           </div>
                           
                           <div className="flex items-center space-x-2 mb-2">
@@ -414,6 +452,15 @@ export default function ServicesPage() {
                                 <ExternalLink className="h-4 w-4" />
                                 <span>Website</span>
                               </a>
+                            )}
+                            {user && service.provider_id === user.id && !isServiceFeatured(service) && (
+                              <button
+                                onClick={() => handleFeatureService(service)}
+                                className="flex items-center space-x-1 text-[var(--terracotta)] hover:underline"
+                              >
+                                <TrendingUp className="h-4 w-4" />
+                                <span>Feature this listing (£15 / 7 days)</span>
+                              </button>
                             )}
                           </div>
                         </div>

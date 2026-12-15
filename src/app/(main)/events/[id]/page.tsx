@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { EventWithOrganizer as Event } from '@/types/database'
-import { getEvent } from '@/lib/api/client'
+import { getEvent, createCheckoutSession } from '@/lib/api/client'
 
 const organizerName = (e: Event) => e.organizer.full_name ?? 'Community member'
 
@@ -42,6 +42,20 @@ export default function EventDetailPage() {
       loadEvent(params.id as string)
     }
   }, [params.id])
+
+  // Show confirmation toast when returning from Stripe checkout
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get('checkout')
+    if (status === 'paid') {
+      toast.success('Payment received! Your ticket is confirmed — check your email.')
+    } else if (status === 'cancelled') {
+      toast.info('Checkout cancelled.')
+    }
+    if (status) {
+      // Clean the query param without reloading
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [])
 
   const loadEvent = async (eventId: string) => {
     try {
@@ -109,6 +123,24 @@ export default function EventDetailPage() {
       window.open(event.registration_url, '_blank')
     } else {
       handleRSVP()
+    }
+  }
+
+  const handleBuyTickets = async () => {
+    if (!event) return
+    try {
+      const { data, error } = await createCheckoutSession({
+        product_type: 'event_ticket',
+        reference_id: event.id,
+        quantity: 1,
+      })
+      if (error || !data?.url) {
+        throw error ?? new Error('Failed to start checkout')
+      }
+      window.location.href = data.url
+    } catch (err) {
+      console.error('Checkout error:', err)
+      toast.error('Could not start checkout. Please try again.')
     }
   }
 
@@ -354,12 +386,21 @@ export default function EventDetailPage() {
 
               <div className="space-y-2">
                 {canRSVP ? (
-                  <Button 
-                    onClick={handleRegister}
-                    className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
-                  >
-                    {event.registration_url ? 'Register Now' : (isAttending ? 'Going' : 'RSVP')}
-                  </Button>
+                  event.is_free ? (
+                    <Button 
+                      onClick={handleRegister}
+                      className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                    >
+                      {event.registration_url ? 'Register Now' : (isAttending ? 'Going' : 'RSVP')}
+                    </Button>
+                  ) : (
+                    <Button 
+                      onClick={handleBuyTickets}
+                      className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                    >
+                      Buy Tickets — {formatPrice()}
+                    </Button>
+                  )
                 ) : (
                   <Button disabled className="w-full">
                     {isEventFull ? 'Event Full' : eventStatus.status === 'past' ? 'Event Ended' : 'Event Ongoing'}

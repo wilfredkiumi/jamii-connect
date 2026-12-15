@@ -20,7 +20,7 @@ export const forumCategories: ForumCategory[] = [
     id: 'general',
     name: 'General Discussions',
     slug: 'general',
-    description: 'Discussions about general topics relevant to the Kenyan diaspora.',
+    description: 'Discussions about general topics relevant to the African & Caribbean diaspora.',
     forums: [
       {
         id: 'introductions',
@@ -76,7 +76,7 @@ export const forumCategories: ForumCategory[] = [
     id: 'culture-community',
     name: 'Culture & Community',
     slug: 'culture-community',
-    description: 'Celebrating Kenyan culture and community events.',
+    description: 'Celebrating African & Caribbean culture and community events.',
     forums: [
       {
         id: 'events-meetups',
@@ -90,7 +90,7 @@ export const forumCategories: ForumCategory[] = [
         id: 'food-recipes',
         name: 'Food & Recipes',
         slug: 'food-recipes',
-        description: 'Share your favorite Kenyan recipes and discuss local eateries.',
+        description: 'Share your favorite African & Caribbean recipes and discuss local eateries.',
         postCount: 95,
         lastActivity: '4 hours ago',
       },

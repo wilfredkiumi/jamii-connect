@@ -37,10 +37,11 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Communities</h3>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/communities/kenyan" className="hover:text-white transition-colors">🇰🇪 Kenyan</Link></li>
               <li><Link href="/communities/nigerian" className="hover:text-white transition-colors">🇳🇬 Nigerian</Link></li>
               <li><Link href="/communities/ghanaian" className="hover:text-white transition-colors">🇬🇭 Ghanaian</Link></li>
-              <li><Link href="/communities/caribbean" className="hover:text-white transition-colors">🇯🇲 Caribbean</Link></li>
+              <li><Link href="/communities/kenyan" className="hover:text-white transition-colors">🇰🇪 Kenyan</Link></li>
+              <li><Link href="/communities/jamaican" className="hover:text-white transition-colors">🇯🇲 Jamaican</Link></li>
+              <li><Link href="/communities/caribbean" className="hover:text-white transition-colors">🇹🇹 Caribbean</Link></li>
               <li><Link href="/communities" className="text-[var(--terracotta-light)] hover:text-[var(--terracotta)] transition-colors">View all →</Link></li>
             </ul>
           </div>

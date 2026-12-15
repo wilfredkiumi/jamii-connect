@@ -30,7 +30,7 @@ export const resources: Resource[] = [
   {
     id: 'job-search-strategy',
     title: 'Effective Job Search Strategies in the UK',
-    description: 'Tips and strategies for Kenyans seeking employment in the UK market.',
+    description: 'Tips and strategies for diaspora professionals seeking employment in the UK market.',
     category: 'Employment',
     link: 'https://www.example.com/job-search-strategy',
     type: 'link',

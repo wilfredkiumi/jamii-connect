@@ -26,7 +26,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listJobs, searchJobs } from '@/lib/api/client'
+import { getUserProfile, listJobs, searchJobs, createCheckoutSession } from '@/lib/api/client'
 import { Badge } from '@/components/ui/badge'
 import type { Job, Profile } from '@/types/database'
 
@@ -155,6 +155,38 @@ export default function JobsPage() {
     }
     return true
   })
+
+  const isJobFeatured = (job: Job) =>
+    job.tier === 'featured' && job.featured_until !== null && new Date(job.featured_until) >= new Date()
+
+  const handleFeatureJob = async (job: Job) => {
+    try {
+      const { data, error } = await createCheckoutSession({
+        product_type: 'featured_job',
+        reference_id: job.id,
+      })
+      if (error || !data?.url) {
+        throw error ?? new Error('Failed to start checkout')
+      }
+      window.location.href = data.url
+    } catch (err) {
+      console.error('Checkout error:', err)
+      toast.error('Could not start checkout. Please try again.')
+    }
+  }
+
+  // Show confirmation toast when returning from Stripe checkout
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get('checkout')
+    if (status === 'featured') {
+      toast.success('Your job is now featured for 30 days!')
+    } else if (status === 'cancelled') {
+      toast.info('Checkout cancelled.')
+    }
+    if (status) {
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [])
 
   if (loading) {
     return (
@@ -415,18 +447,31 @@ export default function JobsPage() {
               filteredJobs.map((job) => (
                 <div key={job.id}>
                   <JobCard job={job} />
-                  {job.is_diaspora_friendly && (
-                    <div className="flex items-center gap-2 mt-2 ml-4">
+                  <div className="flex items-center gap-2 mt-2 ml-4 flex-wrap">
+                    {isJobFeatured(job) && (
+                      <Badge className="bg-[var(--terracotta)] text-white">
+                        ★ Featured
+                      </Badge>
+                    )}
+                    {job.is_diaspora_friendly && (
                       <Badge variant="secondary" className="bg-[var(--terracotta)]/10 text-[var(--terracotta)] border-[var(--terracotta)]/20">
                         🌍 Diaspora Friendly
                       </Badge>
-                      {job.visa_sponsorship && (
-                        <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-200">
-                          ✈️ Visa Sponsorship
-                        </Badge>
-                      )}
-                    </div>
-                  )}
+                    )}
+                    {job.visa_sponsorship && (
+                      <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-200">
+                        ✈️ Visa Sponsorship
+                      </Badge>
+                    )}
+                    {user && job.posted_by === user.id && !isJobFeatured(job) && (
+                      <button
+                        onClick={() => handleFeatureJob(job)}
+                        className="text-sm text-[var(--terracotta)] hover:underline"
+                      >
+                        Feature this job (£25 / 30 days)
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))
             ) : (

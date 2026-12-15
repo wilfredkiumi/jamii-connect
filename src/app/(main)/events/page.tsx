@@ -188,7 +188,7 @@ export default function EventsPage() {
           Diaspora Events
         </h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Discover and attend events that celebrate our heritage, build connections, and create opportunities across the Kenyan diaspora community.
+          Discover and attend events that celebrate our heritage, build connections, and create opportunities across the African & Caribbean diaspora community.
         </p>
         
         {/* Stats */}
