@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label'
 import { ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { forumCategories } from '@/lib/forums-data'
+import { createForumTopic } from '@/lib/api/client'
+import type { ForumTopic } from '@/types/database'
 
 export default function NewTopicPage() {
   const router = useRouter()
@@ -20,12 +22,7 @@ export default function NewTopicPage() {
 
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
-  const [authorName, setAuthorName] = useState('')
-
-  useEffect(() => {
-    const stored = localStorage.getItem('jamii_profile_name')
-    if (stored) setAuthorName(stored)
-  }, [])
+  const [submitting, setSubmitting] = useState(false)
 
   const category = forumCategories.find((cat) => cat.slug === categorySlug)
   const forum = category?.forums.find((f) => f.slug === forumSlug)
@@ -41,54 +38,26 @@ export default function NewTopicPage() {
     )
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim() || !content.trim()) {
       toast.error('Please add a title and content for your topic.')
       return
     }
-
-    // Forums are currently client-side only. We persist the new topic to
-    // localStorage so it appears in the forum list until we build a backend.
-    const slug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-    const newTopic = {
-      id: `local-${Date.now()}`,
+    setSubmitting(true)
+    const { data, error } = await createForumTopic<ForumTopic>({
+      category_slug: categorySlug,
+      forum_slug: forumSlug,
       title: title.trim(),
-      slug,
-      author: {
-        id: 'local-user',
-        name: authorName || 'You',
-        avatar: '/avatars/avatar-1.png',
-      },
-      views: 0,
-      replies: 0,
-      lastActivity: 'just now',
-      posts: [
-        {
-          id: `local-post-${Date.now()}`,
-          author: {
-            id: 'local-user',
-            name: authorName || 'You',
-            avatar: '/avatars/avatar-1.png',
-          },
-          content: content.trim(),
-          upvotes: 0,
-          downvotes: 0,
-          createdAt: 'just now',
-        },
-      ],
+      content: content.trim(),
+    })
+    setSubmitting(false)
+    if (error || !data) {
+      toast.error(error?.message || 'Could not create topic. Are you logged in?')
+      return
     }
-
-    const key = `jamii_forum_topics_${categorySlug}_${forumSlug}`
-    const existing = JSON.parse(localStorage.getItem(key) || '[]')
-    existing.unshift(newTopic)
-    localStorage.setItem(key, JSON.stringify(existing))
-
     toast.success('Topic created!')
-    router.push(`/forums/${categorySlug}/${forumSlug}/${slug}`)
+    router.push(`/forums/${categorySlug}/${forumSlug}/${data.slug}`)
   }
 
   return (
@@ -114,15 +83,6 @@ export default function NewTopicPage() {
             <CardTitle>Topic</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="authorName">Your name</Label>
-              <Input
-                id="authorName"
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="How should we credit you?"
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="title">Title *</Label>
               <Input
@@ -153,9 +113,10 @@ export default function NewTopicPage() {
           </Button>
           <Button
             type="submit"
+            disabled={submitting}
             className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
           >
-            Create topic
+            {submitting ? 'Creating...' : 'Create topic'}
           </Button>
         </div>
       </form>

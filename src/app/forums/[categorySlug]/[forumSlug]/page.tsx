@@ -1,12 +1,10 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { forumCategories } from '@/lib/forums-data';
 import { forumTopicsData, Topic } from '@/lib/forum-topics-data';
-import { MessageCircle, Eye } from 'lucide-react';
-import { LocalTopics } from '@/components/features/LocalTopics';
+import { listTopics } from '@/lib/db/forums';
+import { ForumTopicList } from '@/components/features/ForumTopicList';
 
 interface ForumPageProps {
   params: Promise<{ categorySlug: string; forumSlug: string }>;
@@ -25,7 +23,10 @@ export default async function ForumPage({ params }: ForumPageProps) {
     notFound();
   }
 
-  const topics: Topic[] = forumTopicsData[categorySlug]?.[forumSlug] || [];
+  // Fetch DB-backed topics (shared across users). Mock topics are kept as a
+  // fallback so forums aren't empty on a fresh database.
+  const dbTopics = await listTopics(categorySlug, forumSlug);
+  const mockTopics: Topic[] = forumTopicsData[categorySlug]?.[forumSlug] || [];
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -40,7 +41,12 @@ export default async function ForumPage({ params }: ForumPageProps) {
         </Link>
       </div>
 
-      <LocalTopics categorySlug={categorySlug} forumSlug={forumSlug} fallbackTopics={topics} />
+      <ForumTopicList
+        categorySlug={categorySlug}
+        forumSlug={forumSlug}
+        dbTopics={dbTopics}
+        mockTopics={mockTopics}
+      />
     </div>
   );
 }

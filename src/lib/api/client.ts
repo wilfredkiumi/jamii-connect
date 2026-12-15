@@ -76,6 +76,28 @@ export const getPost = <T>(id: string) => request<T>(`/api/posts/${id}`);
 export const createPost = <T>(post: unknown) =>
   request<T>('/api/posts', { method: 'POST', body: JSON.stringify(post) });
 
+// Forum topics
+export const listForumTopics = <T>(categorySlug: string, forumSlug: string) =>
+  request<T[]>(
+    `/api/forums/topics${toQueryString({ category_slug: categorySlug, forum_slug: forumSlug })}`
+  );
+export const createForumTopic = <T>(input: {
+  category_slug: string;
+  forum_slug: string;
+  title: string;
+  content: string;
+}) =>
+  request<T>('/api/forums/topics', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+export const getForumTopic = <T>(id: string) => request<T>(`/api/forums/topics/${id}`);
+export const createForumReply = <T>(topicId: string, content: string) =>
+  request<T>(`/api/forums/topics/${topicId}/posts`, {
+    method: 'POST',
+    body: JSON.stringify({ content }),
+  });
+
 // People
 export const searchUsers = <T>(params: ListParams | string = {}) =>
   request<T[]>(`/api/profiles${toQueryString(typeof params === 'string' ? { q: params } : params)}`);

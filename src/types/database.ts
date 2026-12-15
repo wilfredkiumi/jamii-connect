@@ -236,3 +236,39 @@ export interface EventTicket {
   currency: string;
   created_at: string;
 }
+
+/** User-created forum topic, keyed by the static category/forum slugs. */
+export interface ForumTopic {
+  id: string;
+  category_slug: string;
+  forum_slug: string;
+  author_id: string | null;
+  title: string;
+  slug: string;
+  content: string;
+  views_count: number;
+  replies_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Topic row with the author profile projected in. */
+export interface ForumTopicWithAuthor extends ForumTopic {
+  author: AuthorSummary | null;
+}
+
+/** A reply post inside a forum topic. */
+export interface ForumPost {
+  id: string;
+  topic_id: string;
+  author_id: string | null;
+  content: string;
+  upvotes: number;
+  downvotes: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ForumPostWithAuthor extends ForumPost {
+  author: AuthorSummary | null;
+}
