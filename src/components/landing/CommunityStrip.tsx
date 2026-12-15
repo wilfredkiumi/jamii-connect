@@ -2,21 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-
-const communities = [
-  { name: 'Nigerian', flag: '🇳🇬', members: '3.1k' },
-  { name: 'Kenyan', flag: '🇰🇪', members: '2.4k' },
-  { name: 'Caribbean', flag: '🇯🇲', members: '2.8k' },
-  { name: 'Ghanaian', flag: '🇬🇭', members: '1.8k' },
-  { name: 'Somali', flag: '🇸🇴', members: '1.5k' },
-  { name: 'South African', flag: '🇿🇦', members: '1.2k' },
-  { name: 'Zimbabwean', flag: '🇿🇼', members: '900' },
-  { name: 'Ugandan', flag: '🇺🇬', members: '780' },
-  { name: 'Ethiopian', flag: '🇪🇹', members: '640' },
-  { name: 'Tanzanian', flag: '🇹🇿', members: '520' },
-  { name: 'Sierra Leonean', flag: '🇸🇱', members: '410' },
-  { name: 'Congolese', flag: '🇨🇩', members: '380' },
-]
+import { communities } from '@/lib/communities-data'
 
 function shuffled<T>(arr: T[]): T[] {
   const a = [...arr]

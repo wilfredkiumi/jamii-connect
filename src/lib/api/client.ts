@@ -72,6 +72,7 @@ export const getService = <T>(id: string) => request<T>(`/api/services/${id}`);
 // Posts
 export const listPosts = <T>(params: ListParams = {}) =>
   request<T[]>(`/api/posts${toQueryString(params)}`);
+export const getPost = <T>(id: string) => request<T>(`/api/posts/${id}`);
 export const createPost = <T>(post: unknown) =>
   request<T>('/api/posts', { method: 'POST', body: JSON.stringify(post) });
 

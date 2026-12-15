@@ -82,13 +82,13 @@ export async function listServices(options?: {
 export async function createService(data: Omit<Service, 'id' | 'is_verified' | 'rating' | 'review_count' | 'created_at' | 'updated_at'>): Promise<Service> {
   const rows = await query<Service>(
     `INSERT INTO services (
-      provider_id, service_name, category, description,
+      provider_id, service_name, category, country, description,
       contact_phone, contact_email, website, location,
       service_area, pricing_type, pricing_amount, pricing_currency
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
     RETURNING *`,
     [
-      data.provider_id, data.service_name, data.category, data.description,
+      data.provider_id, data.service_name, data.category, data.country, data.description,
       data.contact_phone, data.contact_email, data.website, data.location,
       data.service_area, data.pricing_type, data.pricing_amount, data.pricing_currency,
     ]

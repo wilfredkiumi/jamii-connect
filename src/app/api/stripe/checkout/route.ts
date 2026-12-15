@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { getStripe, FEATURED_SERVICE_PRICE, FEATURED_JOB_PRICE } from '@/lib/stripe/server';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';

@@ -14,7 +14,7 @@ export const blogPosts: BlogPost[] = [
     title: 'Navigating UK Immigration as a Kenyan',
     author: 'Jamii Connect Team',
     date: '2025-06-20',
-    image: '/placeholder-article.jpg',
+    image: '/globe.svg',
     category: 'Article',
     content: `
 # Navigating UK Immigration as a Kenyan
@@ -57,7 +57,7 @@ Remember, immigration rules can change, so always refer to the official UK gover
     title: 'Annual Kenyan Diaspora Gala 2025',
     author: 'Jamii Connect Events',
     date: '2025-07-01',
-    image: '/placeholder-event.jpg',
+    image: '/globe.svg',
     category: 'Event',
     content: `
 # Annual Kenyan Diaspora Gala 2025
@@ -93,7 +93,7 @@ We look forward to seeing you there!
     title: 'From Nairobi to NHS: My Journey as a Nurse',
     author: 'Sarah Wanjiru',
     date: '2025-05-15',
-    image: '/placeholder-job.jpg',
+    image: '/globe.svg',
     category: 'Job Success Story',
     content: `
 # From Nairobi to NHS: My Journey as a Nurse
@@ -126,7 +126,7 @@ If you're a Kenyan nurse considering a move to the UK, my advice is: be prepared
     title: 'Building a Home Away From Home: The Kenyan Community Garden',
     author: 'Akinyi M.',
     date: '2025-06-01',
-    image: '/placeholder-community-garden.jpg',
+    image: '/globe.svg',
     category: 'Community Story',
     content: `
 # Building a Home Away From Home: The Kenyan Community Garden
@@ -159,7 +159,7 @@ The garden continues to grow, both in size and in its impact on the community. P
     title: 'Meet John: Bridging Gaps Through Mentorship',
     author: 'Jamii Connect Team',
     date: '2025-06-10',
-    image: '/placeholder-john.jpg',
+    image: '/globe.svg',
     category: 'Volunteer Spotlight',
     content: `
 # Meet John: Bridging Gaps Through Mentorship

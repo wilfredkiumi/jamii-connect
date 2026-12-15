@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getStripe, getStripeWebhookSecret, FEATURED_SERVICE_DURATION_DAYS, FEATURED_JOB_DURATION_DAYS } from '@/lib/stripe/server';
