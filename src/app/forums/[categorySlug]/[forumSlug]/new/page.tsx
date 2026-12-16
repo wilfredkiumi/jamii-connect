@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -8,10 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { forumCategories } from '@/lib/forums-data'
 import { createForumTopic } from '@/lib/api/client'
+import { getAuthenticatedUser } from '@/lib/amplify/auth'
 import type { ForumTopic } from '@/types/database'
 
 export default function NewTopicPage() {
@@ -23,6 +24,25 @@ export default function NewTopicPage() {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [authChecked, setAuthChecked] = useState(false)
+  const [authenticated, setAuthenticated] = useState(false)
+
+  useEffect(() => {
+    getAuthenticatedUser()
+      .then((user) => {
+        setAuthenticated(!!user)
+        setAuthChecked(true)
+        if (!user) {
+          const loginUrl = `/login?callbackUrl=${encodeURIComponent(`/forums/${categorySlug}/${forumSlug}/new`)}`
+          router.replace(loginUrl)
+        }
+      })
+      .catch(() => {
+        setAuthChecked(true)
+        const loginUrl = `/login?callbackUrl=${encodeURIComponent(`/forums/${categorySlug}/${forumSlug}/new`)}`
+        router.replace(loginUrl)
+      })
+  }, [router, categorySlug, forumSlug])
 
   const category = forumCategories.find((cat) => cat.slug === categorySlug)
   const forum = category?.forums.find((f) => f.slug === forumSlug)
@@ -34,6 +54,17 @@ export default function NewTopicPage() {
         <Link href="/forums" className="text-[var(--terracotta)] hover:underline">
           Back to forums
         </Link>
+      </div>
+    )
+  }
+
+  if (authChecked && !authenticated) {
+    return (
+      <div className="container mx-auto px-4 py-8 max-w-3xl">
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--terracotta)]" />
+          <span className="ml-2 text-[var(--clay-600)]">Redirecting to login…</span>
+        </div>
       </div>
     )
   }

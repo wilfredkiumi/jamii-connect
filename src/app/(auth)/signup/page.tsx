@@ -20,6 +20,7 @@ function SignUpForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const refCode = searchParams.get('ref')
+  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
 
   // Persist the invite code so it survives the email-verification round trip.
   useEffect(() => {
@@ -53,7 +54,7 @@ function SignUpForm() {
       if (isSignUpComplete) {
         await claimInvitation()
         toast.success('Account created successfully! Welcome to Jamii Connect.')
-        router.push('/dashboard')
+        router.push(callbackUrl)
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {
         toast.success('Account created! Please check your email to verify your account.')
         router.push(`/verify-email?email=${encodeURIComponent(email)}`)
