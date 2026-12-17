@@ -9,10 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
   MapPin,
@@ -20,12 +17,11 @@ import {
   DollarSign,
   Building2,
   Bookmark,
-  MoreHorizontal,
   ExternalLink,
-  Flag,
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 
 interface JobCardProps {
   job: Job
@@ -36,6 +32,7 @@ interface JobCardProps {
 }
 
 export default function JobCard({ job, bookmarked = false, onBookmark, onApply }: JobCardProps) {
+  const [removed, setRemoved] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(bookmarked)
 
   const handleBookmark = async () => {
@@ -128,6 +125,8 @@ export default function JobCard({ job, bookmarked = false, onBookmark, onApply }
     return countryFlags[country] || '🌍'
   }
 
+  if (removed) return null
+
   return (
     <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-all hover:shadow-md">
       <CardHeader className="pb-3">
@@ -171,25 +170,14 @@ export default function JobCard({ job, bookmarked = false, onBookmark, onApply }
                 Diaspora Friendly
               </Badge>
             )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+            <ContentActionsMenu type="job" id={job.id} ownerId={job.posted_by} onDeleted={() => setRemoved(true)}>
                 <DropdownMenuItem asChild>
                   <Link href={`/jobs/${job.id}`}>
                     <ExternalLink className="h-4 w-4 mr-2" />
                     View Details
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Flag className="h-4 w-4 mr-2" />
-                  Report Job
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            </ContentActionsMenu>
           </div>
         </div>
       </CardHeader>

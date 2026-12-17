@@ -62,8 +62,7 @@ export const postCreateSchema = z.object({
 
 export const postUpdateSchema = postCreateSchema.partial();
 
-export const jobCreateSchema = z
-  .object({
+const jobFields = z.object({
     title: z.string().trim().min(2).max(200),
     company: z.string().trim().min(1).max(200),
     company_logo: optionalUrl,
@@ -86,7 +85,9 @@ export const jobCreateSchema = z
     is_diaspora_friendly: z.boolean().default(false),
     visa_sponsorship: z.boolean().default(false),
     expires_at: optionalDate,
-  })
+  });
+
+export const jobCreateSchema = jobFields
   .refine((j) => j.application_url || j.application_email, {
     message: 'Add an application link or email so candidates can apply',
     path: ['application_url'],
@@ -96,8 +97,7 @@ export const jobCreateSchema = z
     path: ['salary_min'],
   });
 
-export const eventCreateSchema = z
-  .object({
+const eventFields = z.object({
     title: z.string().trim().min(2).max(200),
     description: z.string().trim().min(10).max(20000),
     image_url: optionalUrl,
@@ -113,7 +113,9 @@ export const eventCreateSchema = z
     is_free: z.boolean().default(true),
     registration_url: optionalUrl,
     tags: tagList(10),
-  })
+  });
+
+export const eventCreateSchema = eventFields
   .refine((e) => !e.end_date || new Date(e.end_date) >= new Date(e.start_date), {
     message: 'End date must be after the start date',
     path: ['end_date'],
@@ -167,6 +169,11 @@ export const profileUpdateSchema = z
     is_public_profile: z.boolean(),
   })
   .partial();
+
+/** Edits: any subset of the create fields. Jobs can also be closed (is_active). */
+export const jobUpdateSchema = jobFields.extend({ is_active: z.boolean() }).partial();
+export const eventUpdateSchema = eventFields.partial();
+export const serviceUpdateSchema = z.lazy(() => serviceCreateSchema.partial());
 
 export const forumTopicCreateSchema = z.object({
   category_slug: z.string().trim().min(1).max(100),
