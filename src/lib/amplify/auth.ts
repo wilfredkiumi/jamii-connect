@@ -3,10 +3,12 @@ import {
   signOut, 
   signUp, 
   confirmSignUp,
+  resendSignUpCode,
+  resetPassword,
+  confirmResetPassword,
+  deleteUser,
   getCurrentUser,
   fetchAuthSession,
-  type SignInInput,
-  type SignUpInput,
   type AuthUser,
 } from 'aws-amplify/auth';
 
@@ -86,4 +88,22 @@ export async function getAuthSession() {
     console.error('Error fetching auth session:', error);
     throw error;
   }
+}
+
+export async function resendVerificationCode(email: string) {
+  return resendSignUpCode({ username: email });
+}
+
+/** Sends a reset code to the member's email. */
+export async function requestPasswordReset(email: string) {
+  return resetPassword({ username: email });
+}
+
+export async function confirmPasswordReset(email: string, code: string, newPassword: string) {
+  return confirmResetPassword({ username: email, confirmationCode: code, newPassword });
+}
+
+/** Deletes the signed-in member's Cognito identity. Call after the app data is erased. */
+export async function deleteCognitoUser() {
+  return deleteUser();
 }

@@ -1,0 +1,144 @@
+'use client'
+
+import { useState, Suspense } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { requestPasswordReset, confirmPasswordReset } from '@/lib/amplify/auth'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+import { Loader2 } from 'lucide-react'
+
+function ForgotPasswordForm() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const [email, setEmail] = useState(searchParams.get('email') ?? '')
+  const [step, setStep] = useState<'request' | 'confirm'>('request')
+  const [code, setCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleRequest = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    try {
+      await requestPasswordReset(email.trim())
+      // Same message whether or not the account exists, so the form cannot be
+      // used to find out who is a member.
+      toast.success('If that email has an account, a reset code is on its way.')
+      setStep('confirm')
+    } catch (error: unknown) {
+      const name = error instanceof Error ? error.name : ''
+      if (name === 'UserNotFoundException') {
+        toast.success('If that email has an account, a reset code is on its way.')
+        setStep('confirm')
+      } else {
+        toast.error(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleConfirm = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    try {
+      await confirmPasswordReset(email.trim(), code.trim(), newPassword)
+      toast.success('Password changed. Please log in.')
+      router.push(`/login?email=${encodeURIComponent(email.trim())}`)
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Could not reset your password.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[var(--clay-50)] p-6">
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center space-y-2">
+          <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Reset your password</h1>
+          <p className="text-[var(--clay-600)]">
+            {step === 'request'
+              ? 'Enter your email and we will send you a reset code.'
+              : 'Enter the code from your email and choose a new password.'}
+          </p>
+        </div>
+
+        {step === 'request' ? (
+          <form onSubmit={handleRequest} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              disabled={isLoading}
+            >
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Send reset code
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleConfirm} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="code">Reset code</Label>
+              <Input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="new-password">New password</Label>
+              <Input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              disabled={isLoading}
+            >
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Change password
+            </Button>
+          </form>
+        )}
+
+        <p className="text-sm text-center text-[var(--clay-600)]">
+          <Link href="/login" className="text-[var(--terracotta)] hover:underline font-medium">
+            Back to log in
+          </Link>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense>
+      <ForgotPasswordForm />
+    </Suspense>
+  )
+}

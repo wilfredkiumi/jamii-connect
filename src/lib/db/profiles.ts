@@ -3,6 +3,9 @@ import type { Profile, ProfileWithStats } from '@/types/database';
 
 export type { Profile, ProfileWithStats };
 
+/** Bump when the Terms or Privacy Policy change materially. */
+export const TERMS_VERSION = '2026-12';
+
 export async function getProfileBySub(cognitoSub: string): Promise<Profile | null> {
   return queryOne<Profile>(
     'SELECT * FROM profiles WHERE cognito_sub = $1',
@@ -23,11 +26,13 @@ export async function createProfile(data: {
   full_name?: string;
   username?: string;
 }): Promise<Profile> {
+  // Profiles are only created for members who passed the signup form, which
+  // requires confirming they meet the minimum age (Terms §2) and accept the current terms.
   const rows = await query<Profile>(
-    `INSERT INTO profiles (cognito_sub, email, full_name, username)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO profiles (cognito_sub, email, full_name, username, terms_accepted_at, terms_version)
+     VALUES ($1, $2, $3, $4, NOW(), $5)
      RETURNING *`,
-    [data.cognito_sub, data.email, data.full_name || null, data.username || null]
+    [data.cognito_sub, data.email, data.full_name || null, data.username || null, TERMS_VERSION]
   );
   return rows[0];
 }

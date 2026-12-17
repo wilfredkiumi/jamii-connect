@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest) {
     protectedRoutes.some(route => pathname.startsWith(route)) ||
     /^\/forums\/[^/]+\/[^/]+\/new$/.test(pathname);
 
-  const authRoutes = ['/login', '/signup'];
+  const authRoutes = ['/login', '/signup', '/verify-email', '/forgot-password'];
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route));
 
   if (!authenticated && isProtectedRoute) {
