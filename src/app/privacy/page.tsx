@@ -3,7 +3,9 @@ export const metadata = {
   description: 'How Jamii Connect collects, uses, and protects your personal information.',
 }
 
-const lastUpdated = '15 December 2025'
+import { LEGAL_ENTITY } from '@/lib/legal'
+
+const lastUpdated = '17 December 2026'
 
 export default function PrivacyPage() {
   return (
@@ -20,6 +22,14 @@ export default function PrivacyPage() {
             and Caribbean diaspora. This policy explains how we collect, use, and protect your
             personal information.
           </p>
+          {LEGAL_ENTITY.name && (
+            <p className="mt-2">
+              The data controller is {LEGAL_ENTITY.name}
+              {LEGAL_ENTITY.companyNumber && <>, registered in England and Wales (company number {LEGAL_ENTITY.companyNumber})</>}
+              {LEGAL_ENTITY.address && <>, {LEGAL_ENTITY.address}</>}
+              .{LEGAL_ENTITY.icoNumber && <> ICO registration number: {LEGAL_ENTITY.icoNumber}.</>}
+            </p>
+          )}
         </section>
 
         <section>
@@ -43,8 +53,8 @@ export default function PrivacyPage() {
               information collected through cookies and similar technologies.
             </li>
             <li>
-              <strong>Payment data:</strong> when you make a purchase (event tickets, featured
-              listings), payment processing is handled by Stripe. We do not store full card
+              <strong>Payment data:</strong> when you make a purchase (such as a featured
+              listing), payment processing is handled by Stripe. We do not store full card
               numbers on our servers.
             </li>
           </ul>
@@ -55,7 +65,7 @@ export default function PrivacyPage() {
           <ul className="list-disc pl-6 space-y-1">
             <li>To provide and maintain the platform and your profile.</li>
             <li>To show you relevant content, events, jobs, and services.</li>
-            <li>To enable connections and messaging between members.</li>
+            <li>To enable connections between members.</li>
             <li>To process payments and prevent fraud.</li>
             <li>To send service notifications and, with your consent, marketing communications.</li>
             <li>To comply with legal obligations and enforce our terms.</li>
@@ -101,7 +111,8 @@ export default function PrivacyPage() {
             <li>Lodge a complaint with the ICO or your local data protection authority.</li>
           </ul>
           <p className="mt-2">
-            To exercise these rights, email{' '}
+            You can download a copy of your data or delete your account yourself under
+            Profile &rarr; Settings &rarr; Your Data. For anything else, email{' '}
             <a href="mailto:privacy@jamii-connect.app" className="text-[var(--terracotta)] hover:underline">
               privacy@jamii-connect.app
             </a>
@@ -113,18 +124,19 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">8. Data retention</h2>
           <p>
             We keep your data for as long as your account is active or as needed to provide our
-            services. You may delete your account at any time, after which we will remove your
-            personal data within 30 days, except where we are required to retain it for legal
-            reasons.
+            services. When you delete your account, your profile and content are removed
+            straight away; forum replies remain but are no longer linked to you. Payment records
+            are kept without your profile for six years, as UK tax law requires. Messages sent
+            through our contact form are kept for up to two years.
           </p>
         </section>
 
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">9. Cookies</h2>
           <p>
-            We use essential cookies for authentication and session management, and analytics
-            cookies to understand how the platform is used. You can control cookies through
-            your browser settings.
+            We only use essential cookies, for signing in and keeping your session secure. These
+            do not need consent. We do not use analytics or advertising cookies; if that changes
+            we will ask for your consent first.
           </p>
         </section>
 
