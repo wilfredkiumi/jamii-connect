@@ -110,7 +110,12 @@ export default function ModerationPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <h1 className="text-display text-3xl font-bold text-[var(--clay)] mb-6">Moderation</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Moderation</h1>
+        <Link href="/admin/messages" className="text-sm text-[var(--terracotta)] hover:underline">
+          Contact messages
+        </Link>
+      </div>
       <div className="flex gap-2 mb-6">
         {(['open', 'actioned', 'dismissed'] as const).map((s) => (
           <Button key={s} variant={status === s ? 'default' : 'outline'} size="sm" onClick={() => setStatus(s)}>

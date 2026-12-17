@@ -15,6 +15,7 @@ export default function ContactPage() {
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [website, setWebsite] = useState('') // honeypot, hidden from people
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -23,9 +24,16 @@ export default function ContactPage() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, subject, message }),
+        body: JSON.stringify({ name, email, subject, message, website }),
       })
-      if (!res.ok) throw new Error('Failed to send message')
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        if (res.status === 400 || res.status === 429) {
+          toast.error(body?.error || 'Please check the form and try again.')
+          return
+        }
+        throw new Error('Failed to send message')
+      }
       toast.success('Thanks for reaching out! We will get back to you soon.')
       setName('')
       setEmail('')
@@ -97,6 +105,17 @@ export default function ContactPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div aria-hidden="true" className="absolute -left-[9999px]" tabIndex={-1}>
+              <label htmlFor="website">Leave this empty</label>
+              <input
+                id="website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
