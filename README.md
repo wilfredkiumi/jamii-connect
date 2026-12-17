@@ -32,6 +32,7 @@ npm run dev
 | `NEXT_PUBLIC_IDENTITY_POOL_ID` | Cognito identity pool |
 | `STRIPE_SECRET_KEY` | Stripe secret key |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook` |
+| `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_LEGAL_COMPANY_NUMBER`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_LEGAL_ICO_NUMBER` | Data controller details shown in the Privacy Policy |
 | `NEXT_PUBLIC_PAID_TICKETS` | Leave unset. Set to `true` only once organiser payouts (Stripe Connect) exist |
 
 ### Database
@@ -77,7 +78,7 @@ For local testing: `stripe listen --forward-to localhost:3000/api/stripe/webhook
 
 ## Before going live
 
-- Fill in `src/lib/legal.ts` (company name, number, address, ICO registration number).
+- Set the `NEXT_PUBLIC_LEGAL_*` variables (company name, number, address, ICO registration number) and redeploy.
 - Have the Privacy Policy and Terms reviewed.
 - Make sure Cognito and Neon are in UK/EU regions, or update the "International transfers" section.
 - Customise the Cognito verification and password-reset emails.
