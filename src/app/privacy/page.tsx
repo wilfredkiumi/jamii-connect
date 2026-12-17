@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">1. Who we are</h2>
           <p>
             Jamii Connect ("we", "us", "our") operates the
-            Jamii Connect platform at jamii-connect.app, a community platform for the African
+            Jamii Connect platform at joinjamii.com, a community platform for the African
             and Caribbean diaspora. This policy explains how we collect, use, and protect your
             personal information.
           </p>
@@ -113,8 +113,8 @@ export default function PrivacyPage() {
           <p className="mt-2">
             You can download a copy of your data or delete your account yourself under
             Profile &rarr; Settings &rarr; Your Data. For anything else, email{' '}
-            <a href="mailto:privacy@jamii-connect.app" className="text-[var(--terracotta)] hover:underline">
-              privacy@jamii-connect.app
+            <a href="mailto:privacy@joinjamii.com" className="text-[var(--terracotta)] hover:underline">
+              privacy@joinjamii.com
             </a>
             .
           </p>
@@ -170,8 +170,8 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">13. Contact</h2>
           <p>
             Questions about this policy? Email{' '}
-            <a href="mailto:privacy@jamii-connect.app" className="text-[var(--terracotta)] hover:underline">
-              privacy@jamii-connect.app
+            <a href="mailto:privacy@joinjamii.com" className="text-[var(--terracotta)] hover:underline">
+              privacy@joinjamii.com
             </a>
             .
           </p>

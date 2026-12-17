@@ -163,8 +163,8 @@ export default function TermsPage() {
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">16. Contact</h2>
           <p>
             Questions about these Terms? Email{' '}
-            <a href="mailto:legal@jamii-connect.app" className="text-[var(--terracotta)] hover:underline">
-              legal@jamii-connect.app
+            <a href="mailto:legal@joinjamii.com" className="text-[var(--terracotta)] hover:underline">
+              legal@joinjamii.com
             </a>
             .
           </p>

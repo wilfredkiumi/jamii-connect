@@ -40,7 +40,7 @@ export default function ContactPage() {
       setSubject('')
       setMessage('')
     } catch {
-      toast.error('Something went wrong. Please email us directly at hello@jamii-connect.app')
+      toast.error('Something went wrong. Please email us directly at hello@joinjamii.com')
     } finally {
       setSubmitting(false)
     }
@@ -65,8 +65,8 @@ export default function ContactPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm text-[var(--clay-600)]">
-              <a href="mailto:hello@jamii-connect.app" className="hover:underline">
-                hello@jamii-connect.app
+              <a href="mailto:hello@joinjamii.com" className="hover:underline">
+                hello@joinjamii.com
               </a>
             </p>
           </CardContent>
