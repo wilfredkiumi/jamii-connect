@@ -67,6 +67,18 @@ describe('eventCreateSchema', () => {
     expect(eventCreateSchema.safeParse({ ...base, is_free: false }).success).toBe(false);
   });
 
+  it('requires a booking link for paid events while ticket sales are off', () => {
+    expect(eventCreateSchema.safeParse({ ...base, is_free: false, price: 10 }).success).toBe(false);
+    expect(
+      eventCreateSchema.safeParse({
+        ...base,
+        is_free: false,
+        price: 10,
+        registration_url: 'https://tickets.example.com/meetup',
+      }).success
+    ).toBe(true);
+  });
+
   it('rejects an end date before the start', () => {
     expect(
       eventCreateSchema.safeParse({ ...base, end_date: '2027-01-01T18:00:00.000Z' }).success

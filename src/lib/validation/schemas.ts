@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PAID_TICKETS_ENABLED } from '@/lib/features';
 
 /**
  * Request-body schemas for every create/update route. Each one lists the
@@ -123,6 +124,10 @@ export const eventCreateSchema = eventFields
   .refine((e) => e.is_free || (e.price != null && e.price > 0), {
     message: 'Paid events need a ticket price',
     path: ['price'],
+  })
+  .refine((e) => PAID_TICKETS_ENABLED || e.is_free || Boolean(e.registration_url), {
+    message: 'Paid events need a booking link where people can buy tickets',
+    path: ['registration_url'],
   });
 
 export const serviceCreateSchema = z.object({

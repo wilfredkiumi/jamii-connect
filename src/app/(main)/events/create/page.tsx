@@ -408,14 +408,23 @@ export default function CreateEventPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="registration_url">External registration URL</Label>
+                <Label htmlFor="registration_url">
+                  Booking link{!formData.is_free ? ' (required for paid events)' : ''}
+                </Label>
                 <Input
                   id="registration_url"
                   type="url"
                   value={formData.registration_url}
                   onChange={(e) => handleInputChange('registration_url', e.target.value)}
                   placeholder="https://..."
+                  required={!formData.is_free}
                 />
+                {!formData.is_free && (
+                  <p className="text-xs text-[var(--clay-500)]">
+                    Where people buy tickets, e.g. your Eventbrite or website. Jamii Connect does not
+                    sell tickets yet.
+                  </p>
+                )}
               </div>
             </div>
           </CardContent>

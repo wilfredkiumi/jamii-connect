@@ -23,6 +23,7 @@ import {
 import { toast } from 'sonner'
 import type { EventWithOrganizer as Event } from '@/types/database'
 import { getEvent, createCheckoutSession } from '@/lib/api/client'
+import { PAID_TICKETS_ENABLED } from '@/lib/features'
 
 const organizerName = (e: Event) => e.organizer.full_name ?? 'Community member'
 
@@ -148,7 +149,7 @@ export default function EventDetailPage() {
     if (event?.is_free) return 'Free'
     if (!event?.price) return 'Price TBA'
     
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-GB', {
       style: 'currency',
       currency: event.currency,
       minimumFractionDigits: 0,
@@ -387,18 +388,34 @@ export default function EventDetailPage() {
               <div className="space-y-2">
                 {canRSVP ? (
                   event.is_free ? (
-                    <Button 
+                    <Button
                       onClick={handleRegister}
                       className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
                     >
                       {event.registration_url ? 'Register Now' : (isAttending ? 'Going' : 'RSVP')}
                     </Button>
-                  ) : (
-                    <Button 
+                  ) : PAID_TICKETS_ENABLED ? (
+                    <Button
                       onClick={handleBuyTickets}
                       className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
                     >
                       Buy Tickets — {formatPrice()}
+                    </Button>
+                  ) : event.registration_url ? (
+                    <>
+                      <Button
+                        onClick={() => window.open(event.registration_url!, '_blank', 'noopener')}
+                        className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                      >
+                        Book with organiser — {formatPrice()}
+                      </Button>
+                      <p className="text-xs text-[var(--clay-500)]">
+                        Tickets are sold by the organiser on their own site, not by Jamii Connect.
+                      </p>
+                    </>
+                  ) : (
+                    <Button disabled className="w-full">
+                      Booking details coming soon
                     </Button>
                   )
                 ) : (
