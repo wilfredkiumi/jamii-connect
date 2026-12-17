@@ -48,6 +48,9 @@ export interface Profile {
   is_public_profile: boolean;
   account_type: AccountType;
   stripe_customer_id: string | null;
+  terms_accepted_at: string | null;
+  terms_version: string | null;
+  is_admin: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -215,7 +218,8 @@ export interface Payment {
   stripe_checkout_session_id: string;
   stripe_payment_intent_id: string | null;
   stripe_customer_id: string | null;
-  profile_id: string;
+  /** Null once the paying member has deleted their account (record kept for accounting). */
+  profile_id: string | null;
   product_type: PaymentProductType;
   reference_id: string;
   amount: number;
@@ -223,6 +227,7 @@ export interface Payment {
   status: PaymentStatus;
   created_at: string;
   paid_at: string | null;
+  refunded_at: string | null;
 }
 
 /** Paid ticket for an event, created after a Checkout Session is paid. */
@@ -234,6 +239,7 @@ export interface EventTicket {
   quantity: number;
   amount_paid: number;
   currency: string;
+  status: 'valid' | 'refunded' | 'cancelled';
   created_at: string;
 }
 
