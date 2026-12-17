@@ -8,21 +8,17 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
   Heart,
   MessageCircle,
   Share2,
   Bookmark,
-  MoreHorizontal,
-  Flag,
   ExternalLink,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import type { PostWithAuthor as Post } from '@/types/database'
 
 interface PostCardProps {
@@ -35,6 +31,7 @@ interface PostCardProps {
 }
 
 export default function PostCard({ post, bookmarked = false, onLike, onBookmark, onShare }: PostCardProps) {
+  const [removed, setRemoved] = useState(false)
   const [isLiked, setIsLiked] = useState(post.is_liked)
   const [isBookmarked, setIsBookmarked] = useState(bookmarked)
   const [likesCount, setLikesCount] = useState(post.likes_count)
@@ -112,6 +109,8 @@ export default function PostCard({ post, bookmarked = false, onLike, onBookmark,
     return countryFlags[country] || '🌍'
   }
 
+  if (removed) return null
+
   return (
     <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-colors">
       <CardHeader className="pb-3">
@@ -137,23 +136,14 @@ export default function PostCard({ post, bookmarked = false, onLike, onBookmark,
               </div>
             </div>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem>
+          <ContentActionsMenu type="post" id={post.id} ownerId={post.user_id} onDeleted={() => setRemoved(true)}>
+              <DropdownMenuItem asChild>
+              <Link href={`/posts/${post.id}`}>
                 <ExternalLink className="h-4 w-4 mr-2" />
                 View Post
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Flag className="h-4 w-4 mr-2" />
-                Report Post
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </Link>
+            </DropdownMenuItem>
+          </ContentActionsMenu>
         </div>
       </CardHeader>
 

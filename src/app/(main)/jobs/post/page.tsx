@@ -67,7 +67,7 @@ export default function PostJobPage() {
     work_type: '',
     salary_min: '',
     salary_max: '',
-    currency: 'USD',
+    currency: 'GBP',
     description: '',
     requirements: [],
     benefits: [],

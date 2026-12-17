@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getStripe, FEATURED_SERVICE_PRICE, FEATURED_JOB_PRICE } from '@/lib/stripe/server';
+import { PAID_TICKETS_ENABLED } from '@/lib/features';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { createPayment } from '@/lib/db/payments';
 import { getEvent } from '@/lib/db/events';
@@ -44,6 +45,12 @@ export async function POST(request: NextRequest) {
   let description: string;
 
   if (productType === 'event_ticket') {
+    if (!PAID_TICKETS_ENABLED) {
+      return NextResponse.json(
+        { error: 'Ticket sales are not available yet. Book through the organiser\'s link.' },
+        { status: 400 }
+      );
+    }
     const event = await getEvent(referenceId);
     if (!event) return NextResponse.json({ error: 'Event not found' }, { status: 404 });
     if (event.is_free) {

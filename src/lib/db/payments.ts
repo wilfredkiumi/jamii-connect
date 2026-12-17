@@ -125,3 +125,50 @@ export async function setStripeCustomerId(profileId: string, customerId: string)
     customerId,
   ]);
 }
+
+export async function getPaymentByIntent(paymentIntentId: string): Promise<Payment | null> {
+  return queryOne<Payment>('SELECT * FROM payments WHERE stripe_payment_intent_id = $1', [
+    paymentIntentId,
+  ]);
+}
+
+/**
+ * Apply a full refund: mark the payment refunded and undo what it bought.
+ * Tickets are kept (marked refunded) so organisers can see who was refunded;
+ * the attendee count drops by the refunded quantity. Featured placements end now.
+ * Returns false if the payment was already refunded (webhook retries are no-ops).
+ */
+export async function applyRefund(payment: Payment): Promise<boolean> {
+  const updated = await queryOne<Payment>(
+    `UPDATE payments SET status = 'refunded', refunded_at = NOW()
+     WHERE id = $1 AND status <> 'refunded' RETURNING *`,
+    [payment.id]
+  );
+  if (!updated) return false;
+
+  if (payment.product_type === 'event_ticket') {
+    const tickets = await query<{ quantity: number }>(
+      `UPDATE event_tickets SET status = 'refunded'
+       WHERE payment_id = $1 AND status = 'valid' RETURNING quantity`,
+      [payment.id]
+    );
+    const qty = tickets.reduce((n, t) => n + t.quantity, 0);
+    if (qty > 0) {
+      await query(
+        'UPDATE events SET current_attendees = GREATEST(current_attendees - $2, 0) WHERE id = $1',
+        [payment.reference_id, qty]
+      );
+    }
+  } else if (payment.product_type === 'featured_service') {
+    await query(
+      'UPDATE services SET is_featured = FALSE, featured_until = NOW() WHERE id = $1',
+      [payment.reference_id]
+    );
+  } else if (payment.product_type === 'featured_job') {
+    await query(
+      `UPDATE jobs SET tier = 'standard', featured_until = NULL WHERE id = $1`,
+      [payment.reference_id]
+    );
+  }
+  return true;
+}

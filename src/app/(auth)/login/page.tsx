@@ -12,12 +12,14 @@ import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
 function LoginForm() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+  const [email, setEmail] = useState(searchParams.get('email') ?? '')
+  const [password, setPassword] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  // Only follow same-site paths, so a crafted link cannot send members off-site after login.
+  const rawCallback = searchParams.get('callbackUrl') || ''
+  const callbackUrl = rawCallback.startsWith('/') && !rawCallback.startsWith('//') ? rawCallback : '/dashboard'
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,6 +31,11 @@ function LoginForm() {
       if (isSignedIn) {
         toast.success('Welcome back!')
         router.push(callbackUrl)
+      } else if (nextStep?.signInStep === 'CONFIRM_SIGN_UP') {
+        toast.info('Please verify your email address first.')
+        router.push(`/verify-email?email=${encodeURIComponent(email)}`)
+      } else if (nextStep?.signInStep === 'RESET_PASSWORD') {
+        router.push(`/forgot-password?email=${encodeURIComponent(email)}`)
       } else if (nextStep) {
         toast.error('Additional authentication steps required')
       }
@@ -96,7 +103,15 @@ function LoginForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-[var(--clay-800)]">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-[var(--clay-800)]">Password</Label>
+                <Link
+                  href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+                  className="text-sm text-[var(--terracotta)] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Input
                 id="password"
                 type="password"

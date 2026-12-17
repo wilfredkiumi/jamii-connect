@@ -3,7 +3,7 @@ export const metadata = {
   description: 'The terms and conditions for using Jamii Connect.',
 }
 
-const lastUpdated = '15 December 2025'
+const lastUpdated = '17 December 2026'
 
 export default function TermsPage() {
   return (
@@ -51,7 +51,7 @@ export default function TermsPage() {
             <li>Scrape, copy, or redistribute platform data without permission.</li>
             <li>Attempt to disrupt or compromise the security of the platform.</li>
             <li>Use the Service for commercial purposes other than those explicitly supported
-            (e.g. listing services, posting jobs, hosting paid events).</li>
+            (e.g. listing services, posting jobs, promoting events).</li>
           </ul>
         </section>
 
@@ -68,9 +68,15 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">6. Paid features</h2>
           <p>
-            Some features — event tickets, featured listings, and other premium options — are
+            Some features — featured listings and other premium options — are
             paid. Payments are processed by Stripe. Fees are displayed before you confirm a
-            purchase. Refunds are handled in line with our refund policy and applicable law.
+            purchase. Featured placements start as soon as payment is confirmed; by buying one
+            you ask us to start straight away and accept that the 14-day cancellation right ends
+            once the placement has started. If a featured listing is removed for breaking these
+            Terms, it is not refunded. If something goes wrong on our side, contact us and we
+            will refund you. Nothing in these Terms affects your statutory rights as a consumer.
+            Tickets for paid events are sold by the event organiser on their own website, not by
+            Jamii Connect; the organiser&apos;s terms and refund policy apply.
           </p>
         </section>
 

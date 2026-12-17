@@ -17,10 +17,13 @@ function SignUpForm() {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [agreed, setAgreed] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
   const refCode = searchParams.get('ref')
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+  // Only follow same-site paths, so a crafted link cannot send members off-site after login.
+  const rawCallback = searchParams.get('callbackUrl') || ''
+  const callbackUrl = rawCallback.startsWith('/') && !rawCallback.startsWith('//') ? rawCallback : '/dashboard'
 
   // Persist the invite code so it survives the email-verification round trip.
   useEffect(() => {
@@ -46,6 +49,10 @@ function SignUpForm() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!agreed) {
+      toast.error('Please confirm you are 16 or over and accept the Terms and Privacy Policy.')
+      return
+    }
     setIsLoading(true)
 
     try {
@@ -159,9 +166,32 @@ function SignUpForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
+                autoComplete="new-password"
                 className="border-[var(--clay-200)] focus:border-[var(--terracotta)] focus:ring-[var(--terracotta)]"
               />
+            </div>
+            <p className="text-xs text-[var(--clay-500)] -mt-3">At least 8 characters.</p>
+            <div className="flex items-start gap-3">
+              <input
+                id="agree"
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                required
+                className="mt-1 h-4 w-4 accent-[var(--terracotta)]"
+              />
+              <label htmlFor="agree" className="text-sm text-[var(--clay-700)] leading-snug">
+                I am 16 or over and I agree to the{' '}
+                <Link href="/terms" target="_blank" className="text-[var(--terracotta)] hover:underline">
+                  Terms of Use
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy" target="_blank" className="text-[var(--terracotta)] hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </label>
             </div>
             <Button
               type="submit"

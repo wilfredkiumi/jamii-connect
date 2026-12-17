@@ -2,9 +2,17 @@ import React from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { formatDistanceToNow } from 'date-fns';
 import { forumCategories } from '@/lib/forums-data';
+import { listForumStats } from '@/lib/db/forums';
 
-export default function ForumsPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function ForumsPage() {
+  const stats = await listForumStats();
+  const statFor = (c: string, f: string) =>
+    stats.find((s) => s.category_slug === c && s.forum_slug === f);
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-8">Community Forums</h1>
@@ -27,8 +35,15 @@ export default function ForumsPage() {
                 <CardContent>
                   <p className="text-[var(--clay-600)] dark:text-[var(--clay-300)] mb-2">{forum.description}</p>
                   <div className="flex justify-between items-center text-sm text-[var(--clay-500)] dark:text-[var(--clay-400)]">
-                    <span>Posts: {forum.postCount}</span>
-                    <span>Last Activity: {forum.lastActivity}</span>
+                    <span>Posts: {statFor(category.slug, forum.slug)?.posts ?? 0}</span>
+                    <span>
+                      {(() => {
+                        const last = statFor(category.slug, forum.slug)?.last_activity;
+                        return last
+                          ? `Last activity: ${formatDistanceToNow(new Date(last), { addSuffix: true })}`
+                          : 'No posts yet';
+                      })()}
+                    </span>
                   </div>
                 </CardContent>
               </Card>

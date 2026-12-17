@@ -11,6 +11,8 @@ import {
   createEventTicket,
   setStripeCustomerId,
   setPaymentStatus,
+  getPaymentByIntent,
+  applyRefund,
 } from '@/lib/db/payments';
 
 /**
@@ -18,6 +20,9 @@ import {
  *   - event_ticket: creates an event_tickets row and bumps attendee count
  *   - featured_service: marks the service as featured for 7 days
  *   - featured_job: marks the job as featured for 30 days
+ *
+ *   - charge.refunded (full refund): marks the payment refunded, marks tickets
+ *     refunded and frees their places, or ends the featured placement
  *
  * Idempotent: if the session was already processed (status = 'paid'), the
  * handler returns 200 without re-applying the side effects.
@@ -53,7 +58,7 @@ export async function POST(request: NextRequest) {
     const customerId = typeof session.customer === 'string' ? session.customer : null;
     const paymentIntentId = typeof session.payment_intent === 'string' ? session.payment_intent : null;
 
-    if (customerId) {
+    if (customerId && existing.profile_id) {
       await setStripeCustomerId(existing.profile_id, customerId);
     }
 
@@ -64,7 +69,7 @@ export async function POST(request: NextRequest) {
 
     const quantity = Number(session.metadata?.quantity ?? 1);
 
-    if (paid.product_type === 'event_ticket') {
+    if (paid.product_type === 'event_ticket' && paid.profile_id) {
       await createEventTicket({
         event_id: paid.reference_id,
         profile_id: paid.profile_id,
@@ -77,6 +82,15 @@ export async function POST(request: NextRequest) {
       await activateFeaturedService(paid.reference_id, FEATURED_SERVICE_DURATION_DAYS);
     } else if (paid.product_type === 'featured_job') {
       await activateFeaturedJob(paid.reference_id, FEATURED_JOB_DURATION_DAYS);
+    }
+  } else if (event.type === 'charge.refunded') {
+    // Only full refunds undo the purchase. Partial refunds (e.g. a goodwill
+    // discount) leave the ticket or placement in place.
+    const charge = event.data.object as Stripe.Charge;
+    const intentId = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id;
+    if (intentId && charge.refunded) {
+      const payment = await getPaymentByIntent(intentId);
+      if (payment) await applyRefund(payment);
     }
   } else if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
     const session = event.data.object as Stripe.Checkout.Session;

@@ -32,6 +32,19 @@ import Link from 'next/link'
 import JobCard from '@/components/features/JobCard'
 import EventCard from '@/components/features/EventCard'
 import PostCard from '@/components/features/PostCard'
+import type { EventWithOrganizer, Job, PostWithAuthor, ServiceWithProvider } from '@/types/database'
+import type { PublicProfile } from '@/lib/db/profiles'
+
+/** Where each result type is viewed. People and services have no detail page yet. */
+function resultHref(result: SearchResult): string {
+  switch (result.type) {
+    case 'job': return `/jobs/${result.id}`
+    case 'event': return `/events/${result.id}`
+    case 'post': return `/posts/${result.id}`
+    case 'service': return `/services?q=${encodeURIComponent(result.title)}`
+    case 'user': return `/connections`
+  }
+}
 
 interface SearchResult {
   id: string
@@ -88,97 +101,70 @@ function SearchPageContent() {
     try {
       setLoading(true)
       
-      // Mock search results
-      const mockResults: SearchResult[] = [
-        {
-          id: '1',
+      const q = encodeURIComponent(query.trim())
+      const get = async <T,>(url: string): Promise<T[]> => {
+        const res = await fetch(url)
+        // People search needs sign-in; signed-out visitors just get no people.
+        if (!res.ok) return []
+        return res.json()
+      }
+      const [people, jobs, events, services, posts] = await Promise.all([
+        get<PublicProfile>(`/api/profiles?q=${q}&limit=10`),
+        get<Job>(`/api/jobs?q=${q}&limit=10`),
+        get<EventWithOrganizer>(`/api/events?q=${q}&limit=10`),
+        get<ServiceWithProvider>(`/api/services?q=${q}&limit=10`),
+        get<PostWithAuthor>(`/api/posts?q=${q}&limit=10`),
+      ])
+
+      const mapped: SearchResult[] = [
+        ...people.map((p): SearchResult => ({
+          id: p.id,
           type: 'user',
-          title: 'Grace Wanjiku',
-          description: 'Software Engineer at Safaricom Europe',
-          location: 'London, UK',
-          country: 'United Kingdom',
-          image: '/avatars/grace.jpg',
-          metadata: {
-            profession: 'Software Engineer',
-            company: 'Safaricom Europe',
-            verified: true,
-          }
-        },
-        {
-          id: '2',
+          title: p.full_name || p.username || 'Member',
+          description: [p.profession, p.company].filter(Boolean).join(' at ') || p.bio || undefined,
+          location: p.location ?? undefined,
+          country: p.country ?? undefined,
+          image: p.avatar_url ?? undefined,
+          metadata: { verified: p.is_verified },
+        })),
+        ...jobs.map((j): SearchResult => ({
+          id: j.id,
           type: 'job',
-          title: 'Senior Software Engineer - Fintech',
-          description: 'Join our mission to revolutionize payments across Africa. We\'re building the next generation of financial infrastructure.',
-          location: 'Lagos, Nigeria',
-          country: 'Nigeria',
-          author: {
-            name: 'AfriPay Technologies',
-            avatar: '/logos/afripay.png'
-          },
-          metadata: {
-            salary: '$80,000 - $120,000',
-            type: 'Full-time',
-            remote: false,
-          }
-        },
-        {
-          id: '3',
+          title: j.title,
+          description: j.description,
+          location: j.location,
+          country: j.country,
+          author: { name: j.company, avatar: j.company_logo ?? '' },
+        })),
+        ...events.map((e): SearchResult => ({
+          id: e.id,
           type: 'event',
-          title: 'Kenyan Diaspora UK Annual Convention 2024',
-          description: 'The largest gathering of Kenyan professionals in the UK. Network, learn, and celebrate our heritage together.',
-          location: 'London, UK',
-          country: 'United Kingdom',
-          image: '/images/convention.jpg',
-          metadata: {
-            date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-            price: '£75',
-            attendees: 234,
-          }
-        },
-        {
-          id: '4',
+          title: e.title,
+          description: e.description,
+          location: e.location ?? undefined,
+          country: e.country ?? undefined,
+          image: e.image_url ?? undefined,
+          metadata: { date: e.start_date },
+        })),
+        ...services.map((sv): SearchResult => ({
+          id: sv.id,
           type: 'service',
-          title: 'Kenyan Heritage Legal Services',
-          description: 'Specialized legal services for immigration, business formation, and international law with cultural understanding.',
-          location: 'London, UK',
-          country: 'United Kingdom',
-          author: {
-            name: 'Grace Wanjiku',
-            avatar: '/avatars/grace.jpg'
-          },
-          metadata: {
-            category: 'Legal',
-            rating: 4.8,
-            verified: true,
-          }
-        },
-        {
-          id: '5',
+          title: sv.service_name,
+          description: sv.description,
+          location: sv.location ?? undefined,
+          country: sv.country ?? undefined,
+          metadata: { category: sv.category, verified: sv.is_verified },
+        })),
+        ...posts.map((po): SearchResult => ({
+          id: po.id,
           type: 'post',
-          title: 'Just landed my dream job at a tech company in Toronto!',
-          description: 'The diaspora network really works. Shoutout to everyone who supported me on this journey. 🇰🇪🇨🇦',
-          location: 'Toronto, Canada',
-          country: 'Canada',
-          author: {
-            name: 'David Kamau',
-            avatar: '/avatars/david.jpg'
-          },
-          metadata: {
-            likes: 45,
-            comments: 12,
-            shares: 8,
-            createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-          }
-        },
+          title: po.content.length > 80 ? po.content.slice(0, 80) + '…' : po.content,
+          description: po.content.length > 80 ? po.content : undefined,
+          country: po.author.country ?? undefined,
+          author: { name: po.author.full_name ?? 'Member', avatar: po.author.avatar_url ?? '' },
+        })),
       ]
-
-      // Filter results based on search query
-      const filteredResults = mockResults.filter(result =>
-        result.title.toLowerCase().includes(query.toLowerCase()) ||
-        result.description?.toLowerCase().includes(query.toLowerCase())
-      )
-
-      setResults(filteredResults)
+      setResults(mapped)
     } catch (error) {
       console.error('Error searching:', error)
       toast.error('Failed to search')
@@ -273,7 +259,7 @@ function SearchPageContent() {
                 )}
               </div>
               
-              <Link href={`/${result.type}s/${result.id}`}>
+              <Link href={resultHref(result)}>
                 <Button size="sm" variant="ghost" className="text-[var(--terracotta)] hover:text-[var(--terracotta-light)]">
                   View
                 </Button>

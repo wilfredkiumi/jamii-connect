@@ -5,11 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowLeft } from 'lucide-react';
-import { forumTopicsData } from '@/lib/forum-topics-data';
 import { forumCategories } from '@/lib/forums-data';
 import { getTopic, listPostsByTopic, incrementTopicViews } from '@/lib/db/forums';
 import { ForumReplyForm } from '@/components/features/ForumReplyForm';
-import { MockTopicView } from '@/components/features/MockTopicView';
+import { ContentActionsMenu } from '@/components/features/ContentActionsMenu';
 
 interface TopicPageProps {
   params: Promise<{ categorySlug: string; forumSlug: string; topicSlug: string }>;
@@ -40,7 +39,15 @@ export default async function TopicPage({ params }: TopicPageProps) {
               <ArrowLeft className="mr-2 h-4 w-4" /> Back to {forum.name}
             </Button>
           </Link>
-          <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-2">{dbTopic.title}</h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-2">{dbTopic.title}</h1>
+            <ContentActionsMenu
+              type="forum_topic"
+              id={dbTopic.id}
+              ownerId={dbTopic.author_id}
+              redirectTo={`/forums/${categorySlug}/${forumSlug}`}
+            />
+          </div>
           <p className="text-[var(--clay-600)] dark:text-[var(--clay-300)] text-sm">
             Started by {dbTopic.author?.full_name || 'Unknown'} - {dbTopic.views_count + 1} views - {dbTopic.replies_count} replies
           </p>
@@ -78,6 +85,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
               <Card key={post.id} className="bg-white dark:bg-[var(--clay-800)] shadow-sm">
                 <CardContent className="p-6">
                   <div className="flex items-center space-x-3 mb-4">
+                    <div className="flex-1 flex items-center space-x-3">
                     <Avatar>
                       <AvatarImage src={post.author?.avatar_url || undefined} />
                       <AvatarFallback>{(post.author?.full_name || '?').charAt(0)}</AvatarFallback>
@@ -90,6 +98,13 @@ export default async function TopicPage({ params }: TopicPageProps) {
                         {new Date(post.created_at).toLocaleString()}
                       </p>
                     </div>
+                    </div>
+                    <ContentActionsMenu
+                      type="forum_post"
+                      id={post.id}
+                      parentId={dbTopic.id}
+                      ownerId={post.author_id}
+                    />
                   </div>
                   <div className="prose dark:prose-invert max-w-none">
                     <p className="text-[var(--clay-800)] dark:text-[var(--clay-200)] whitespace-pre-wrap">{post.content}</p>
@@ -103,14 +118,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
         <ForumReplyForm topicId={dbTopic.id} categorySlug={categorySlug} forumSlug={forumSlug} />
       </div>
     );
-  }
-
-  // Fall back to mock data (sample topics shipped with the app).
-  const topicsInForum = forumTopicsData[categorySlug]?.[forumSlug] || [];
-  const mockTopic = topicsInForum.find((t) => t.slug === topicSlug);
-
-  if (mockTopic) {
-    return <MockTopicView topic={mockTopic} categorySlug={categorySlug} forumSlug={forumSlug} forumName={forum.name} />;
   }
 
   notFound();

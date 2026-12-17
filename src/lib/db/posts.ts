@@ -32,6 +32,8 @@ export async function listPosts(options?: {
   limit?: number;
   offset?: number;
   user_id?: string;
+  /** Text search over post content and tags. */
+  q?: string;
   /** Signed-in profile id, used to compute `is_liked`. Omit for anonymous readers. */
   viewer_id?: string;
 }): Promise<PostWithAuthor[]> {
@@ -42,6 +44,11 @@ export async function listPosts(options?: {
   if (options?.user_id) {
     conditions.push(`p.user_id = $${i++}`);
     params.push(options.user_id);
+  }
+  if (options?.q) {
+    conditions.push(`(p.content ILIKE $${i} OR $${i + 1} = ANY(p.tags))`);
+    params.push(`%${options.q}%`, options.q.replace(/^#/, ''));
+    i += 2;
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';

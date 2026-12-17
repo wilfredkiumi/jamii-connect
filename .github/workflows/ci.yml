@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # Placeholders so the build can import config; no real services are contacted.
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      NEXT_PUBLIC_USER_POOL_ID: eu-west-2_ci
+      NEXT_PUBLIC_USER_POOL_CLIENT_ID: ci
+      NEXT_PUBLIC_IDENTITY_POOL_ID: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Audit production dependencies (critical only)
+        run: npm audit --omit=dev --audit-level=critical

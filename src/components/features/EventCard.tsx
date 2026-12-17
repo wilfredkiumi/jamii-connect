@@ -9,10 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
   Calendar,
@@ -21,13 +18,12 @@ import {
   Users,
 
   Bookmark,
-  MoreHorizontal,
   ExternalLink,
-  Flag,
   Share2,
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import type { EventWithOrganizer as Event } from '@/types/database'
 
 interface EventCardProps {
@@ -40,6 +36,7 @@ interface EventCardProps {
 }
 
 export default function EventCard({ event, bookmarked = false, onBookmark, onRSVP, onShare }: EventCardProps) {
+  const [removed, setRemoved] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(bookmarked)
   const [isAttending, setIsAttending] = useState(event.is_attending)
 
@@ -151,6 +148,8 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
   const isEventFull = event.max_attendees && attendeesCount >= event.max_attendees
   const canRSVP = eventStatus.status === 'upcoming' && !isEventFull
 
+  if (removed) return null
+
   return (
     <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-all hover:shadow-md">
       {event.image_url && (
@@ -194,13 +193,7 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
             </div>
           </div>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+          <ContentActionsMenu type="event" id={event.id} ownerId={event.created_by} onDeleted={() => setRemoved(true)}>
               <DropdownMenuItem asChild>
                 <Link href={`/events/${event.id}`}>
                   <ExternalLink className="h-4 w-4 mr-2" />
@@ -211,12 +204,7 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
                 <Share2 className="h-4 w-4 mr-2" />
                 Share Event
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Flag className="h-4 w-4 mr-2" />
-                Report Event
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          </ContentActionsMenu>
         </div>
       </CardHeader>
 

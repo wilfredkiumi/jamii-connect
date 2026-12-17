@@ -37,6 +37,7 @@ import {
   Shield,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { AccountDataCard } from '@/components/features/AccountDataCard'
 import { getUserProfile, updateUserProfile } from '@/lib/api/client'
 import type { ProfileWithStats as Profile } from '@/types/database'
 
@@ -103,6 +104,7 @@ export default function ProfilePage() {
         website_url: editedProfile.website_url,
         is_mentor: editedProfile.is_mentor,
         is_seeking_mentorship: editedProfile.is_seeking_mentorship,
+        is_public_profile: editedProfile.is_public_profile,
         whatsapp_number: editedProfile.whatsapp_number,
       }
 
@@ -682,6 +684,8 @@ export default function ProfilePage() {
               </div>
             </CardContent>
           </Card>
+
+          <AccountDataCard />
         </TabsContent>
       </Tabs>
     </div>

@@ -84,7 +84,6 @@ export default async function CommunityPage({
             <h1 className="text-display text-3xl md:text-4xl font-bold text-[var(--clay)]">
               {community.name} diaspora
             </h1>
-            <p className="text-[var(--clay-500)]">{community.members} members</p>
           </div>
         </div>
         <p className="text-lg text-[var(--clay-600)] mt-4 max-w-2xl">{community.blurb}</p>

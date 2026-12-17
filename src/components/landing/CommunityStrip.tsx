@@ -52,9 +52,6 @@ export default function CommunityStrip() {
           <span className="text-sm font-medium text-[var(--clay)] text-center">
             {community.name}
           </span>
-          <span className="text-xs text-[var(--clay-500)] mt-0.5">
-            {community.members}
-          </span>
         </Link>
       ))}
     </div>
