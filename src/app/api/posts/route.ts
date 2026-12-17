@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     limit: pageLimit(searchParams.get('limit')),
     offset: pageOffset(searchParams.get('offset')),
     user_id: searchParams.get('user_id') || undefined,
+    q: searchParams.get('q') || searchParams.get('tag') || undefined,
   });
 
   return NextResponse.json(posts);

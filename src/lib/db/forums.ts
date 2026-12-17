@@ -123,3 +123,24 @@ export async function createPost(data: {
 }
 
 export type { ForumTopic, ForumTopicWithAuthor, ForumPost, ForumPostWithAuthor, AuthorSummary };
+
+export interface ForumStats {
+  category_slug: string;
+  forum_slug: string;
+  topics: number;
+  posts: number;
+  last_activity: string | null;
+}
+
+/** Topic and reply counts plus last activity for every forum, in one query. */
+export async function listForumStats(): Promise<ForumStats[]> {
+  return query<ForumStats>(
+    `SELECT t.category_slug, t.forum_slug,
+       COUNT(DISTINCT t.id)::int AS topics,
+       (COUNT(DISTINCT t.id) + COUNT(p.id))::int AS posts,
+       GREATEST(MAX(t.updated_at), MAX(p.created_at)) AS last_activity
+     FROM forum_topics t
+     LEFT JOIN forum_posts p ON p.topic_id = t.id
+     GROUP BY t.category_slug, t.forum_slug`
+  );
+}

@@ -2,7 +2,6 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { forumCategories } from '@/lib/forums-data';
-import { forumTopicsData, Topic } from '@/lib/forum-topics-data';
 import { listTopics } from '@/lib/db/forums';
 import { ForumTopicList } from '@/components/features/ForumTopicList';
 
@@ -23,10 +22,7 @@ export default async function ForumPage({ params }: ForumPageProps) {
     notFound();
   }
 
-  // Fetch DB-backed topics (shared across users). Mock topics are kept as a
-  // fallback so forums aren't empty on a fresh database.
   const dbTopics = await listTopics(categorySlug, forumSlug);
-  const mockTopics: Topic[] = forumTopicsData[categorySlug]?.[forumSlug] || [];
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -45,7 +41,6 @@ export default async function ForumPage({ params }: ForumPageProps) {
         categorySlug={categorySlug}
         forumSlug={forumSlug}
         dbTopics={dbTopics}
-        mockTopics={mockTopics}
       />
     </div>
   );

@@ -5,12 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowLeft } from 'lucide-react';
-import { forumTopicsData } from '@/lib/forum-topics-data';
 import { forumCategories } from '@/lib/forums-data';
 import { getTopic, listPostsByTopic, incrementTopicViews } from '@/lib/db/forums';
 import { ForumReplyForm } from '@/components/features/ForumReplyForm';
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu';
-import { MockTopicView } from '@/components/features/MockTopicView';
 
 interface TopicPageProps {
   params: Promise<{ categorySlug: string; forumSlug: string; topicSlug: string }>;
@@ -120,14 +118,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
         <ForumReplyForm topicId={dbTopic.id} categorySlug={categorySlug} forumSlug={forumSlug} />
       </div>
     );
-  }
-
-  // Fall back to mock data (sample topics shipped with the app).
-  const topicsInForum = forumTopicsData[categorySlug]?.[forumSlug] || [];
-  const mockTopic = topicsInForum.find((t) => t.slug === topicSlug);
-
-  if (mockTopic) {
-    return <MockTopicView topic={mockTopic} categorySlug={categorySlug} forumSlug={forumSlug} forumName={forum.name} />;
   }
 
   notFound();
