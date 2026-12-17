@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "setup": "npm install && echo 'Please copy .env.example to .env.local and add your AWS credentials'"
+    "setup": "npm install && echo 'Please copy .env.example to .env.local and add your AWS credentials'",
+    "test": "vitest run"
   },
   "dependencies": {
     "@aws-amplify/adapter-nextjs": "^1.5.1",
@@ -53,6 +54,7 @@
     "eslint-config-next": "^15.5.18",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

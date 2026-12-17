@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { pageLimit, pageOffset } from '@/lib/api/pagination';
+import { parseBody, eventCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listEvents, createEvent } from '@/lib/db/events';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
@@ -25,7 +26,19 @@ export async function POST(request: Request) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const data = await request.json();
-  const event = await createEvent({ ...data, created_by: auth.profile.id });
+  const parsed = await parseBody(request, eventCreateSchema);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const d = parsed.data;
+  const event = await createEvent({
+    ...d,
+    image_url: d.image_url ?? null,
+    end_date: d.end_date ?? null,
+    location: d.location ?? null,
+    country: d.country ?? null,
+    price: d.is_free ? null : d.price ?? null,
+    max_attendees: d.max_attendees ?? null,
+    registration_url: d.registration_url ?? null,
+    created_by: auth.profile.id,
+  });
   return NextResponse.json(event, { status: 201 });
 }

@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { parseBody, forumTopicCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listTopics, createTopic } from '@/lib/db/forums';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
@@ -24,23 +25,9 @@ export async function POST(request: NextRequest) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const data = await request.json();
-  const { category_slug, forum_slug, title, content } = data;
-
-  if (!category_slug || !forum_slug || !title || !content) {
-    return NextResponse.json(
-      { error: 'category_slug, forum_slug, title, and content are required' },
-      { status: 400 }
-    );
-  }
-
-  const topic = await createTopic({
-    category_slug,
-    forum_slug,
-    author_id: auth.profile.id,
-    title: String(title).trim(),
-    content: String(content).trim(),
-  });
+  const parsed = await parseBody(request, forumTopicCreateSchema);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const topic = await createTopic({ ...parsed.data, author_id: auth.profile.id });
 
   return NextResponse.json(topic, { status: 201 });
 }

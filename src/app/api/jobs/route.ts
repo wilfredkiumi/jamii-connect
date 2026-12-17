@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { pageLimit, pageOffset } from '@/lib/api/pagination';
+import { parseBody, jobCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listJobs, createJob } from '@/lib/db/jobs';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
@@ -27,7 +28,21 @@ export async function POST(request: Request) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const data = await request.json();
-  const job = await createJob({ ...data, posted_by: auth.profile.id });
+  const parsed = await parseBody(request, jobCreateSchema);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const job = await createJob({
+    ...parsed.data,
+    company_logo: parsed.data.company_logo ?? null,
+    salary_min: parsed.data.salary_min ?? null,
+    salary_max: parsed.data.salary_max ?? null,
+    company_size: parsed.data.company_size ?? null,
+    industry: parsed.data.industry ?? null,
+    application_url: parsed.data.application_url ?? null,
+    application_email: parsed.data.application_email ?? null,
+    expires_at: parsed.data.expires_at ?? null,
+    is_active: true,
+    tier: 'standard',
+    posted_by: auth.profile.id,
+  });
   return NextResponse.json(job, { status: 201 });
 }
