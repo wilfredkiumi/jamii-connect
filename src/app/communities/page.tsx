@@ -35,7 +35,6 @@ export default function CommunitiesPage() {
                   <span className="text-4xl">{c.flag}</span>
                   <div>
                     <h2 className="text-lg font-semibold text-[var(--clay)]">{c.name}</h2>
-                    <p className="text-sm text-[var(--clay-500)]">{c.members} members</p>
                   </div>
                 </div>
                 <p className="text-sm text-[var(--clay-600)]">{c.blurb}</p>

@@ -4,37 +4,35 @@ import { ArrowRight, MapPin, Users, Briefcase, Calendar, Handshake } from 'lucid
 import CommunityStrip from '@/components/landing/CommunityStrip'
 
 const ukCities = [
-  { name: 'London', count: '4,200+' },
-  { name: 'Birmingham', count: '1,100+' },
-  { name: 'Manchester', count: '890+' },
-  { name: 'Bristol', count: '520+' },
-  { name: 'Leeds', count: '430+' },
-  { name: 'Edinburgh', count: '310+' },
+  { name: 'London' },
+  { name: 'Birmingham' },
+  { name: 'Manchester' },
+  { name: 'Bristol' },
+  { name: 'Leeds' },
+  { name: 'Edinburgh' },
 ]
 
+// Illustrative examples of what members use Jamii for. Not real activity:
+// UK consumer law (DMCC Act 2024) bars presenting invented activity or reviews as real.
 const recentActivity = [
   {
     type: 'connection',
-    text: 'Amina just connected with 3 diaspora members in Bristol — "feels like home already"',
-    time: '20m ago',
+    text: 'Connect with people from your hometown who now live in your city',
     community: '🌍',
   },
   {
     type: 'event',
-    text: 'Jollof & Nyama Choma Night — Manchester, 24 May. 42 attending',
-    time: '1h ago',
+    text: 'Find community events near you, from food nights to networking',
     community: '🇬🇭🇰🇪',
   },
   {
     type: 'forum',
-    text: '"Best African hair salons in South London?" — 18 replies and counting',
-    time: '3h ago',
+    text: '"Best African hair salons in South London?" — ask the forums',
     community: '🇳🇬',
   },
   {
     type: 'welcome',
-    text: '23 new members joined from London this week. Say hello!',
-    time: '6h ago',
+    text: 'New to London? Introduce yourself and meet people near you.',
     community: '🌍',
   },
 ]
@@ -82,17 +80,13 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right — Live activity feed */}
+            {/* Right — examples of what members do */}
             <div className="hidden lg:block">
               <div className="bg-[var(--clay-800)]/80 backdrop-blur-sm border border-[var(--clay-700)] rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-5">
                   <h3 className="text-sm font-semibold text-[var(--clay-300)] uppercase tracking-wider">
-                    Happening now
+                    What you can do here
                   </h3>
-                  <span className="flex items-center gap-1.5 text-xs text-[var(--forest-light)]">
-                    <span className="w-2 h-2 rounded-full bg-[var(--forest-light)] animate-pulse" />
-                    Live
-                  </span>
                 </div>
                 <div className="space-y-4">
                   {recentActivity.map((item, i) => (
@@ -103,7 +97,6 @@ export default function LandingPage() {
                       <span className="text-xl flex-shrink-0 mt-0.5">{item.community}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-[var(--clay-200)] leading-snug">{item.text}</p>
-                        <p className="text-xs text-[var(--clay-500)] mt-1">{item.time}</p>
                       </div>
                     </div>
                   ))}
@@ -249,56 +242,14 @@ export default function LandingPage() {
               >
                 <MapPin className="h-5 w-5 text-[var(--terracotta)] mx-auto mb-2 group-hover:scale-110 transition-transform" />
                 <div className="font-semibold text-[var(--clay)]">{city.name}</div>
-                <div className="text-xs text-[var(--clay-500)] mt-1">{city.count} members</div>
+                <div className="text-xs text-[var(--clay-500)] mt-1">Find members</div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Social proof — real voices, not stock quotes */}
-      <section className="bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6">
-          <h2 className="text-display text-3xl sm:text-4xl text-[var(--clay)] mb-12">
-            From the community
-          </h2>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <blockquote className="border-l-4 border-[var(--terracotta)] pl-6">
-              <p className="text-editorial text-lg text-[var(--clay-700)] mb-4">
-                &ldquo;Found my flat, my job, and my Saturday football team through Jamii. It&apos;s basically
-                what happens when you put all the WhatsApp groups in one place.&rdquo;
-              </p>
-              <footer className="text-sm">
-                <span className="font-semibold text-[var(--clay)]">James O.</span>
-                <span className="text-[var(--clay-500)]"> · Software Engineer, London</span>
-              </footer>
-            </blockquote>
-
-            <blockquote className="border-l-4 border-[var(--gold)] pl-6">
-              <p className="text-editorial text-lg text-[var(--clay-700)] mb-4">
-                &ldquo;I moved to Manchester from Accra and knew nobody. Within a week I had invites
-                to three events and a mentor in my field. This is what community should be.&rdquo;
-              </p>
-              <footer className="text-sm">
-                <span className="font-semibold text-[var(--clay)]">Ama K.</span>
-                <span className="text-[var(--clay-500)]"> · Ghanaian, Nurse, Manchester</span>
-              </footer>
-            </blockquote>
-
-            <blockquote className="border-l-4 border-[var(--forest)] pl-6">
-              <p className="text-editorial text-lg text-[var(--clay-700)] mb-4">
-                &ldquo;The services directory saved me when I needed an immigration lawyer who understood
-                the Zimbabwe-specific complexities. Found one in Birmingham the same day.&rdquo;
-              </p>
-              <footer className="text-sm">
-                <span className="font-semibold text-[var(--clay)]">Tafara M.</span>
-                <span className="text-[var(--clay-500)]"> · Zimbabwean, Accountant, Birmingham</span>
-              </footer>
-            </blockquote>
-          </div>
-        </div>
-      </section>
+      {/* Testimonials removed before launch: add back only real quotes from members who agreed to be quoted. */}
 
       {/* CTA — bold, simple */}
       <section className="bg-[var(--clay)] text-white py-20 lg:py-28 relative overflow-hidden">
@@ -312,7 +263,7 @@ export default function LandingPage() {
             people are.
           </h2>
           <p className="text-[var(--clay-300)] text-lg mb-10 max-w-xl mx-auto">
-            Join thousands of diaspora community members building lives abroad — together.
+            Join diaspora community members building lives in the UK — together.
             Free to join. Always will be.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
