@@ -96,14 +96,41 @@ export async function updateProfile(
   return rows[0] || null;
 }
 
+/**
+ * Columns safe to show other members. Never include email, whatsapp_number,
+ * cognito_sub or stripe_customer_id here: this projection is what the member
+ * directory returns.
+ */
+const PUBLIC_PROFILE_COLUMNS = [
+  'id', 'username', 'full_name', 'avatar_url', 'bio', 'location', 'country',
+  'heritage_countries', 'profession', 'company', 'skills', 'languages',
+  'interests', 'is_mentor', 'is_seeking_mentorship', 'is_verified',
+  'linkedin_url', 'website_url',
+].join(', ');
+
+export type PublicProfile = Pick<
+  Profile,
+  | 'id' | 'username' | 'full_name' | 'avatar_url' | 'bio' | 'location' | 'country'
+  | 'heritage_countries' | 'profession' | 'company' | 'skills' | 'languages'
+  | 'interests' | 'is_mentor' | 'is_seeking_mentorship' | 'is_verified'
+  | 'linkedin_url' | 'website_url'
+>;
+
+const MAX_PAGE_SIZE = 50;
+function clampLimit(limit?: number): number {
+  if (!limit || !Number.isFinite(limit) || limit < 1) return 20;
+  return Math.min(Math.floor(limit), MAX_PAGE_SIZE);
+}
+
 export async function listProfiles(options?: {
   limit?: number;
   offset?: number;
   country?: string;
   is_mentor?: boolean;
   q?: string;
-}): Promise<Profile[]> {
-  const conditions: string[] = [];
+}): Promise<PublicProfile[]> {
+  // Private profiles never appear in the directory.
+  const conditions: string[] = ['is_public_profile = TRUE'];
   const params: unknown[] = [];
   let i = 1;
 
@@ -124,13 +151,13 @@ export async function listProfiles(options?: {
     i++;
   }
 
-  const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const limit = options?.limit || 20;
-  const offset = options?.offset || 0;
+  const where = `WHERE ${conditions.join(' AND ')}`;
+  const limit = clampLimit(options?.limit);
+  const offset = Math.max(0, Math.floor(options?.offset || 0));
 
   params.push(limit, offset);
-  return query<Profile>(
-    `SELECT * FROM profiles ${where} ORDER BY created_at DESC LIMIT $${i++} OFFSET $${i}`,
+  return query<PublicProfile>(
+    `SELECT ${PUBLIC_PROFILE_COLUMNS} FROM profiles ${where} ORDER BY created_at DESC LIMIT $${i++} OFFSET $${i}`,
     params
   );
 }

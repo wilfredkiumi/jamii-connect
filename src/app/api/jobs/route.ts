@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { pageLimit, pageOffset } from '@/lib/api/pagination';
 import { NextRequest, NextResponse } from 'next/server';
 import { listJobs, createJob } from '@/lib/db/jobs';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
@@ -8,8 +9,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
 
   const jobs = await listJobs({
-    limit: Number(searchParams.get('limit')) || 20,
-    offset: Number(searchParams.get('offset')) || 0,
+    limit: pageLimit(searchParams.get('limit')),
+    offset: pageOffset(searchParams.get('offset')),
     q: searchParams.get('q') || undefined,
     job_type: searchParams.get('job_type') || undefined,
     work_type: searchParams.get('work_type') || undefined,

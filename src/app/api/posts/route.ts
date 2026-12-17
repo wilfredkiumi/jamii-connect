@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { pageLimit, pageOffset } from '@/lib/api/pagination';
 import { NextRequest, NextResponse } from 'next/server';
 import { listPosts, createPost } from '@/lib/db/posts';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
@@ -8,8 +9,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
 
   const posts = await listPosts({
-    limit: Number(searchParams.get('limit')) || 20,
-    offset: Number(searchParams.get('offset')) || 0,
+    limit: pageLimit(searchParams.get('limit')),
+    offset: pageOffset(searchParams.get('offset')),
     user_id: searchParams.get('user_id') || undefined,
   });
 
