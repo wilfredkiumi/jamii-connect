@@ -1,7 +1,12 @@
 import { cookies } from 'next/headers';
 import { fetchAuthSession, getCurrentUser } from 'aws-amplify/auth/server';
 import { createServerRunner } from '@aws-amplify/adapter-nextjs';
-import { getProfileBySub, createProfile, type Profile } from '@/lib/db/profiles';
+import {
+  getProfileBySub,
+  createProfile,
+  relinkProfileByEmail,
+  type Profile,
+} from '@/lib/db/profiles';
 
 const { runWithAmplifyServerContext } = createServerRunner({
   config: {
@@ -61,6 +66,15 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
       : [claims?.given_name, claims?.family_name].filter((v) => typeof v === 'string').join(' ').trim();
 
   if (!email) return null;
+
+  // A member whose profile was created under the previous user pool signs up
+  // again in the new one: same verified email, new `sub`. Reattach the profile
+  // instead of failing on the unique email constraint.
+  const emailVerified = claims?.email_verified === true || claims?.email_verified === 'true';
+  if (emailVerified) {
+    const relinked = await relinkProfileByEmail(email, cognitoSub);
+    if (relinked) return { cognitoSub, profile: relinked };
+  }
 
   const profile = await createProfile({
     cognito_sub: cognitoSub,

@@ -20,6 +20,38 @@ export async function getProfileById(id: string): Promise<Profile | null> {
   );
 }
 
+/**
+ * Moves an existing profile onto a new Cognito identity, matched by email.
+ *
+ * Used when a member signs in from a different user pool than the one their
+ * profile was created under (Jamii moved off the shared Vumi pool in Dec 2026).
+ * Callers must only pass an email that Cognito has verified.
+ */
+export async function relinkProfileByEmail(
+  email: string,
+  cognitoSub: string
+): Promise<Profile | null> {
+  const existing = await queryOne<Profile>(
+    'SELECT * FROM profiles WHERE LOWER(email) = LOWER($1)',
+    [email]
+  );
+  if (!existing) return null;
+
+  // Logged so a pool rollback can restore the previous sub.
+  console.info('[auth] relinking profile', {
+    profileId: existing.id,
+    previousSub: existing.cognito_sub,
+    newSub: cognitoSub,
+  });
+
+  return queryOne<Profile>(
+    `UPDATE profiles SET cognito_sub = $2, updated_at = NOW()
+     WHERE id = $1
+     RETURNING *`,
+    [existing.id, cognitoSub]
+  );
+}
+
 export async function createProfile(data: {
   cognito_sub: string;
   email: string;
@@ -28,13 +60,19 @@ export async function createProfile(data: {
 }): Promise<Profile> {
   // Profiles are only created for members who passed the signup form, which
   // requires confirming they meet the minimum age (Terms §2) and accept the current terms.
+  // Two first requests can race to create the same profile; the loser reads
+  // the winner's row instead of failing on the unique constraint.
   const rows = await query<Profile>(
     `INSERT INTO profiles (cognito_sub, email, full_name, username, terms_accepted_at, terms_version)
      VALUES ($1, $2, $3, $4, NOW(), $5)
+     ON CONFLICT (cognito_sub) DO NOTHING
      RETURNING *`,
     [data.cognito_sub, data.email, data.full_name || null, data.username || null, TERMS_VERSION]
   );
-  return rows[0];
+  if (rows[0]) return rows[0];
+  const existing = await getProfileBySub(data.cognito_sub);
+  if (!existing) throw new Error('Profile insert conflicted but no row found');
+  return existing;
 }
 
 /**
