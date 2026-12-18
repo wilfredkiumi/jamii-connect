@@ -31,7 +31,7 @@ function LoginForm() {
 
       if (isSignedIn) {
         await claimPendingInvitation()
-        toast.success('Welcome back!')
+        toast.success('Signed in')
         // Full navigation so the header and cached viewer pick up the new session.
         window.location.assign(callbackUrl)
       } else if (nextStep?.signInStep === 'CONFIRM_SIGN_UP') {

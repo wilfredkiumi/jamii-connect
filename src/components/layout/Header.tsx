@@ -27,7 +27,7 @@ import {
   Home,
   BookOpen,
 } from 'lucide-react';
-import { signOutUser } from '@/lib/amplify/auth';
+import { signOutUser, getAuthenticatedUser } from '@/lib/amplify/auth';
 import { getUserProfile } from '@/lib/api/client';
 import type { Profile } from '@/types/database';
 import { toast } from 'sonner';
@@ -69,6 +69,14 @@ export function Header() {
             firstName,
             lastName: rest.join(' '),
           });
+        } else {
+          // Signed in but the profile didn't load: still show the member menu,
+          // never "Join", using what the Cognito session knows.
+          const session = await getAuthenticatedUser();
+          if (session) {
+            const email = session.signInDetails?.loginId ?? '';
+            setUser({ id: session.userId, email, firstName: email.charAt(0).toUpperCase(), lastName: '' });
+          }
         }
       } catch {
         // Not logged in

@@ -34,14 +34,15 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listPosts, listJobs, listEvents } from '@/lib/api/client'
+import { getUserProfile, getDashboardStats, listPosts, listJobs, listEvents } from '@/lib/api/client'
 import type { Profile, PostWithAuthor, Job, EventWithOrganizer } from '@/types/database'
 
 interface DashboardStats {
   totalMembers: number
+  countries: number
   activeJobs: number
   upcomingEvents: number
-  newConnections: number
+  connections: number
 }
 
 interface User {
@@ -50,15 +51,17 @@ interface User {
   lastName: string
   location?: string
   verified?: boolean
+  isNew?: boolean
 }
 
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null)
   const [stats, setStats] = useState<DashboardStats>({
     totalMembers: 0,
+    countries: 0,
     activeJobs: 0,
     upcomingEvents: 0,
-    newConnections: 0,
+    connections: 0,
   })
   const [posts, setPosts] = useState<PostWithAuthor[]>([])
   const [jobs, setJobs] = useState<Job[]>([])
@@ -86,6 +89,8 @@ export default function DashboardPage() {
       lastName: rest.join(' '),
       location: profile.location ?? undefined,
       verified: profile.is_verified,
+      // Joined in the last day: greet them as new rather than "welcome back".
+      isNew: Date.now() - new Date(profile.created_at).getTime() < 24 * 60 * 60 * 1000,
     })
   }
 
@@ -93,25 +98,17 @@ export default function DashboardPage() {
     try {
       setLoading(true)
 
-      const [postsResult, jobsResult, eventsResult] = await Promise.all([
+      const [postsResult, jobsResult, eventsResult, statsResult] = await Promise.all([
         listPosts<PostWithAuthor>({ limit: 10 }),
         listJobs<Job>({ limit: 4 }),
         listEvents<EventWithOrganizer>({ limit: 4 }),
+        getDashboardStats<DashboardStats>(),
       ])
 
       setPosts(postsResult.data ?? [])
       setJobs(jobsResult.data ?? [])
       setEvents(eventsResult.data ?? [])
-
-      // Headline counts are derived from what was returned. A dedicated
-      // /api/stats endpoint should replace this once the counts need to be
-      // exact rather than indicative.
-      setStats({
-        totalMembers: 0,
-        activeJobs: jobsResult.data?.length ?? 0,
-        upcomingEvents: eventsResult.data?.length ?? 0,
-        newConnections: 0,
-      })
+      if (statsResult.data) setStats(statsResult.data)
     } catch (error) {
       console.error('Error loading dashboard:', error)
       toast.error('Failed to load dashboard')
@@ -152,7 +149,7 @@ export default function DashboardPage() {
       {/* Welcome Header */}
       <div className="text-center space-y-4">
         <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
-          Welcome back{user ? `, ${user.firstName}` : ''}! 🌍
+          {user?.isNew ? 'Karibu' : 'Welcome back'}{user?.firstName ? `, ${user.firstName}` : ''}! 🌍
         </h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
           Stay connected with the African diaspora community. Share your journey, find opportunities, and build lasting connections across the globe.
@@ -168,7 +165,9 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[var(--terracotta)]">{stats.totalMembers.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">Across 50+ countries</p>
+            <p className="text-xs text-muted-foreground">
+              {stats.countries > 1 ? `Across ${stats.countries} countries` : 'And growing'}
+            </p>
           </CardContent>
         </Card>
 
@@ -179,7 +178,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[var(--terracotta)]">{stats.activeJobs.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">+12% from last month</p>
+            <p className="text-xs text-muted-foreground">Open now</p>
           </CardContent>
         </Card>
 
@@ -190,18 +189,20 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-purple-600">{stats.upcomingEvents}</div>
-            <p className="text-xs text-muted-foreground">This month</p>
+            <p className="text-xs text-muted-foreground">Coming up</p>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-[var(--gold)]">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Connections</CardTitle>
+            <CardTitle className="text-sm font-medium">Your Connections</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-[var(--gold)]">{stats.newConnections}</div>
-            <p className="text-xs text-muted-foreground">This week</p>
+            <div className="text-2xl font-bold text-[var(--gold)]">{stats.connections}</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.connections === 0 ? <Link href="/connections" className="underline">Find people</Link> : 'Accepted'}
+            </p>
           </CardContent>
         </Card>
       </div>

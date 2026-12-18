@@ -114,6 +114,7 @@ export const respondToConnection = <T>(id: string, status: 'accepted' | 'decline
 
 // Own profile
 export const getUserProfile = <T>() => request<T>('/api/profile');
+export const getDashboardStats = <T>() => request<T>('/api/stats');
 export const updateUserProfile = <T>(updates: unknown) =>
   request<T>('/api/profile', { method: 'PATCH', body: JSON.stringify(updates) });
 
