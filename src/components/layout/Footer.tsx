@@ -14,7 +14,7 @@ export default function Footer() {
             <p className="text-display text-lg text-white mb-3">Family, away from home.</p>
             <p className="text-sm text-[var(--clay-400)] leading-relaxed max-w-xs">
               Find your people, wherever you are. Connecting African &amp; Caribbean
-              families across the UK diaspora.
+              families across the diaspora.
             </p>
           </div>
 
