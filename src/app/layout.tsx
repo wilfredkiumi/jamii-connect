@@ -24,7 +24,7 @@ const outfit = localFont({
 
 export const metadata: Metadata = {
   title: "Join Jamii — Family, away from home",
-  description: "Find your people, wherever you are. Join Jamii connects African and Caribbean families across the UK diaspora. Jobs, events, services, and real connections from the continent to your city.",
+  description: "Find your people, wherever you are. Join Jamii connects African and Caribbean families across the diaspora. Jobs, events, services, and real connections from the continent to your city.",
 };
 
 export default function RootLayout({
