@@ -24,8 +24,14 @@ function VerifyEmailForm() {
     try {
       const { isSignUpComplete } = await confirmSignUpUser(email.trim(), code.trim())
       if (isSignUpComplete) {
-        toast.success('Email verified. Please log in.')
-        router.push(`/login?email=${encodeURIComponent(email.trim())}`)
+        const encoded = encodeURIComponent(email.trim())
+        if (searchParams.get('next') === 'reset') {
+          toast.success('Email verified. Now set a new password.')
+          router.push(`/forgot-password?email=${encoded}`)
+        } else {
+          toast.success('Email verified. Please log in.')
+          router.push(`/login?email=${encoded}`)
+        }
       } else {
         toast.error('Verification needs another step. Please try logging in.')
       }

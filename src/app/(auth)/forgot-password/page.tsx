@@ -3,7 +3,11 @@
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { requestPasswordReset, confirmPasswordReset } from '@/lib/amplify/auth'
+import {
+  requestPasswordReset,
+  confirmPasswordReset,
+  resendVerificationCode,
+} from '@/lib/amplify/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -30,9 +34,24 @@ function ForgotPasswordForm() {
       setStep('confirm')
     } catch (error: unknown) {
       const name = error instanceof Error ? error.name : ''
+      const message = error instanceof Error ? error.message : ''
       if (name === 'UserNotFoundException') {
         toast.success('If that email has an account, a reset code is on its way.')
         setStep('confirm')
+      } else if (
+        name === 'InvalidParameterException' &&
+        message.includes('no registered/verified email')
+      ) {
+        // The account exists but its email was never verified (sign-up code
+        // never entered), so Cognito will not send a reset code. Verify the
+        // email first, then come back here to reset.
+        try {
+          await resendVerificationCode(email.trim())
+        } catch {
+          // Fall through: the verify page has its own resend button.
+        }
+        toast.info('Please verify your email first. We have sent you a new code.')
+        router.push(`/verify-email?email=${encodeURIComponent(email.trim())}&next=reset`)
       } else {
         toast.error(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
       }
