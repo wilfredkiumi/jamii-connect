@@ -10,10 +10,11 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1 mb-4 lg:mb-0">
-            <JoinJamiiLockup tone="dark" className="h-9 w-auto mb-5" />
+            <JoinJamiiLockup tone="dark" className="h-9 w-auto mb-3" />
+            <p className="text-display text-lg text-white mb-3">Family, away from home.</p>
             <p className="text-sm text-[var(--clay-400)] leading-relaxed max-w-xs">
-              Connecting African &amp; Caribbean diaspora communities across the UK.
-              Built by diaspora, for diaspora.
+              Find your people, wherever you are. Connecting African &amp; Caribbean
+              families across the UK diaspora.
             </p>
           </div>
 
