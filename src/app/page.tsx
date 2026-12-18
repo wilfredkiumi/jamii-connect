@@ -110,6 +110,26 @@ export default function LandingPage() {
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-[var(--clay-50)]" style={{ clipPath: 'polygon(0 100%, 100% 100%, 100% 0)' }} />
       </section>
 
+      {/* What jamii means */}
+      <section className="bg-white py-16 lg:py-20 border-b border-[var(--clay-200)]">
+        <div className="mx-auto max-w-3xl px-6 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-[var(--clay-500)] mb-4">Why &ldquo;Jamii&rdquo;?</p>
+          <p className="text-display text-4xl sm:text-5xl text-[var(--clay)]">
+            jamii <span className="font-sans font-normal tracking-wide text-[var(--clay-400)] text-xl sm:text-2xl align-middle">/ jah · mee · ee /</span>
+          </p>
+          <p className="mt-3 text-sm text-[var(--clay-500)] italic">noun &middot; Swahili</p>
+          <p className="mt-6 text-xl sm:text-2xl text-[var(--clay-700)] leading-snug">
+            Family. Community. The people you belong to.
+          </p>
+          <p className="mt-6 text-[var(--clay-600)] leading-relaxed">
+            In Swahili, your jamii is more than the people you&rsquo;re related to. It&rsquo;s the
+            aunties, uncles, neighbours and friends who show up for you. Join Jamii brings that
+            feeling to everyone in the African and Caribbean diaspora, wherever you&rsquo;ve landed.
+            It&rsquo;s family, away from home.
+          </p>
+        </div>
+      </section>
+
       {/* Communities strip */}
       <section className="bg-[var(--clay-50)] py-16 border-b border-[var(--clay-200)]">
         <div className="mx-auto max-w-7xl px-6">
