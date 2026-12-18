@@ -29,5 +29,6 @@ const amplifyConfig = {
 };
 
 export function configureAmplify() {
-  Amplify.configure(amplifyConfig);
+  // ssr: true stores the session in cookies so API routes and middleware can read it.
+  Amplify.configure(amplifyConfig, { ssr: true });
 }

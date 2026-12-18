@@ -30,7 +30,8 @@ function LoginForm() {
 
       if (isSignedIn) {
         toast.success('Welcome back!')
-        router.push(callbackUrl)
+        // Full navigation so the header and cached viewer pick up the new session.
+        window.location.assign(callbackUrl)
       } else if (nextStep?.signInStep === 'CONFIRM_SIGN_UP') {
         toast.info('Please verify your email address first.')
         router.push(`/verify-email?email=${encodeURIComponent(email)}`)

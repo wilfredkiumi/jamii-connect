@@ -171,7 +171,7 @@ function SignUpForm() {
                 className="border-[var(--clay-200)] focus:border-[var(--terracotta)] focus:ring-[var(--terracotta)]"
               />
             </div>
-            <p className="text-xs text-[var(--clay-500)] -mt-3">At least 8 characters.</p>
+            <p className="text-xs text-[var(--clay-500)] -mt-3">At least 8 characters, with upper and lower case letters, a number and a symbol.</p>
             <div className="flex items-start gap-3">
               <input
                 id="agree"
