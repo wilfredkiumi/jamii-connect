@@ -46,8 +46,9 @@ export async function storePhoto(bytes: Uint8Array): Promise<string> {
       Key: key,
       Body: bytes,
       ContentType: 'image/jpeg',
-      // Each upload gets a new key, so the object never changes.
-      CacheControl: 'public, max-age=31536000, immutable',
+      // Kept short so a removed or deleted photo stops being served by
+      // CloudFront within a day.
+      CacheControl: 'public, max-age=86400',
     })
   );
   return `${cdnBase()}/${key}`;
