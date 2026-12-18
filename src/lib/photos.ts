@@ -1,7 +1,36 @@
-import { del, put } from '@vercel/blob';
+import { randomUUID } from 'node:crypto';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { awsCredentialsProvider } from '@vercel/functions/oidc';
 
 /** The browser sends a 512px JPEG (usually under 100 KB), so this is generous. */
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+const PREFIX = 'avatars/';
+
+let client: S3Client | null = null;
+
+/**
+ * Photos live in a private S3 bucket in the vumi-studio AWS account, served
+ * through CloudFront. Vercel assumes an IAM role through OIDC on each
+ * request, so no AWS keys are stored in Vercel. The role can only put and
+ * delete objects under avatars/.
+ */
+function s3(): S3Client {
+  if (client) return client;
+  const roleArn = process.env.AWS_ROLE_ARN;
+  if (!roleArn || !process.env.PHOTOS_BUCKET) throw new Error('Photo storage is not configured');
+  client = new S3Client({
+    region: process.env.PHOTOS_REGION || 'eu-west-2',
+    credentials: awsCredentialsProvider({ roleArn }),
+  });
+  return client;
+}
+
+function cdnBase(): string {
+  const base = process.env.PHOTOS_CDN_URL;
+  if (!base) throw new Error('Photo storage is not configured');
+  return base.replace(/\/$/, '');
+}
 
 /** Checks the file's own signature, because a Content-Type header can say anything. */
 export function isJpeg(bytes: Uint8Array): boolean {
@@ -10,12 +39,26 @@ export function isJpeg(bytes: Uint8Array): boolean {
 
 /** Stores a photo under an unguessable name and returns its public URL. */
 export async function storePhoto(bytes: Uint8Array): Promise<string> {
-  const { url } = await put('avatars/photo.jpg', Buffer.from(bytes), {
-    access: 'public',
-    addRandomSuffix: true,
-    contentType: 'image/jpeg',
-  });
-  return url;
+  const key = `${PREFIX}${randomUUID()}.jpg`;
+  await s3().send(
+    new PutObjectCommand({
+      Bucket: process.env.PHOTOS_BUCKET,
+      Key: key,
+      Body: bytes,
+      ContentType: 'image/jpeg',
+      // Each upload gets a new key, so the object never changes.
+      CacheControl: 'public, max-age=31536000, immutable',
+    })
+  );
+  return `${cdnBase()}/${key}`;
+}
+
+/** Returns the S3 key for a URL we issued, or null for anything else. */
+export function photoKeyFromUrl(url: string | null | undefined): string | null {
+  const base = process.env.PHOTOS_CDN_URL?.replace(/\/$/, '');
+  if (!url || !base || !url.startsWith(`${base}/${PREFIX}`)) return null;
+  const key = url.slice(base.length + 1);
+  return /^avatars\/[0-9a-f-]{36}\.jpg$/.test(key) ? key : null;
 }
 
 /**
@@ -23,10 +66,11 @@ export async function storePhoto(bytes: Uint8Array): Promise<string> {
  * uses it, so a failure is logged for clean-up rather than shown to the member.
  */
 export async function deletePhoto(url: string | null): Promise<void> {
-  if (!url || !new URL(url).hostname.endsWith('.public.blob.vercel-storage.com')) return;
+  const key = photoKeyFromUrl(url);
+  if (!key) return;
   try {
-    await del(url);
+    await s3().send(new DeleteObjectCommand({ Bucket: process.env.PHOTOS_BUCKET, Key: key }));
   } catch (err) {
-    console.error('[photos] could not delete', { url, error: String(err) });
+    console.error('[photos] could not delete', { key, error: String(err) });
   }
 }

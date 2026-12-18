@@ -85,8 +85,8 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">5. Sharing your information</h2>
           <p>
             We share data with trusted service providers who help us operate the platform:
-            AWS (hosting and authentication), Stripe (payments), Neon (database hosting), and
-            Vercel (web hosting and profile photo storage). These providers process data on our behalf and under
+            AWS (authentication and profile photo storage), Stripe (payments), Neon (database hosting), and
+            Vercel (web hosting). These providers process data on our behalf and under
             appropriate data processing agreements. We do not sell your personal data.
           </p>
         </section>
