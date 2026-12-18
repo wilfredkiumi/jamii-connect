@@ -9,9 +9,11 @@
 // Environment: APP_URL, COGNITO_HOOK_SECRET, FROM_EMAIL (e.g. "Join Jamii <hello@joinjamii.com>"),
 // optional REPLY_TO, WELCOME_EMAIL_ENABLED ("true" to send).
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
-import { welcomeEmail } from './welcome-email.mjs';
+import { safeFirstName, welcomeEmail } from './welcome-email.mjs';
 
-const ses = new SESv2Client({});
+// Cognito gives the trigger 5 seconds in total: 2.5s for the profile call,
+// 1.5s for SES, and headroom for cold start.
+const ses = new SESv2Client({ requestHandler: { requestTimeout: 1500, connectionTimeout: 1000 }, maxAttempts: 1 });
 
 export const handler = async (event) => {
   // Fires for password-reset confirmations too; only act on new sign-ups.
@@ -19,16 +21,19 @@ export const handler = async (event) => {
 
   const a = event.request?.userAttributes ?? {};
   const email = a.email;
-  const firstName = (a.given_name || '').trim();
+  const firstName = safeFirstName(a.given_name);
   const name = (a.name || [a.given_name, a.family_name].filter(Boolean).join(' ')).trim();
   if (!email || !a.sub) return event;
 
-  await createProfile({ sub: a.sub, email, name, emailVerified: a.email_verified === 'true' });
-  if (process.env.WELCOME_EMAIL_ENABLED === 'true') await sendWelcome(email, firstName);
+  // Cognito retries a slow trigger, so only the call that actually created the
+  // profile sends the email. That keeps retries from sending duplicates.
+  const created = await createProfile({ sub: a.sub, email, name, emailVerified: a.email_verified === 'true' });
+  if (created && process.env.WELCOME_EMAIL_ENABLED === 'true') await sendWelcome(email, firstName);
 
   return event;
 };
 
+/** Returns true only when this call created the profile. */
 async function createProfile(payload) {
   try {
     const res = await fetch(`${process.env.APP_URL}/api/hooks/cognito`, {
@@ -38,11 +43,14 @@ async function createProfile(payload) {
         'x-jamii-hook-secret': process.env.COGNITO_HOOK_SECRET,
       },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(2500),
     });
-    console.log('[post-confirmation] profile hook', { status: res.status, sub: payload.sub });
+    const body = res.ok ? await res.json().catch(() => ({})) : {};
+    console.log('[post-confirmation] profile hook', { status: res.status, created: body.created === true, sub: payload.sub });
+    return body.created === true;
   } catch (err) {
     console.error('[post-confirmation] profile hook failed', { sub: payload.sub, error: String(err) });
+    return false;
   }
 }
 

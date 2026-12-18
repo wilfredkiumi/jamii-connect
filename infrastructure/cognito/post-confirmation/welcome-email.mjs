@@ -12,6 +12,19 @@ const C = {
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/**
+ * The first name goes into the subject line, so only accept something that
+ * looks like a name: letters (any script), spaces, hyphens and apostrophes,
+ * up to 40 characters. Anything else (links, adverts, digits) gets the
+ * generic greeting instead.
+ */
+export function safeFirstName(raw) {
+  const v = String(raw ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  if (!v || v.length > 40) return '';
+  if (!/^[\p{L}\p{M}][\p{L}\p{M}' \-’]*$/u.test(v)) return '';
+  return v;
+}
+
 export function welcomeEmail({ firstName, appUrl }) {
   const base = (appUrl || 'https://joinjamii.com').replace(/\/$/, '');
   const profileUrl = `${base}/profile?welcome=1`;
@@ -51,7 +64,7 @@ export function welcomeEmail({ firstName, appUrl }) {
         Your account is ready. Join Jamii connects African and Caribbean families across the diaspora, and the more people know about you, the easier you are to find. Take two minutes to finish your profile:
       </p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        ${step(1, C.terracotta, 'Add a photo and a short bio', 'A face and a few lines make people far more likely to say hello.')}
+        ${step(1, C.terracotta, 'Write a short bio', 'A few lines about you make people far more likely to say hello.')}
         ${step(2, C.gold, 'Tell us where you are and where you’re from', 'We use your city and heritage to show you people and events nearby.')}
         ${step(3, C.forest, 'Share what you do and what you’re looking for', 'Jobs, mentors, services or just friends. Members can then reach out.')}
       </table>
@@ -76,7 +89,7 @@ Family, away from home.
 
 Your account is ready. Take two minutes to finish your profile so your people can find you:
 
-1. Add a photo and a short bio
+1. Write a short bio
 2. Tell us where you are and where you're from
 3. Share what you do and what you're looking for
 
