@@ -31,11 +31,24 @@ export async function relinkProfileByEmail(
   email: string,
   cognitoSub: string
 ): Promise<Profile | null> {
+  const existing = await queryOne<Profile>(
+    'SELECT * FROM profiles WHERE LOWER(email) = LOWER($1)',
+    [email]
+  );
+  if (!existing) return null;
+
+  // Logged so a pool rollback can restore the previous sub.
+  console.info('[auth] relinking profile', {
+    profileId: existing.id,
+    previousSub: existing.cognito_sub,
+    newSub: cognitoSub,
+  });
+
   return queryOne<Profile>(
     `UPDATE profiles SET cognito_sub = $2, updated_at = NOW()
-     WHERE LOWER(email) = LOWER($1)
+     WHERE id = $1
      RETURNING *`,
-    [email, cognitoSub]
+    [existing.id, cognitoSub]
   );
 }
 
