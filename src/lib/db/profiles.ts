@@ -60,13 +60,19 @@ export async function createProfile(data: {
 }): Promise<Profile> {
   // Profiles are only created for members who passed the signup form, which
   // requires confirming they meet the minimum age (Terms §2) and accept the current terms.
+  // Two first requests can race to create the same profile; the loser reads
+  // the winner's row instead of failing on the unique constraint.
   const rows = await query<Profile>(
     `INSERT INTO profiles (cognito_sub, email, full_name, username, terms_accepted_at, terms_version)
      VALUES ($1, $2, $3, $4, NOW(), $5)
+     ON CONFLICT (cognito_sub) DO NOTHING
      RETURNING *`,
     [data.cognito_sub, data.email, data.full_name || null, data.username || null, TERMS_VERSION]
   );
-  return rows[0];
+  if (rows[0]) return rows[0];
+  const existing = await getProfileBySub(data.cognito_sub);
+  if (!existing) throw new Error('Profile insert conflicted but no row found');
+  return existing;
 }
 
 /**

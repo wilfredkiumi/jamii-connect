@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { safeCallbackUrl } from '@/lib/safe-redirect'
+import { rememberInvite, claimPendingInvitation } from '@/lib/invitations-client'
 import { Loader2 } from 'lucide-react'
 
 function SignUpForm() {
@@ -22,30 +24,12 @@ function SignUpForm() {
   const searchParams = useSearchParams()
   const refCode = searchParams.get('ref')
   // Only follow same-site paths, so a crafted link cannot send members off-site after login.
-  const rawCallback = searchParams.get('callbackUrl') || ''
-  const callbackUrl = rawCallback.startsWith('/') && !rawCallback.startsWith('//') ? rawCallback : '/dashboard'
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'))
 
-  // Persist the invite code so it survives the email-verification round trip.
+  // Keep the invite code through email verification; it is claimed at first sign-in.
   useEffect(() => {
-    if (refCode) {
-      sessionStorage.setItem('invite_ref', refCode)
-    }
+    if (refCode) rememberInvite(refCode)
   }, [refCode])
-
-  const claimInvitation = async () => {
-    const code = refCode || sessionStorage.getItem('invite_ref')
-    if (!code) return
-    try {
-      await fetch('/api/invitations/claim', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
-      })
-      sessionStorage.removeItem('invite_ref')
-    } catch {
-      // Non-fatal: the user still signed up successfully.
-    }
-  }
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,7 +43,7 @@ function SignUpForm() {
       const { userId, isSignUpComplete, nextStep } = await signUpUser(email, password, firstName, lastName)
 
       if (isSignUpComplete) {
-        await claimInvitation()
+        await claimPendingInvitation()
         toast.success('Account created successfully! Welcome to Jamii Connect.')
         router.push(callbackUrl)
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {

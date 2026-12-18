@@ -4,11 +4,13 @@ import { useState, Suspense } from 'react'
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { signInUser } from '@/lib/amplify/auth'
+import { signInUser, resendVerificationCode } from '@/lib/amplify/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { safeCallbackUrl } from '@/lib/safe-redirect'
+import { claimPendingInvitation } from '@/lib/invitations-client'
 import { Loader2 } from 'lucide-react'
 
 function LoginForm() {
@@ -18,8 +20,7 @@ function LoginForm() {
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   // Only follow same-site paths, so a crafted link cannot send members off-site after login.
-  const rawCallback = searchParams.get('callbackUrl') || ''
-  const callbackUrl = rawCallback.startsWith('/') && !rawCallback.startsWith('//') ? rawCallback : '/dashboard'
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'))
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,11 +30,18 @@ function LoginForm() {
       const { isSignedIn, nextStep } = await signInUser(email, password)
 
       if (isSignedIn) {
+        await claimPendingInvitation()
         toast.success('Welcome back!')
         // Full navigation so the header and cached viewer pick up the new session.
         window.location.assign(callbackUrl)
       } else if (nextStep?.signInStep === 'CONFIRM_SIGN_UP') {
-        toast.info('Please verify your email address first.')
+        // Sign-in doesn't send a code itself, so send a fresh one for the verify page.
+        try {
+          await resendVerificationCode(email.trim())
+        } catch {
+          // The verify page has its own resend button.
+        }
+        toast.info('Please verify your email address first. We have sent you a new code.')
         router.push(`/verify-email?email=${encodeURIComponent(email)}`)
       } else if (nextStep?.signInStep === 'RESET_PASSWORD') {
         router.push(`/forgot-password?email=${encodeURIComponent(email)}`)
