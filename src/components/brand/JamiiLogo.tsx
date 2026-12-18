@@ -19,7 +19,7 @@ interface BrandProps {
 export function JamiiWordmark({ tone = 'light', className, title = 'Jamii' }: BrandProps) {
   const c = PALETTE[tone];
   return (
-    <svg viewBox="-1 -19.20 231.00 85.20" className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="-3 -21.20 236.00 89.20" className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
       <g fill="none" stroke={c.stroke} strokeWidth="10.0" strokeLinecap="round" strokeLinejoin="round"><path d="M35.0 5.0 L35.0 45.0 A15.0 15.0 0 1 1 9.580 34.210" /><circle cx="77.0" cy="25.0" r="20.0" /><path d="M97.0 5.0 L97.0 45.0" /><path d="M122.0 45.0 L122.0 18.0 A13.0 13.0 0 0 1 148.0 18.0 L148.0 45.0 M148.0 18.0 A13.0 13.0 0 0 1 174.0 18.0 L174.0 45.0" /><path d="M199.0 5.0 L199.0 45.0" /><path d="M224.0 5.0 L224.0 45.0" /></g><circle cx="35.000" cy="-11.800" r="6.4" fill={c.d1}/><circle cx="199.000" cy="-11.800" r="6.4" fill={c.d2}/><circle cx="224.000" cy="-11.800" r="6.4" fill={c.d3}/><circle cx="20.0" cy="45.0" r="4.4" fill={c.held}/>
     </svg>
   );
@@ -29,7 +29,7 @@ export function JamiiWordmark({ tone = 'light', className, title = 'Jamii' }: Br
 export function JoinJamiiLockup({ tone = 'light', className, title = 'Join Jamii' }: BrandProps) {
   const c = PALETTE[tone];
   return (
-    <svg viewBox="-1 -19.20 429.00 85.20" className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="-3 -21.20 434.00 89.20" className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
       <g fill="none" stroke={c.join} strokeWidth="10.0" strokeLinecap="round" strokeLinejoin="round"><path d="M35.0 5.0 L35.0 45.0 A15.0 15.0 0 1 1 9.580 34.210" /><circle cx="77.0" cy="25.0" r="20.0" /><path d="M122.0 5.0 L122.0 45.0" /><path d="M147.0 45.0 L147.0 20.0 A15.0 15.0 0 0 1 177.0 20.0 L177.0 45.0" /></g><circle cx="35.000" cy="-11.800" r="6.4" fill={c.join}/><circle cx="122.000" cy="-11.800" r="6.4" fill={c.join}/><g transform="translate(198.000 0)"><g fill="none" stroke={c.stroke} strokeWidth="10.0" strokeLinecap="round" strokeLinejoin="round"><path d="M35.0 5.0 L35.0 45.0 A15.0 15.0 0 1 1 9.580 34.210" /><circle cx="77.0" cy="25.0" r="20.0" /><path d="M97.0 5.0 L97.0 45.0" /><path d="M122.0 45.0 L122.0 18.0 A13.0 13.0 0 0 1 148.0 18.0 L148.0 45.0 M148.0 18.0 A13.0 13.0 0 0 1 174.0 18.0 L174.0 45.0" /><path d="M199.0 5.0 L199.0 45.0" /><path d="M224.0 5.0 L224.0 45.0" /></g><circle cx="35.000" cy="-11.800" r="6.4" fill={c.d1}/><circle cx="199.000" cy="-11.800" r="6.4" fill={c.d2}/><circle cx="224.000" cy="-11.800" r="6.4" fill={c.d3}/><circle cx="20.0" cy="45.0" r="4.4" fill={c.held}/></g>
     </svg>
   );
