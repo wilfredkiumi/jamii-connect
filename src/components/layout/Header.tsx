@@ -19,7 +19,6 @@ import {
   Users,
   Settings,
   LogOut,
-  Bell,
   Menu,
   X,
   MessageCircle,
@@ -28,7 +27,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { signOutUser, getAuthenticatedUser } from '@/lib/amplify/auth';
-import { getUserProfile } from '@/lib/api/client';
+import { PROFILE_PHOTO_CHANGED, getUserProfile } from '@/lib/api/client';
 import type { Profile } from '@/types/database';
 import { toast } from 'sonner';
 import { JamiiWordmark } from '@/components/brand/JamiiLogo';
@@ -68,6 +67,7 @@ export function Header() {
             email: profile.email,
             firstName,
             lastName: rest.join(' '),
+            profileImage: profile.avatar_url ?? undefined,
           });
         } else {
           // Signed in but the profile didn't load: still show the member menu,
@@ -85,6 +85,13 @@ export function Header() {
       }
     };
     loadUser();
+
+    const onPhotoChanged = (e: Event) => {
+      const url = (e as CustomEvent<string | null>).detail;
+      setUser((u) => u && { ...u, profileImage: url ?? undefined });
+    };
+    window.addEventListener(PROFILE_PHOTO_CHANGED, onPhotoChanged);
+    return () => window.removeEventListener(PROFILE_PHOTO_CHANGED, onPhotoChanged);
   }, []);
 
   useEffect(() => {
@@ -135,10 +142,6 @@ export function Header() {
             <div className="h-8 w-8 bg-[var(--clay-200)] animate-pulse rounded-full" />
           ) : user ? (
             <>
-              <Button variant="ghost" size="icon" className="relative h-8 w-8">
-                <Bell className="h-4 w-4 text-[var(--clay-600)]" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-[var(--terracotta)] rounded-full" />
-              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-8 w-8 rounded-full p-0">

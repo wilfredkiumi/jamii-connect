@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
@@ -33,11 +32,12 @@ import {
   Heart,
   Target,
   Settings,
-  Camera,
   Shield,
 } from 'lucide-react'
+import { differenceInMonths } from 'date-fns'
 import { toast } from 'sonner'
 import { AccountDataCard } from '@/components/features/AccountDataCard'
+import { ProfilePhoto } from '@/components/features/ProfilePhoto'
 import { getUserProfile, updateUserProfile } from '@/lib/api/client'
 import type { ProfileWithStats as Profile } from '@/types/database'
 
@@ -46,6 +46,7 @@ import type { ProfileWithStats as Profile } from '@/types/database'
 const displayName = (p: Profile) => p.full_name ?? 'Your profile'
 const initials = (p: Profile) =>
   displayName(p).split(' ').map((n) => n[0]).slice(0, 2).join('')
+const monthsSince = (date: string) => differenceInMonths(new Date(), new Date(date))
 const heritage = (p: Profile) => p.heritage_countries?.[0] ?? null
 
 export default function ProfilePage() {
@@ -110,7 +111,8 @@ export default function ProfilePage() {
 
       const { data: saved, error } = await updateUserProfile<Profile>(updateData)
       if (error) throw error
-      if (saved) setProfile(saved)
+      // The PATCH response has no activity counts, so keep the ones we loaded.
+      if (saved) setProfile((current) => ({ ...current, ...saved }))
       setEditing(false)
       toast.success('Profile updated successfully')
     } catch (error) {
@@ -201,22 +203,12 @@ export default function ProfilePage() {
         <CardContent className="pt-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0">
             <div className="flex items-center space-x-6">
-              <div className="relative">
-                <Avatar className="w-24 h-24 border-4 border-[var(--terracotta)]/20">
-                  <AvatarImage src={profile.avatar_url ?? undefined} alt={displayName(profile)} />
-                  <AvatarFallback className="text-2xl bg-[var(--terracotta)] text-white">
-                    {initials(profile)}
-                  </AvatarFallback>
-                </Avatar>
-                {editing && (
-                  <Button
-                    size="sm" 
-                    className="absolute -bottom-2 -right-2 rounded-full h-8 w-8 p-0 bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
-                  >
-                    <Camera className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
+              <ProfilePhoto
+                url={profile.avatar_url}
+                name={displayName(profile)}
+                initials={initials(profile)}
+                onChange={(avatar_url) => setProfile({ ...profile, avatar_url })}
+              />
               <div>
                 <div className="flex items-center space-x-2">
                   <h1 className="text-display text-3xl font-bold text-foreground">{displayName(profile)}</h1>
@@ -224,21 +216,23 @@ export default function ProfilePage() {
                     <Shield className="h-6 w-6 text-[var(--terracotta)]" />
                   )}
                 </div>
-                <div className="flex items-center space-x-2 text-muted-foreground mt-1">
-                  <Briefcase className="h-4 w-4" />
-                  <span>{profile.profession}</span>
-                  {profile.company && (
-                    <>
-                      <span>at</span>
+                {(profile.profession || profile.company) && (
+                  <div className="flex items-center space-x-2 text-muted-foreground mt-1">
+                    <Briefcase className="h-4 w-4" />
+                    {profile.profession && <span>{profile.profession}</span>}
+                    {profile.profession && profile.company && <span>at</span>}
+                    {profile.company && (
                       <span className="font-medium text-[var(--terracotta)]">{profile.company}</span>
-                    </>
-                  )}
-                </div>
-                <div className="flex items-center space-x-2 text-muted-foreground mt-1">
-                  <span>{getCountryFlag(profile.country || '')}</span>
-                  <MapPin className="h-4 w-4" />
-                  <span>{profile.location}, {profile.country}</span>
-                </div>
+                    )}
+                  </div>
+                )}
+                {(profile.location || profile.country) && (
+                  <div className="flex items-center space-x-2 text-muted-foreground mt-1">
+                    {profile.country && <span>{getCountryFlag(profile.country)}</span>}
+                    <MapPin className="h-4 w-4" />
+                    <span>{[profile.location, profile.country].filter(Boolean).join(', ')}</span>
+                  </div>
+                )}
                 {heritage(profile) && (
                   <div className="flex items-center space-x-2 mt-2">
                     <span className="text-sm text-muted-foreground">Heritage:</span>
@@ -585,20 +579,20 @@ export default function ProfilePage() {
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-[var(--terracotta)]">156</div>
+                  <div className="text-2xl font-bold text-[var(--terracotta)]">{profile.connection_count}</div>
                   <div className="text-sm text-[var(--clay-500)]">Connections</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-[var(--terracotta)]">23</div>
+                  <div className="text-2xl font-bold text-[var(--terracotta)]">{profile.posts_count}</div>
                   <div className="text-sm text-[var(--clay-500)]">Posts</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-purple-600">8</div>
-                  <div className="text-sm text-[var(--clay-500)]">Events Attended</div>
+                  <div className="text-2xl font-bold text-purple-600">{profile.events_attended}</div>
+                  <div className="text-sm text-[var(--clay-500)]">Events</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-orange-600">12</div>
-                  <div className="text-sm text-[var(--clay-500)]">Months Active</div>
+                  <div className="text-2xl font-bold text-orange-600">{monthsSince(profile.created_at)}</div>
+                  <div className="text-sm text-[var(--clay-500)]">Months</div>
                 </div>
               </div>
             </CardContent>
@@ -677,7 +671,7 @@ export default function ProfilePage() {
                 <div className="p-4 rounded-lg bg-orange-50">
                   <Award className="h-6 w-6 mx-auto mb-2 text-orange-600" />
                   <div className="text-2xl font-bold text-orange-600">
-                    {Math.floor((Date.now() - new Date(profile.created_at).getTime()) / (1000 * 60 * 60 * 24 * 30))}
+                    {monthsSince(profile.created_at)}
                   </div>
                   <div className="text-sm text-muted-foreground">Months</div>
                 </div>

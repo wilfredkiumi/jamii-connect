@@ -117,6 +117,16 @@ export const getUserProfile = <T>() => request<T>('/api/profile');
 export const getDashboardStats = <T>() => request<T>('/api/stats');
 export const updateUserProfile = <T>(updates: unknown) =>
   request<T>('/api/profile', { method: 'PATCH', body: JSON.stringify(updates) });
+export const uploadProfilePhoto = (photo: Blob) =>
+  request<{ avatar_url: string | null }>('/api/profile/photo', {
+    method: 'PUT',
+    body: photo,
+    headers: { 'Content-Type': 'image/jpeg' },
+  });
+export const removeProfilePhoto = () =>
+  request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' });
+/** Window event carrying the new photo URL (or null), so the header can update. */
+export const PROFILE_PHOTO_CHANGED = 'jamii:profile-photo-changed';
 
 // Stripe checkout — creates a Checkout Session and returns the Stripe-hosted URL.
 export const createCheckoutSession = (input: {

@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           <p>
             We share data with trusted service providers who help us operate the platform:
             AWS (hosting and authentication), Stripe (payments), Neon (database hosting), and
-            Vercel (web hosting). These providers process data on our behalf and under
+            Vercel (web hosting and profile photo storage). These providers process data on our behalf and under
             appropriate data processing agreements. We do not sell your personal data.
           </p>
         </section>
