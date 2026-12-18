@@ -13,9 +13,9 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
-  title: 'About — Jamii Connect',
+  title: 'About — Join Jamii',
   description:
-    'Jamii Connect is the home for the African & Caribbean diaspora: jobs, events, services, and community — wherever you are in the world.',
+    'Join Jamii is the home for the African & Caribbean diaspora: jobs, events, services, and community — wherever you are in the world.',
 }
 
 const features = [
@@ -72,7 +72,7 @@ export default function AboutPage() {
           For the diaspora, by the diaspora
         </h1>
         <p className="text-lg text-[var(--clay-600)] max-w-2xl mx-auto">
-          Jamii Connect is the home for the African & Caribbean diaspora — a place to find
+          Join Jamii is the home for the African & Caribbean diaspora — a place to find
           your people, grow your career, share your culture, and build a home away from home,
           wherever you are in the world.
         </p>
@@ -84,6 +84,20 @@ export default function AboutPage() {
             <Link href="/communities">Explore communities</Link>
           </Button>
         </div>
+      </section>
+
+      <section className="mb-16 rounded-2xl bg-[var(--clay-50)] border border-[var(--clay-200)] px-6 py-10 text-center">
+        <h2 className="text-display text-2xl font-bold text-[var(--clay)] mb-4">What does &ldquo;Jamii&rdquo; mean?</h2>
+        <p className="text-lg text-[var(--clay-700)] max-w-2xl mx-auto">
+          <span className="font-semibold">Jamii</span> (jah&middot;mee&middot;ee) is Swahili for family and
+          community: the people you belong to.
+        </p>
+        <p className="mt-4 text-[var(--clay-600)] max-w-2xl mx-auto leading-relaxed">
+          Across East Africa it means the aunties, uncles, neighbours and friends who show up for you,
+          not only the people you&rsquo;re related to. We chose it because that&rsquo;s what so many of
+          us miss when we move abroad, and what we want every member to find here, whether their roots
+          are in Lagos, Nairobi, Accra, Harare or Kingston. Family, away from home.
+        </p>
       </section>
 
       <section className="mb-16">
