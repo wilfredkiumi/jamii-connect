@@ -20,6 +20,25 @@ export async function getProfileById(id: string): Promise<Profile | null> {
   );
 }
 
+/**
+ * Moves an existing profile onto a new Cognito identity, matched by email.
+ *
+ * Used when a member signs in from a different user pool than the one their
+ * profile was created under (Jamii moved off the shared Vumi pool in Dec 2026).
+ * Callers must only pass an email that Cognito has verified.
+ */
+export async function relinkProfileByEmail(
+  email: string,
+  cognitoSub: string
+): Promise<Profile | null> {
+  return queryOne<Profile>(
+    `UPDATE profiles SET cognito_sub = $2, updated_at = NOW()
+     WHERE LOWER(email) = LOWER($1)
+     RETURNING *`,
+    [email, cognitoSub]
+  );
+}
+
 export async function createProfile(data: {
   cognito_sub: string;
   email: string;
