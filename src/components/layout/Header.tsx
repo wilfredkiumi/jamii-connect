@@ -31,6 +31,7 @@ import { signOutUser } from '@/lib/amplify/auth';
 import { getUserProfile } from '@/lib/api/client';
 import type { Profile } from '@/types/database';
 import { toast } from 'sonner';
+import { JamiiWordmark } from '@/components/brand/JamiiLogo';
 
 interface User {
   id: string;
@@ -99,13 +100,8 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-[var(--clay-200)] bg-white/95 backdrop-blur-sm">
       <div className="mx-auto max-w-7xl flex h-14 items-center justify-between px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[var(--clay)] flex items-center justify-center">
-            <span className="text-white font-bold text-sm">J</span>
-          </div>
-          <span className="text-display text-lg text-[var(--clay)] hidden sm:block">
-            Jamii
-          </span>
+        <Link href="/" className="flex items-center" aria-label="Join Jamii home">
+          <JamiiWordmark className="h-8 w-auto" title="Join Jamii" />
         </Link>
 
         {/* Desktop Nav */}
