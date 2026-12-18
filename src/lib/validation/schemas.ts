@@ -153,7 +153,6 @@ export const profileUpdateSchema = z
       .regex(/^[a-zA-Z0-9_]{3,30}$/, 'Usernames are 3-30 letters, numbers or underscores')
       .nullable(),
     full_name: optionalText(120),
-    avatar_url: optionalUrl,
     bio: optionalText(1000),
     location: optionalText(120),
     country: optionalText(100),
