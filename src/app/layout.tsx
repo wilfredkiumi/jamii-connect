@@ -23,7 +23,7 @@ const outfit = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Jamii Connect — Diaspora Communities in the UK",
+  title: "Join Jamii — Diaspora Communities in the UK",
   description: "Where African and Caribbean diaspora communities in the UK find each other. Jobs, events, services, and real connections from the continent to your city.",
 };
 
