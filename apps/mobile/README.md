@@ -18,10 +18,10 @@ never sells it.
 
 ## Before the first build
 
-1. **Mobile Cognito app client.** In the `jamii-connect-users-prod` pool
-   (eu-west-1), add an app client called `jamii-mobile` with no client secret
-   and SRP auth. Put its ID in `EXPO_PUBLIC_USER_POOL_CLIENT_ID` (EAS
-   environment variable) and in Vercel as `MOBILE_USER_POOL_CLIENT_ID`, so the
+1. **Mobile Cognito app client.** Done 19 Dec 2026: `jamii-mobile`
+   (`5lenr2q0232d0lu4r3aqi29v8o`) in the `jamii-connect-users-prod` pool, no
+   secret, SRP and refresh auth. It's set in `eas.json` and as the default in
+   `src/lib/config.ts`, and in Vercel as `MOBILE_USER_POOL_CLIENT_ID` so the
    API accepts its tokens.
 2. **EAS project.** `npx eas-cli init` in this folder. The app config sets the
    Expo owner to `vumicentral` (override with `EXPO_OWNER`).

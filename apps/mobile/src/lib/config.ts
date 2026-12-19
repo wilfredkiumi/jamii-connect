@@ -6,5 +6,5 @@ export const API_URL: string =
 
 /** Jamii's own Cognito pool, shared with the website. */
 export const USER_POOL_ID = process.env.EXPO_PUBLIC_USER_POOL_ID ?? 'eu-west-1_RpvflTstI';
-/** The mobile app client (no secret). Created separately from the website's client. */
-export const USER_POOL_CLIENT_ID = process.env.EXPO_PUBLIC_USER_POOL_CLIENT_ID ?? '';
+/** The `jamii-mobile` app client (no secret, created 19 Dec 2026). Public: it ships in the app. */
+export const USER_POOL_CLIENT_ID = process.env.EXPO_PUBLIC_USER_POOL_CLIENT_ID ?? '5lenr2q0232d0lu4r3aqi29v8o';

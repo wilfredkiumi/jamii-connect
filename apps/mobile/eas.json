@@ -1,20 +1,35 @@
 {
-  "cli": { "version": ">= 18.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 18.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://joinjamii.com" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://joinjamii.com",
+        "EXPO_PUBLIC_USER_POOL_ID": "eu-west-1_RpvflTstI",
+        "EXPO_PUBLIC_USER_POOL_CLIENT_ID": "5lenr2q0232d0lu4r3aqi29v8o"
+      }
     },
     "preview": {
       "distribution": "internal",
       "channel": "preview",
-      "env": { "EXPO_PUBLIC_API_URL": "https://joinjamii.com" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://joinjamii.com",
+        "EXPO_PUBLIC_USER_POOL_ID": "eu-west-1_RpvflTstI",
+        "EXPO_PUBLIC_USER_POOL_CLIENT_ID": "5lenr2q0232d0lu4r3aqi29v8o"
+      }
     },
     "production": {
       "channel": "production",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://joinjamii.com" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://joinjamii.com",
+        "EXPO_PUBLIC_USER_POOL_ID": "eu-west-1_RpvflTstI",
+        "EXPO_PUBLIC_USER_POOL_CLIENT_ID": "5lenr2q0232d0lu4r3aqi29v8o"
+      }
     }
   },
   "submit": {
