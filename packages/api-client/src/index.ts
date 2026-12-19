@@ -94,11 +94,18 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     getEvent: <T>(id: string) => request<T>(`/api/events/${id}`),
     createEvent: <T>(event: unknown) =>
       request<T>('/api/events', { method: 'POST', body: JSON.stringify(event) }),
+    /** RSVP to a free event. Returns the new attendee count. */
+    attendEvent: (id: string) =>
+      request<{ attending: boolean; current_attendees: number }>(`/api/events/${id}/attend`, { method: 'POST' }),
+    leaveEvent: (id: string) =>
+      request<{ attending: boolean; current_attendees: number }>(`/api/events/${id}/attend`, { method: 'DELETE' }),
 
     // Services
     listServices: <T>(params: ListParams = {}) => request<T[]>(`/api/services${toQueryString(params)}`),
     searchServices: <T>(q: string) => request<T[]>(`/api/services${toQueryString({ q })}`),
     getService: <T>(id: string) => request<T>(`/api/services/${id}`),
+    createService: <T>(service: unknown) =>
+      request<T>('/api/services', { method: 'POST', body: JSON.stringify(service) }),
 
     // My listings: the signed-in member's own jobs, events and services.
     listMyListings: <T>() => request<T>('/api/me/listings'),

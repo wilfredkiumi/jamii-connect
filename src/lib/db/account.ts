@@ -122,6 +122,13 @@ export async function deleteAccount(profileId: string): Promise<string[]> {
        WHERE e.id = t.event_id`,
       [profileId]
     );
+    // And the places they held at free events.
+    await client.query(
+      `UPDATE events e SET current_attendees = GREATEST(e.current_attendees - 1, 0)
+       FROM event_attendees a
+       WHERE a.event_id = e.id AND a.user_id = $1 AND a.status = 'attending'`,
+      [profileId]
+    );
     const liked = await client.query<{ post_id: string }>(
       'SELECT post_id FROM post_likes WHERE user_id = $1',
       [profileId]

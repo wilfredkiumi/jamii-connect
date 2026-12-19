@@ -8,6 +8,8 @@ import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
+  // Signed-in readers see which events they're going to.
+  const auth = await getAuthenticatedUser().catch(() => null);
 
   const events = await listEvents({
     limit: pageLimit(searchParams.get('limit')),
@@ -17,6 +19,7 @@ export async function GET(request: NextRequest) {
     country: searchParams.get('country') || undefined,
     is_free: searchParams.get('is_free') === 'true' ? true : undefined,
     upcoming_only: searchParams.get('past') !== 'true',
+    viewer_id: auth?.profile.id,
   });
 
   return NextResponse.json(events);
