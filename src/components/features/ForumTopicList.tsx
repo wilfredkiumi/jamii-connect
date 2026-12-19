@@ -21,7 +21,7 @@ function formatDate(iso: string): string {
     if (diffMin < 60) return `${diffMin}m ago`
     if (diffHr < 24) return `${diffHr}h ago`
     if (diffDay < 30) return `${diffDay}d ago`
-    return d.toLocaleDateString()
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
   } catch {
     return iso
   }

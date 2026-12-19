@@ -44,6 +44,17 @@ function isFormData(body: unknown): body is FormData {
   return typeof FormData !== 'undefined' && body instanceof FormData;
 }
 
+/** Plain-English message for a failed request whose body carries no error text. */
+export function friendlyError(status: number): string {
+  if (status === 401) return 'Please sign in again to carry on.';
+  if (status === 403) return "You don't have permission to do that.";
+  if (status === 404) return "We couldn't find that. It may have been removed.";
+  if (status === 413) return 'That file is too large.';
+  if (status === 429) return 'Too many attempts. Please wait a minute and try again.';
+  if (status >= 500) return 'Something went wrong on our side. Please try again in a moment.';
+  return 'Something went wrong. Please try again.';
+}
+
 export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {}) {
   const origin = baseUrl.replace(/\/$/, '');
 
@@ -61,8 +72,7 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         const message =
-          (body && typeof body.error === 'string' && body.error) ||
-          `Request failed with status ${response.status}`;
+          (body && typeof body.error === 'string' && body.error) || friendlyError(response.status);
         return { data: null, error: new Error(message) };
       }
 
@@ -70,7 +80,7 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     } catch (cause) {
       return {
         data: null,
-        error: cause instanceof Error ? cause : new Error('Network request failed'),
+        error: new Error("Couldn't reach Join Jamii. Check your connection and try again."),
       };
     }
   }
@@ -157,6 +167,9 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       request<T>('/api/connections', { method: 'POST', body: JSON.stringify({ addressee_id, message }) }),
     respondToConnection: <T>(id: string, status: 'accepted' | 'declined') =>
       request<T>('/api/connections', { method: 'PATCH', body: JSON.stringify({ id, status }) }),
+    /** Withdraw a request you sent that hasn't been answered yet. */
+    cancelConnection: (id: string) =>
+      request<{ cancelled: true }>(`/api/connections?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
     // Own profile
     getUserProfile: <T>() => request<T>('/api/profile'),

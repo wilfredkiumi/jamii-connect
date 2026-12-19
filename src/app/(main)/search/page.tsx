@@ -254,7 +254,7 @@ function SearchPageContent() {
                 {result.metadata?.date && (
                   <div className="flex items-center space-x-1">
                     <Calendar className="h-3 w-3" />
-                    <span>{new Date(result.metadata.date).toLocaleDateString()}</span>
+                    <span>{new Date(result.metadata.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
                 )}
               </div>

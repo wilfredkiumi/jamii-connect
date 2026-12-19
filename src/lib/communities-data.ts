@@ -21,7 +21,7 @@ export const communities: Community[] = [
     slug: 'nigerian',
     flag: '🇳🇬',
     heritage: ['Nigeria'],
-    blurb: 'The largest diaspora community on Jamii Connect — from Lagos to London, Houston to Toronto.',
+    blurb: 'The largest diaspora community on Join Jamii — from Lagos to London, Houston to Toronto.',
   },
   {
     name: 'Kenyan',

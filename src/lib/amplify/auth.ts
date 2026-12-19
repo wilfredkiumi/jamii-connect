@@ -3,6 +3,7 @@ import {
   signOut, 
   signUp, 
   confirmSignUp,
+  autoSignIn,
   resendSignUpCode,
   resetPassword,
   confirmResetPassword,
@@ -23,6 +24,9 @@ export async function signUpUser(email: string, password: string, firstName: str
           given_name: firstName,
           family_name: lastName,
         },
+        // Lets the verify page sign the member straight in after the code,
+        // instead of making them type the password again.
+        autoSignIn: true,
       },
     });
 
@@ -44,6 +48,20 @@ export async function confirmSignUpUser(email: string, code: string) {
   } catch (error) {
     console.error('Error confirming sign up:', error);
     throw error;
+  }
+}
+
+/**
+ * Finish the sign-in that sign-up started. Only works in the same browser tab
+ * session as the sign-up; returns false otherwise so the caller can fall back
+ * to the log-in page.
+ */
+export async function completeAutoSignIn(): Promise<boolean> {
+  try {
+    const { isSignedIn } = await autoSignIn();
+    return isSignedIn;
+  } catch {
+    return false;
   }
 }
 

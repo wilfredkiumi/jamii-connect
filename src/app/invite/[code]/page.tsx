@@ -14,25 +14,24 @@ export default async function InviteLandingPage({ params }: { params: Promise<{ 
           <div className="text-5xl">🌍</div>
           <h1 className="text-display text-2xl text-[var(--clay)]">This invite link isn&apos;t valid</h1>
           <p className="text-[var(--clay-600)]">
-            It may have expired or already been used. You can still join Jamii Connect directly.
+            It may have expired or already been used. You can still join Join Jamii directly.
           </p>
           <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
-            <Link href="/signup">Join Jamii Connect <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            <Link href="/signup">Join Join Jamii <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </Button>
         </div>
       </div>
     );
   }
 
-  const inviterName = invitation.inviter_name || invitation.inviter_username || 'a Jamii Connect member';
+  const inviterName = invitation.inviter_name || invitation.inviter_username || 'a Join Jamii member';
   const signupHref = `/signup?ref=${encodeURIComponent(invitation.code)}`;
 
   return (
     <div className="min-h-screen bg-[var(--clay)] text-white pattern-kente">
       <div className="mx-auto max-w-2xl px-6 py-20 lg:py-28 text-center">
-        <div className="w-16 h-16 bg-[var(--terracotta)] rounded-full flex items-center justify-center mx-auto mb-8">
-          <span className="text-white font-bold text-2xl">JC</span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/jamii-icon-512.png" alt="Join Jamii" className="w-16 h-16 rounded-2xl mx-auto mb-8" />
 
         <p className="text-[var(--gold-light)] font-medium text-sm uppercase tracking-widest mb-4">
           You&apos;ve been invited
@@ -40,7 +39,7 @@ export default async function InviteLandingPage({ params }: { params: Promise<{ 
         <h1 className="text-display text-4xl sm:text-5xl mb-6">
           {inviterName} invites you to
           <br />
-          <span className="text-[var(--terracotta-light)]">Jamii Connect</span>
+          <span className="text-[var(--terracotta-light)]">Join Jamii</span>
         </h1>
         <p className="text-lg text-[var(--clay-300)] max-w-lg mx-auto mb-10 leading-relaxed">
           The home for African &amp; Caribbean diaspora communities. Find your people, your events,

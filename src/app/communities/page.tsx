@@ -4,9 +4,9 @@ import { Card, CardContent } from '@/components/ui/card'
 import { communities } from '@/lib/communities-data'
 
 export const metadata = {
-  title: 'Communities — Jamii Connect',
+  title: 'Communities — Join Jamii',
   description:
-    'Browse and join the African & Caribbean diaspora communities on Jamii Connect.',
+    'Browse and join the African & Caribbean diaspora communities on Join Jamii.',
 }
 
 export default function CommunitiesPage() {

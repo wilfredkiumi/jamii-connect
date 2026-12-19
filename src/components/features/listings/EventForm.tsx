@@ -20,6 +20,7 @@ import { ArrowLeft, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 import type { Event } from '@/types/database'
+import { LISTING_COUNTRIES } from '@jamii/validation'
 
 const eventTypes = [
   { value: 'conference', label: 'Conference' },
@@ -30,28 +31,7 @@ const eventTypes = [
   { value: 'social', label: 'Social' },
 ]
 
-const countries = [
-  'United Kingdom',
-  'United States',
-  'Canada',
-  'Australia',
-  'Germany',
-  'France',
-  'Ireland',
-  'Nigeria',
-  'Kenya',
-  'Ghana',
-  'Uganda',
-  'Tanzania',
-  'South Africa',
-  'Zimbabwe',
-  'Somalia',
-  'Ethiopia',
-  'Sierra Leone',
-  'Jamaica',
-  'Trinidad and Tobago',
-  'Guyana',
-]
+const countries = LISTING_COUNTRIES
 
 const currencies = ['GBP', 'USD', 'EUR', 'CAD', 'AUD', 'NGN', 'GHS', 'KES', 'ZAR', 'JMD']
 
@@ -431,7 +411,7 @@ export function EventForm({ existing }: { existing?: Event }) {
                 />
                 {!formData.is_free && (
                   <p className="text-xs text-[var(--clay-500)]">
-                    Where people buy tickets, e.g. your Eventbrite or website. Jamii Connect does not
+                    Where people buy tickets, e.g. your Eventbrite or website. Join Jamii does not
                     sell tickets yet.
                   </p>
                 )}

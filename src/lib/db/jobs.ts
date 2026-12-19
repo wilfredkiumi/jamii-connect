@@ -97,7 +97,7 @@ export async function listJobs(options?: {
   );
 }
 
-export async function createJob(data: Omit<Job, 'id' | 'views_count' | 'applications_count' | 'created_at' | 'featured_until'>): Promise<Job> {
+export async function createJob(data: Omit<Job, 'id' | 'views_count' | 'applications_count' | 'created_at' | 'updated_at' | 'featured_until'>): Promise<Job> {
   const rows = await query<Job>(
     `INSERT INTO jobs (
       posted_by, title, company, company_logo, location, country,

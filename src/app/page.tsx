@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, MapPin, Users, Briefcase, Calendar, Handshake } from 'lucide-react'
 import CommunityStrip from '@/components/landing/CommunityStrip'
+import { communities } from '@/lib/communities-data'
 
 const ukCities = [
   { name: 'London' },
@@ -23,7 +24,7 @@ const recentActivity = [
   {
     type: 'event',
     text: 'Find community events near you, from food nights to networking',
-    community: '🇬🇭🇰🇪',
+    community: '🇬🇭',
   },
   {
     type: 'forum',
@@ -138,7 +139,7 @@ export default function LandingPage() {
               Find your community
             </h2>
             <p className="text-[var(--clay-500)] text-sm mt-2 sm:mt-0">
-              12 active diaspora communities and growing
+              {communities.length} diaspora communities and growing
             </p>
           </div>
           <CommunityStrip />
@@ -257,7 +258,7 @@ export default function LandingPage() {
             {ukCities.map((city) => (
               <Link
                 key={city.name}
-                href={`/search?city=${city.name.toLowerCase()}`}
+                href={`/search?q=${encodeURIComponent(city.name)}`}
                 className="group bg-white rounded-xl p-5 border border-[var(--clay-200)] hover:border-[var(--terracotta)]/40 hover:shadow-md transition-all text-center"
               >
                 <MapPin className="h-5 w-5 text-[var(--terracotta)] mx-auto mb-2 group-hover:scale-110 transition-transform" />
@@ -283,7 +284,7 @@ export default function LandingPage() {
             people are.
           </h2>
           <p className="text-[var(--clay-300)] text-lg mb-10 max-w-xl mx-auto">
-            Join diaspora community members building lives in the UK — together.
+            Join diaspora community members building lives far from home, together.
             Free to join. Always will be.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

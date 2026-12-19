@@ -110,6 +110,7 @@ CREATE TABLE jobs (
   views_count INTEGER DEFAULT 0,
   applications_count INTEGER DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   expires_at TIMESTAMP WITH TIME ZONE
 );
 

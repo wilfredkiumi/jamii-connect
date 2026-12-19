@@ -38,10 +38,16 @@ export function AccountDataCard() {
       // App data is gone; now remove the login itself.
       try {
         await deleteCognitoUser()
+        toast.success('Your account has been deleted.')
       } catch {
+        // The data is erased but the login survived (e.g. an expired session).
+        // Signing in again would quietly create a fresh, empty profile, so say so.
         await signOutUser().catch(() => undefined)
+        toast.warning(
+          'Your data has been deleted, but we could not remove your login. Email privacy@joinjamii.com and we will remove it for you.',
+          { duration: 15000 }
+        )
       }
-      toast.success('Your account has been deleted.')
       router.push('/')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not delete your account')

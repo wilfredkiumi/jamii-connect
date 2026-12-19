@@ -1,10 +1,7 @@
+import { LISTING_COUNTRIES } from '@jamii/validation';
 /** Choices offered by the listing forms. They match the website's forms. */
 
-export const COUNTRIES = [
-  'United Kingdom', 'United States', 'Canada', 'Australia', 'Ireland', 'Germany', 'France', 'Netherlands',
-  'Nigeria', 'Kenya', 'Ghana', 'Uganda', 'Tanzania', 'Ethiopia', 'South Africa', 'Zimbabwe', 'Somalia',
-  'Sierra Leone', 'Jamaica', 'Trinidad and Tobago', 'Barbados', 'Guyana',
-] as const;
+export const COUNTRIES = LISTING_COUNTRIES;
 
 export const CURRENCIES = ['GBP', 'USD', 'EUR', 'CAD', 'AUD', 'NGN', 'GHS', 'KES', 'ZAR', 'JMD'] as const;
 

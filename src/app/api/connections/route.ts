@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { listConnections, createConnection, respondToConnection } from '@/lib/db/connections';
+import { listConnections, createConnection, respondToConnection, cancelConnection } from '@/lib/db/connections';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { notifyMember } from '@/lib/push/send';
 
@@ -82,4 +82,19 @@ export async function PATCH(request: Request) {
     );
   }
   return NextResponse.json(connection);
+}
+
+/** Withdraw a request you sent: DELETE /api/connections?id=<connection id>. */
+export async function DELETE(request: Request) {
+  const auth = await getAuthenticatedUser();
+  if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const id = new URL(request.url).searchParams.get('id') ?? '';
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: 'Invalid connection id' }, { status: 400 });
+  }
+  if (!(await cancelConnection(id, auth.profile.id))) {
+    return NextResponse.json({ error: 'Connection request not found' }, { status: 404 });
+  }
+  return NextResponse.json({ cancelled: true });
 }

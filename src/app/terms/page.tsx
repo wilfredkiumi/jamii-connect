@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Terms of Service — Jamii Connect',
-  description: 'The terms and conditions for using Jamii Connect.',
+  title: 'Terms of Service — Join Jamii',
+  description: 'The terms and conditions for using Join Jamii.',
 }
 
 const lastUpdated = '17 December 2026'
@@ -15,7 +15,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">1. Acceptance of terms</h2>
           <p>
-            By creating an account or using Jamii Connect ("the Service"), you agree to these
+            By creating an account or using Join Jamii ("the Service"), you agree to these
             Terms of Service ("Terms") and our Privacy Policy. If you do not agree, do not use
             the Service.
           </p>
@@ -58,7 +58,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">5. Content and ownership</h2>
           <p>
-            You retain ownership of content you post. By posting, you grant Jamii Connect a
+            You retain ownership of content you post. By posting, you grant Join Jamii a
             worldwide, non-exclusive, royalty-free licence to host, display, and distribute that
             content within the Service. You are responsible for ensuring you have the rights to
             post content and that it does not infringe third-party rights.
@@ -76,7 +76,7 @@ export default function TermsPage() {
             Terms, it is not refunded. If something goes wrong on our side, contact us and we
             will refund you. Nothing in these Terms affects your statutory rights as a consumer.
             Tickets for paid events are sold by the event organiser on their own website, not by
-            Jamii Connect; the organiser&apos;s terms and refund policy apply.
+            Join Jamii; the organiser&apos;s terms and refund policy apply.
           </p>
         </section>
 
@@ -128,7 +128,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">12. Indemnity</h2>
           <p>
-            You agree to indemnify and hold Jamii Connect harmless from claims, damages, and
+            You agree to indemnify and hold Join Jamii harmless from claims, damages, and
             expenses arising out of your content or your breach of these Terms.
           </p>
         </section>

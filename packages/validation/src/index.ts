@@ -244,3 +244,24 @@ export async function parseBody<T extends z.ZodTypeAny>(
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   return { ok: true, data: parsed.data };
 }
+
+/**
+ * Countries offered in the listing forms (website and app): diaspora home
+ * countries in Africa and the Caribbean, then the places members live now.
+ * Free text is still accepted by the API, so a missing country never blocks a post.
+ */
+export const LISTING_COUNTRIES = [
+  // Where members live now
+  'United Kingdom', 'Ireland', 'United States', 'Canada', 'Australia', 'Germany', 'France',
+  'Netherlands', 'Belgium', 'Sweden', 'United Arab Emirates',
+  // Africa
+  'Nigeria', 'Ghana', 'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan',
+  'Ethiopia', 'Eritrea', 'Somalia', 'Sudan', 'South Africa', 'Zimbabwe', 'Zambia', 'Malawi',
+  'Botswana', 'Namibia', 'Mozambique', 'Angola', 'DR Congo', 'Congo', 'Cameroon',
+  'Sierra Leone', 'Liberia', 'Gambia', 'Senegal', "Côte d'Ivoire", 'Mali', 'Togo', 'Benin',
+  'Egypt', 'Morocco', 'Algeria', 'Tunisia', 'Libya', 'Mauritius',
+  // Caribbean
+  'Jamaica', 'Trinidad and Tobago', 'Barbados', 'Guyana', 'Haiti', 'Dominican Republic',
+  'Grenada', 'Saint Lucia', 'St Vincent and the Grenadines', 'Antigua and Barbuda',
+  'St Kitts and Nevis', 'Dominica', 'Bahamas', 'Belize', 'Suriname', 'Bermuda',
+] as const;

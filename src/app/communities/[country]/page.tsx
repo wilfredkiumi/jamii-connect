@@ -20,9 +20,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ country: string }> }) {
   const { country } = await params
   const community = getCommunityBySlug(country)
-  if (!community) return { title: 'Community not found — Jamii Connect' }
+  if (!community) return { title: 'Community not found — Join Jamii' }
   return {
-    title: `${community.name} diaspora community — Jamii Connect`,
+    title: `${community.name} diaspora community — Join Jamii`,
     description: community.blurb,
   }
 }

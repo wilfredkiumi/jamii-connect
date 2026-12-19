@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Privacy Policy — Jamii Connect',
-  description: 'How Jamii Connect collects, uses, and protects your personal information.',
+  title: 'Privacy Policy — Join Jamii',
+  description: 'How Join Jamii collects, uses, and protects your personal information.',
 }
 
 import { LEGAL_ENTITY } from '@/lib/legal'
@@ -17,8 +17,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">1. Who we are</h2>
           <p>
-            Jamii Connect ("we", "us", "our") operates the
-            Jamii Connect platform at joinjamii.com, a community platform for the African
+            Join Jamii ("we", "us", "our") operates the
+            Join Jamii platform at joinjamii.com, a community platform for the African
             and Caribbean diaspora. This policy explains how we collect, use, and protect your
             personal information.
           </p>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">11. Children</h2>
           <p>
-            Jamii Connect is not directed to children under 16, and we do not knowingly collect
+            Join Jamii is not directed to children under 16, and we do not knowingly collect
             data from them. If you believe a child has provided us with personal data, please
             contact us.
           </p>

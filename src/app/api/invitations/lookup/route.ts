@@ -14,6 +14,6 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     code: invitation.code,
-    inviter_name: invitation.inviter_name || invitation.inviter_username || 'a Jamii Connect member',
+    inviter_name: invitation.inviter_name || invitation.inviter_username || 'a Join Jamii member',
   });
 }

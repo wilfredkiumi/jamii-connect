@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -12,12 +12,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
 import { Loader2 } from 'lucide-react'
 
 function ForgotPasswordForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail] = useState(searchParams.get('email') ?? '')
+  // Prefilled from the previous auth page (sessionStorage, not the URL). ?email= still works for old links.
+  useEffect(() => {
+    if (!searchParams.get('email')) {
+      const remembered = recallAuthEmail()
+      if (remembered) setEmail(remembered)
+    }
+  }, [searchParams])
   const [step, setStep] = useState<'request' | 'confirm'>('request')
   const [code, setCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -51,7 +59,8 @@ function ForgotPasswordForm() {
           // Fall through: the verify page has its own resend button.
         }
         toast.info('Please verify your email first. We have sent you a new code.')
-        router.push(`/verify-email?email=${encodeURIComponent(email.trim())}&next=reset`)
+        rememberAuthEmail(email)
+        router.push('/verify-email?next=reset')
       } else {
         toast.error(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
       }
@@ -66,7 +75,8 @@ function ForgotPasswordForm() {
     try {
       await confirmPasswordReset(email.trim(), code.trim(), newPassword)
       toast.success('Password changed. Please log in.')
-      router.push(`/login?email=${encodeURIComponent(email.trim())}`)
+      rememberAuthEmail(email)
+      router.push('/login')
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Could not reset your password.')
     } finally {

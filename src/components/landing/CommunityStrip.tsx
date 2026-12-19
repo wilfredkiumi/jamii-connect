@@ -43,7 +43,7 @@ export default function CommunityStrip() {
       {visible.map((community, i) => (
         <Link
           key={`${community.name}-${i}`}
-          href={`/communities/${community.name.toLowerCase()}`}
+          href={`/communities/${community.slug}`}
           className="group flex flex-col items-center p-4 rounded-xl border border-[var(--clay-200)] bg-white hover:border-[var(--terracotta)]/30 hover:shadow-md transition-all duration-200"
         >
           <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">

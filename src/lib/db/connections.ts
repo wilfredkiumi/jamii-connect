@@ -76,3 +76,15 @@ export async function respondToConnection(
   );
   return rows[0] || null;
 }
+
+/**
+ * Only the requester may withdraw a request, and only while it is still
+ * pending. Returns false when it isn't theirs, was answered, or doesn't exist.
+ */
+export async function cancelConnection(id: string, requesterId: string): Promise<boolean> {
+  const rows = await query<{ id: string }>(
+    `DELETE FROM connections WHERE id = $1 AND requester_id = $2 AND status = 'pending' RETURNING id`,
+    [id, requesterId]
+  );
+  return rows.length > 0;
+}
