@@ -7,11 +7,10 @@ import { colours } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const icon =
-  (outline: IconName, filled: IconName) =>
-  ({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) => (
-    <Ionicons name={focused ? filled : outline} color={color as string} size={size} />
-  );
+const icon = (outline: IconName, filled: IconName) =>
+  function TabIcon({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) {
+    return <Ionicons name={focused ? filled : outline} color={color as string} size={size} />;
+  };
 
 function HeaderIcon({ name, label, onPress }: { name: IconName; label: string; onPress: () => void }) {
   return (

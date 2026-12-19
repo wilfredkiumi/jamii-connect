@@ -10,7 +10,7 @@ export interface Viewer {
 // One request per page load, shared by every card that asks.
 let viewerPromise: Promise<Viewer | null> | null = null
 
-function loadViewer(): Promise<Viewer | null> {
+export function loadViewer(): Promise<Viewer | null> {
   if (!viewerPromise) {
     viewerPromise = fetch('/api/profile', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))

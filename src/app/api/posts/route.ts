@@ -10,8 +10,10 @@ import { deletePhotos, isJpeg, storePhoto } from '@/lib/photos';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
+  const auth = await getAuthenticatedUser();
 
   const posts = await listPosts({
+    viewer_id: auth?.profile.id,
     limit: pageLimit(searchParams.get('limit')),
     offset: pageOffset(searchParams.get('offset')),
     user_id: searchParams.get('user_id') || undefined,

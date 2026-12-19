@@ -467,6 +467,7 @@ export function JobForm({ existing }: { existing?: Job }) {
                   <button
                     type="button"
                     onClick={() => removeRequirement(index)}
+                    aria-label={`Remove ${requirement}`}
                     className="text-red-500 hover:text-red-700"
                   >
                     <X className="h-3 w-3" />
@@ -501,6 +502,7 @@ export function JobForm({ existing }: { existing?: Job }) {
                   <button
                     type="button"
                     onClick={() => removeSkill(index)}
+                    aria-label={`Remove ${skill}`}
                     className="text-red-500 hover:text-red-700"
                   >
                     <X className="h-3 w-3" />
@@ -535,6 +537,7 @@ export function JobForm({ existing }: { existing?: Job }) {
                   <button
                     type="button"
                     onClick={() => removeBenefit(index)}
+                    aria-label={`Remove ${benefit}`}
                     className="text-red-500 hover:text-red-700"
                   >
                     <X className="h-3 w-3" />

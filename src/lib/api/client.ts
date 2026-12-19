@@ -31,6 +31,8 @@ export const {
   deleteListing,
   listPosts,
   getPost,
+  likePost,
+  unlikePost,
   createPost,
   listForumTopics,
   createForumTopic,
