@@ -1,0 +1,65 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { configureAmplify } from '@/lib/amplify';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { colours } from '@/lib/theme';
+
+configureAmplify();
+SplashScreen.preventAutoHideAsync();
+
+function RootStack() {
+  const { status } = useAuth();
+
+  useEffect(() => {
+    if (status !== 'loading') SplashScreen.hideAsync();
+  }, [status]);
+
+  if (status === 'loading') return null;
+  const signedIn = status === 'signedIn';
+
+  return (
+    <Stack
+      screenOptions={{
+        headerTintColor: colours.clay,
+        headerStyle: { backgroundColor: colours.white },
+        headerTitleStyle: { fontWeight: '600' },
+        headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: colours.paper },
+      }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
+        <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
+        <Stack.Screen name="services/[id]" options={{ title: 'Service' }} />
+        <Stack.Screen name="members/[id]" options={{ title: 'Member' }} />
+        <Stack.Screen name="profile/edit" options={{ title: 'Edit profile', presentation: 'modal' }} />
+        <Stack.Screen name="posts/new" options={{ title: 'New post', presentation: 'modal' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } })
+  );
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <RootStack />
+        </AuthProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}

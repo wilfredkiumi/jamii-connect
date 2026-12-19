@@ -160,6 +160,17 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       uploadJpeg<{ avatar_url: string | null }>('/api/profile/photo', 'PUT', photo),
     removeProfilePhoto: () => request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' }),
 
+    // Account and safety
+    /** Erases the member's data. The caller then deletes the Cognito user. */
+    deleteAccount: () =>
+      request<{ deleted: boolean }>('/api/account', { method: 'DELETE', body: JSON.stringify({ confirm: 'DELETE' }) }),
+    reportContent: (input: {
+      content_type: 'post' | 'job' | 'event' | 'service' | 'forum_topic' | 'forum_post' | 'profile' | 'photo';
+      content_id: string;
+      reason: 'spam' | 'scam' | 'harassment' | 'hate' | 'illegal' | 'misleading' | 'other';
+      details?: string;
+    }) => request<{ reported: boolean }>('/api/reports', { method: 'POST', body: JSON.stringify(input) }),
+
     // Stripe checkout: creates a Checkout Session and returns the Stripe-hosted URL.
     // Website only: promotions are sold on the web, never inside the mobile app.
     createCheckoutSession: (input: {
