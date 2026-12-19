@@ -4,7 +4,7 @@ import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { deleteContent, updateOwnedContent, type ContentType } from '@/lib/db/moderation';
 import { parseBody } from '@/lib/validation/schemas';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** DELETE handler body shared by every [id] route: owner or moderator only. */
 export async function handleDelete(type: Exclude<ContentType, 'profile'>, id: string) {

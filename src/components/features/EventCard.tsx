@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { RemoteImage } from '@/components/ui/remote-image'
 import { format, isAfter, isBefore } from 'date-fns'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -154,11 +154,9 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
     <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-all hover:shadow-md">
       {event.image_url && (
         <div className="relative w-full h-48 overflow-hidden rounded-t-lg">
-          <Image
+          <RemoteImage
             src={event.image_url}
             alt={event.title}
-            fill
-            className="object-cover"
           />
           <div className="absolute top-3 left-3">
             <Badge className={eventStatus.color}>

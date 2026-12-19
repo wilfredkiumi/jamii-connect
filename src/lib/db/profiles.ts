@@ -1,5 +1,5 @@
 import { query, queryOne } from './index';
-import type { Profile, ProfileWithStats } from '@/types/database';
+import type { MemberProfile, Profile, ProfileWithStats } from '@/types/database';
 
 export type { Profile, ProfileWithStats };
 
@@ -61,11 +61,12 @@ export async function createProfile(data: {
   // Profiles are only created for members who passed the signup form, which
   // requires confirming they meet the minimum age (Terms §2) and accept the current terms.
   // Two first requests can race to create the same profile; the loser reads
-  // the winner's row instead of failing on the unique constraint.
+  // the winner's row instead of failing. Either unique column (cognito_sub or
+  // email) can be the one that clashes, so no conflict target is named.
   const rows = await query<Profile>(
     `INSERT INTO profiles (cognito_sub, email, full_name, username, terms_accepted_at, terms_version)
      VALUES ($1, $2, $3, $4, NOW(), $5)
-     ON CONFLICT (cognito_sub) DO NOTHING
+     ON CONFLICT DO NOTHING
      RETURNING *`,
     [data.cognito_sub, data.email, data.full_name || null, data.username || null, TERMS_VERSION]
   );
@@ -158,6 +159,30 @@ export type PublicProfile = Pick<
   | 'interests' | 'is_mentor' | 'is_seeking_mentorship' | 'is_verified'
   | 'linkedin_url' | 'website_url'
 >;
+
+/**
+ * One member's page. Null when there is no such member, or the profile is
+ * private and the viewer is neither its owner nor a moderator.
+ */
+export async function getMemberProfile(
+  id: string,
+  viewer: { id: string; is_admin: boolean }
+): Promise<Omit<MemberProfile, 'photos'> | null> {
+  return queryOne<Omit<MemberProfile, 'photos'>>(
+    `SELECT ${PUBLIC_PROFILE_COLUMNS}, is_public_profile, created_at,
+      (SELECT json_build_object('id', c.id, 'status', c.status, 'sent_by_me', c.requester_id = $2)
+        FROM connections c
+        WHERE (c.requester_id = $2 AND c.addressee_id = p.id)
+           OR (c.requester_id = p.id AND c.addressee_id = $2)
+        -- Each side can have asked once, so there may be two rows.
+        ORDER BY (c.status = 'accepted') DESC, (c.status = 'pending') DESC, c.created_at DESC
+        LIMIT 1
+      ) AS connection
+     FROM profiles p
+     WHERE p.id = $1 AND (p.is_public_profile IS TRUE OR p.id = $2 OR $3::boolean)`,
+    [id, viewer.id, viewer.is_admin]
+  );
+}
 
 const MAX_PAGE_SIZE = 50;
 function clampLimit(limit?: number): number {

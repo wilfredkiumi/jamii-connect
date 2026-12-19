@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import Image from 'next/image'
+import { RemoteImage } from '@/components/ui/remote-image'
 import Link from 'next/link'
 import { format, formatDistanceToNow, isAfter, isBefore } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -237,11 +237,9 @@ export default function EventDetailPage() {
           <Card>
             {event.image_url && (
               <div className="relative w-full h-64 overflow-hidden rounded-t-lg">
-                <Image
+                <RemoteImage
                   src={event.image_url}
                   alt={event.title}
-                  fill
-                  className="object-cover"
                 />
                 <div className="absolute top-4 left-4">
                   <Badge className={eventStatus.color}>

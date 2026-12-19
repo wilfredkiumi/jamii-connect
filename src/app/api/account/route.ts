@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { accountDeletionBlockers, deleteAccount } from '@/lib/db/account';
-import { deletePhoto } from '@/lib/photos';
+import { deletePhotos } from '@/lib/photos';
 
 /**
  * Erase the signed-in member's data (UK GDPR Article 17). The client then
@@ -26,7 +26,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: blockers[0], blockers }, { status: 409 });
   }
 
-  await deleteAccount(auth.profile.id);
-  await deletePhoto(auth.profile.avatar_url);
+  await deletePhotos(await deleteAccount(auth.profile.id));
   return NextResponse.json({ deleted: true });
 }

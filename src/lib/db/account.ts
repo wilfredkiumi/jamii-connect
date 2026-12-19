@@ -24,6 +24,7 @@ export async function exportAccountData(profileId: string): Promise<Record<strin
     invitations,
     payments,
     reports,
+    photos,
   ] = await Promise.all([
     one(`SELECT * FROM profiles WHERE id = $1`),
     one(`SELECT * FROM posts WHERE user_id = $1 ORDER BY created_at`),
@@ -47,6 +48,7 @@ export async function exportAccountData(profileId: string): Promise<Record<strin
       `SELECT content_type, content_id, reason, details, status, created_at
        FROM content_reports WHERE reporter_id = $1`
     ),
+    one(`SELECT url, post_id, created_at FROM photos WHERE user_id = $1 ORDER BY created_at`),
   ]);
 
   const p = (profile[0] ?? {}) as Record<string, unknown>;
@@ -72,6 +74,7 @@ export async function exportAccountData(profileId: string): Promise<Record<strin
     invitations,
     payments,
     reports_made: reports,
+    photos,
   };
 }
 
@@ -96,11 +99,21 @@ export async function accountDeletionBlockers(profileId: string): Promise<string
  * ON DELETE CASCADE). Forum topics and replies are kept but anonymised
  * (author set to NULL) so threads still make sense. Payment rows are kept with
  * profile_id NULL as financial records. Their reports are kept anonymised.
+ *
+ * Returns the URLs of their stored photos, for the caller to delete.
  */
-export async function deleteAccount(profileId: string): Promise<void> {
+export async function deleteAccount(profileId: string): Promise<string[]> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // The lock makes a photo upload in progress wait, then fail, rather than
+    // slip in after the list is read and leave its file behind.
+    await client.query('SELECT id FROM profiles WHERE id = $1 FOR UPDATE', [profileId]);
+    const photos = await client.query<{ url: string }>(
+      `SELECT url FROM photos WHERE user_id = $1
+       UNION SELECT avatar_url FROM profiles WHERE id = $1 AND avatar_url IS NOT NULL`,
+      [profileId]
+    );
     // Free the places the member held at events before their tickets go.
     await client.query(
       `UPDATE events e SET current_attendees = GREATEST(e.current_attendees - t.qty, 0)
@@ -123,6 +136,7 @@ export async function deleteAccount(profileId: string): Promise<void> {
       );
     }
     await client.query('COMMIT');
+    return photos.rows.map((r) => r.url);
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

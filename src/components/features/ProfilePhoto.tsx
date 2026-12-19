@@ -6,45 +6,7 @@ import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { PROFILE_PHOTO_CHANGED, removeProfilePhoto, uploadProfilePhoto } from '@/lib/api/client'
-
-const SIZE = 512
-
-/**
- * Crops to a centred square and re-encodes as a small JPEG. Re-encoding also
- * drops the photo's metadata, which on phones includes where it was taken.
- */
-async function toSquareJpeg(file: File): Promise<Blob> {
-  const src = URL.createObjectURL(file)
-  try {
-    const img = new Image()
-    img.src = src
-    await img.decode()
-    const side = Math.min(img.naturalWidth, img.naturalHeight)
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = SIZE
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas is not available')
-    // JPEG has no transparency; without this, clear areas turn black.
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, SIZE, SIZE)
-    ctx.drawImage(
-      img,
-      (img.naturalWidth - side) / 2,
-      (img.naturalHeight - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      SIZE,
-      SIZE
-    )
-    return await new Promise((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encoding failed'))), 'image/jpeg', 0.85)
-    )
-  } finally {
-    URL.revokeObjectURL(src)
-  }
-}
+import { toSquareJpeg } from '@/lib/resize-photo'
 
 export function ProfilePhoto({
   url,

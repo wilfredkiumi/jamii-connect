@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { toast } from 'sonner'
@@ -11,7 +12,7 @@ import { Card, CardContent } from '@/components/ui/card'
 
 interface Report {
   id: string
-  content_type: 'post' | 'job' | 'event' | 'service' | 'forum_topic' | 'forum_post' | 'profile'
+  content_type: 'post' | 'job' | 'event' | 'service' | 'forum_topic' | 'forum_post' | 'profile' | 'photo'
   content_id: string
   reason: string
   details: string | null
@@ -25,6 +26,7 @@ const VIEW_URL: Partial<Record<Report['content_type'], (id: string) => string>> 
   post: (id) => `/posts/${id}`,
   job: (id) => `/jobs/${id}`,
   event: (id) => `/events/${id}`,
+  profile: (id) => `/profile/${id}`,
 }
 
 // The forum reply DELETE route only uses the reply id; the topic segment is ignored.
@@ -35,6 +37,9 @@ const DELETE_URL: Partial<Record<Report['content_type'], (id: string) => string>
   service: (id) => `/api/services/${id}`,
   forum_topic: (id) => `/api/forums/topics/${id}`,
   forum_post: (id) => `/api/forums/topics/_/posts/${id}`,
+  photo: (id) => `/api/photos/${id}`,
+  // Takes down the profile photo only; the member keeps their account.
+  profile: (id) => `/api/profiles/${id}/photo`,
 }
 
 /** Moderator queue. Only members with profiles.is_admin = TRUE can load it. */
@@ -145,9 +150,19 @@ export default function ModerationPage() {
                       {formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}
                     </span>
                   </div>
-                  <p className="text-[var(--clay-800)] whitespace-pre-wrap">
-                    {r.preview ?? <em>Content already removed</em>}
-                  </p>
+                  {r.content_type === 'photo' && r.preview ? (
+                    <Image
+                      src={r.preview}
+                      alt="Reported photo"
+                      width={240}
+                      height={240}
+                      className="h-60 w-60 rounded-lg object-contain bg-[var(--clay-100)]"
+                    />
+                  ) : (
+                    <p className="text-[var(--clay-800)] whitespace-pre-wrap">
+                      {r.preview ?? <em>Content already removed</em>}
+                    </p>
+                  )}
                   {r.details && (
                     <p className="text-sm text-[var(--clay-600)] border-l-2 pl-3">{r.details}</p>
                   )}
@@ -165,7 +180,7 @@ export default function ModerationPage() {
                           disabled={busyId === r.id}
                           onClick={() => removeContent(r)}
                         >
-                          Remove content
+                          {r.content_type === 'profile' ? 'Remove profile photo' : 'Remove content'}
                         </Button>
                       )}
                       <Button variant="outline" size="sm" disabled={busyId === r.id} onClick={() => dismiss(r)}>

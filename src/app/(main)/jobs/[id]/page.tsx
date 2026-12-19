@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import Image from 'next/image'
+import { RemoteImage } from '@/components/ui/remote-image'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -217,11 +217,9 @@ export default function JobDetailPage() {
                 <div className="flex items-start space-x-4 flex-1">
                   {job.company_logo && (
                     <div className="w-16 h-16 relative rounded-lg overflow-hidden border border-[var(--clay-200)]">
-                      <Image
+                      <RemoteImage
                         src={job.company_logo}
                         alt={`${job.company} logo`}
-                        fill
-                        className="object-cover"
                       />
                     </div>
                   )}

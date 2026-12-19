@@ -15,7 +15,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T
   try {
     const response = await fetch(path, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...init?.headers },
+      // The browser sets its own header for forms, because it includes the boundary.
+      headers:
+        init?.body instanceof FormData
+          ? init.headers
+          : { 'Content-Type': 'application/json', ...init?.headers },
     });
 
     if (!response.ok) {
@@ -73,8 +77,19 @@ export const getService = <T>(id: string) => request<T>(`/api/services/${id}`);
 export const listPosts = <T>(params: ListParams = {}) =>
   request<T[]>(`/api/posts${toQueryString(params)}`);
 export const getPost = <T>(id: string) => request<T>(`/api/posts/${id}`);
-export const createPost = <T>(post: unknown) =>
-  request<T>('/api/posts', { method: 'POST', body: JSON.stringify(post) });
+export const createPost = <T>(post: { content: string; tags: string[]; photos: Blob[] }) => {
+  if (post.photos.length === 0) {
+    return request<T>('/api/posts', {
+      method: 'POST',
+      body: JSON.stringify({ content: post.content, tags: post.tags }),
+    });
+  }
+  const form = new FormData();
+  form.set('content', post.content);
+  post.tags.forEach((tag) => form.append('tags', tag));
+  post.photos.forEach((photo, i) => form.append('photos', photo, `photo-${i + 1}.jpg`));
+  return request<T>('/api/posts', { method: 'POST', body: form });
+};
 
 // Forum topics
 export const listForumTopics = <T>(categorySlug: string, forumSlug: string) =>
@@ -101,6 +116,14 @@ export const createForumReply = <T>(topicId: string, content: string) =>
 // People
 export const searchUsers = <T>(params: ListParams | string = {}) =>
   request<T[]>(`/api/profiles${toQueryString(typeof params === 'string' ? { q: params } : params)}`);
+
+export const getMember = <T>(id: string) => request<T>(`/api/profiles/${id}`);
+export const addGalleryPhoto = <T>(photo: Blob) =>
+  request<T>('/api/photos', {
+    method: 'POST',
+    body: photo,
+    headers: { 'Content-Type': 'image/jpeg' },
+  });
 
 // Connections
 export const listConnections = <T>() => request<T[]>('/api/connections');
