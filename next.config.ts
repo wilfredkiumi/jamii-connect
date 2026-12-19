@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 const photosCdn = process.env.PHOTOS_CDN_URL;
 
 const nextConfig: NextConfig = {
+  // Shared workspace packages ship TypeScript source.
+  transpilePackages: ["@jamii/types", "@jamii/validation", "@jamii/api-client", "@jamii/brand"],
   // Type and lint errors are no longer suppressed: they caught the
   // camelCase/snake_case drift between the UI and the database schema.
   images: {

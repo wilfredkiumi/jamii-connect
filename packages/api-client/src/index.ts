@@ -1,0 +1,187 @@
+/**
+ * Typed access to the Join Jamii API routes, shared by the website and the
+ * mobile app.
+ *
+ * Every function returns `{ data, error }` rather than throwing. `error` is
+ * non-null only for genuine failures: an empty result is `data: []`, never a
+ * silent fallback.
+ *
+ * The website calls it with `baseUrl: ''` and relies on its session cookies.
+ * The mobile app passes the API origin and a `getToken` that returns the
+ * member's Cognito ID token, sent as `Authorization: Bearer <token>`.
+ */
+
+export interface ApiResult<T> {
+  data: T | null;
+  error: Error | null;
+}
+
+/** A photo to upload: a Blob in the browser, a local file in React Native. */
+export type PhotoFile = Blob | { uri: string; name?: string; type?: string };
+
+export interface ApiClientOptions {
+  /** API origin, e.g. https://joinjamii.com. Empty for same-origin requests. */
+  baseUrl?: string;
+  /** Returns the Cognito ID token, or null when signed out. */
+  getToken?: () => Promise<string | null>;
+}
+
+type ListParams = Record<string, string | number | boolean | undefined>;
+type ListingKind = 'job' | 'event' | 'service';
+
+const LISTING_PATH: Record<ListingKind, string> = { job: 'jobs', event: 'events', service: 'services' };
+
+function toQueryString(params: ListParams) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') search.set(key, String(value));
+  }
+  const qs = search.toString();
+  return qs ? `?${qs}` : '';
+}
+
+function isFormData(body: unknown): body is FormData {
+  return typeof FormData !== 'undefined' && body instanceof FormData;
+}
+
+export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {}) {
+  const origin = baseUrl.replace(/\/$/, '');
+
+  async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+    try {
+      const token = getToken ? await getToken() : null;
+      const headers: Record<string, string> = {
+        // The runtime sets its own header for forms, because it includes the boundary.
+        ...(isFormData(init?.body) ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers as Record<string, string> | undefined),
+      };
+      const response = await fetch(`${origin}${path}`, { ...init, headers });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const message =
+          (body && typeof body.error === 'string' && body.error) ||
+          `Request failed with status ${response.status}`;
+        return { data: null, error: new Error(message) };
+      }
+
+      return { data: (await response.json()) as T, error: null };
+    } catch (cause) {
+      return {
+        data: null,
+        error: cause instanceof Error ? cause : new Error('Network request failed'),
+      };
+    }
+  }
+
+  /** Sends one JPEG as the raw request body. */
+  async function uploadJpeg<T>(path: string, method: 'POST' | 'PUT', photo: PhotoFile) {
+    const body = photo instanceof Blob ? photo : await (await fetch(photo.uri)).blob();
+    return request<T>(path, { method, body, headers: { 'Content-Type': 'image/jpeg' } });
+  }
+
+  return {
+    // Jobs
+    listJobs: <T>(params: ListParams = {}) => request<T[]>(`/api/jobs${toQueryString(params)}`),
+    searchJobs: <T>(q: string) => request<T[]>(`/api/jobs${toQueryString({ q })}`),
+    getJob: <T>(id: string) => request<T>(`/api/jobs/${id}`),
+    createJob: <T>(job: unknown) => request<T>('/api/jobs', { method: 'POST', body: JSON.stringify(job) }),
+
+    // Events
+    listEvents: <T>(params: ListParams = {}) => request<T[]>(`/api/events${toQueryString(params)}`),
+    searchEvents: <T>(q: string) => request<T[]>(`/api/events${toQueryString({ q })}`),
+    getEvent: <T>(id: string) => request<T>(`/api/events/${id}`),
+    createEvent: <T>(event: unknown) =>
+      request<T>('/api/events', { method: 'POST', body: JSON.stringify(event) }),
+
+    // Services
+    listServices: <T>(params: ListParams = {}) => request<T[]>(`/api/services${toQueryString(params)}`),
+    searchServices: <T>(q: string) => request<T[]>(`/api/services${toQueryString({ q })}`),
+    getService: <T>(id: string) => request<T>(`/api/services/${id}`),
+
+    // My listings: the signed-in member's own jobs, events and services.
+    listMyListings: <T>() => request<T>('/api/me/listings'),
+    updateListing: <T>(kind: ListingKind, id: string, changes: unknown) =>
+      request<T>(`/api/${LISTING_PATH[kind]}/${id}`, { method: 'PATCH', body: JSON.stringify(changes) }),
+    deleteListing: (kind: ListingKind, id: string) =>
+      request<{ deleted: boolean }>(`/api/${LISTING_PATH[kind]}/${id}`, { method: 'DELETE' }),
+
+    // Posts
+    listPosts: <T>(params: ListParams = {}) => request<T[]>(`/api/posts${toQueryString(params)}`),
+    getPost: <T>(id: string) => request<T>(`/api/posts/${id}`),
+    createPost: <T>(post: { content: string; tags: string[]; photos: PhotoFile[] }) => {
+      if (post.photos.length === 0) {
+        return request<T>('/api/posts', {
+          method: 'POST',
+          body: JSON.stringify({ content: post.content, tags: post.tags }),
+        });
+      }
+      const form = new FormData();
+      form.set('content', post.content);
+      post.tags.forEach((tag) => form.append('tags', tag));
+      post.photos.forEach((photo, i) => {
+        const name = `photo-${i + 1}.jpg`;
+        if (photo instanceof Blob) form.append('photos', photo, name);
+        // React Native's FormData takes a local file reference instead of a Blob.
+        else form.append('photos', { uri: photo.uri, name, type: 'image/jpeg' } as unknown as Blob);
+      });
+      return request<T>('/api/posts', { method: 'POST', body: form });
+    },
+
+    // Forum topics
+    listForumTopics: <T>(categorySlug: string, forumSlug: string) =>
+      request<T[]>(`/api/forums/topics${toQueryString({ category_slug: categorySlug, forum_slug: forumSlug })}`),
+    createForumTopic: <T>(input: { category_slug: string; forum_slug: string; title: string; content: string }) =>
+      request<T>('/api/forums/topics', { method: 'POST', body: JSON.stringify(input) }),
+    getForumTopic: <T>(id: string) => request<T>(`/api/forums/topics/${id}`),
+    createForumReply: <T>(topicId: string, content: string) =>
+      request<T>(`/api/forums/topics/${topicId}/posts`, { method: 'POST', body: JSON.stringify({ content }) }),
+
+    // People
+    searchUsers: <T>(params: ListParams | string = {}) =>
+      request<T[]>(`/api/profiles${toQueryString(typeof params === 'string' ? { q: params } : params)}`),
+    getMember: <T>(id: string) => request<T>(`/api/profiles/${id}`),
+    addGalleryPhoto: <T>(photo: PhotoFile) => uploadJpeg<T>('/api/photos', 'POST', photo),
+
+    // Connections
+    listConnections: <T>() => request<T[]>('/api/connections'),
+    createConnection: <T>(addressee_id: string, message?: string) =>
+      request<T>('/api/connections', { method: 'POST', body: JSON.stringify({ addressee_id, message }) }),
+    respondToConnection: <T>(id: string, status: 'accepted' | 'declined') =>
+      request<T>('/api/connections', { method: 'PATCH', body: JSON.stringify({ id, status }) }),
+
+    // Own profile
+    getUserProfile: <T>() => request<T>('/api/profile'),
+    getDashboardStats: <T>() => request<T>('/api/stats'),
+    updateUserProfile: <T>(updates: unknown) =>
+      request<T>('/api/profile', { method: 'PATCH', body: JSON.stringify(updates) }),
+    uploadProfilePhoto: (photo: PhotoFile) =>
+      uploadJpeg<{ avatar_url: string | null }>('/api/profile/photo', 'PUT', photo),
+    removeProfilePhoto: () => request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' }),
+
+    // Account and safety
+    /** Erases the member's data. The caller then deletes the Cognito user. */
+    deleteAccount: () =>
+      request<{ deleted: boolean }>('/api/account', { method: 'DELETE', body: JSON.stringify({ confirm: 'DELETE' }) }),
+    reportContent: (input: {
+      content_type: 'post' | 'job' | 'event' | 'service' | 'forum_topic' | 'forum_post' | 'profile' | 'photo';
+      content_id: string;
+      reason: 'spam' | 'scam' | 'harassment' | 'hate' | 'illegal' | 'misleading' | 'other';
+      details?: string;
+    }) => request<{ reported: boolean }>('/api/reports', { method: 'POST', body: JSON.stringify(input) }),
+
+    // Stripe checkout: creates a Checkout Session and returns the Stripe-hosted URL.
+    // Website only: promotions are sold on the web, never inside the mobile app.
+    createCheckoutSession: (input: {
+      product_type: 'event_ticket' | 'featured_service' | 'featured_job' | 'featured_event';
+      reference_id: string;
+      quantity?: number;
+    }) => request<{ url: string }>('/api/stripe/checkout', { method: 'POST', body: JSON.stringify(input) }),
+
+    // Stripe customer portal: view past payments and update payment methods.
+    createPortalSession: () => request<{ url: string }>('/api/stripe/portal', { method: 'POST' }),
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;

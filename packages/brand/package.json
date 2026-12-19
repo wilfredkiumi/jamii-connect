@@ -1,0 +1,9 @@
+{
+  "name": "@jamii/brand",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Join Jamii colours, slogan and copy shared by the website and the mobile app",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false
+}

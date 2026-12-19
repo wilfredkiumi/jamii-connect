@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "//#type-check": {},
+    "//#test": {},
+    "type-check": {},
+    "test": {},
+    "lint": {},
+    "dev": { "cache": false, "persistent": true }
+  }
+}

@@ -10,6 +10,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // The mobile app has its own lint setup; CDK code is checked in infrastructure/.
+  { ignores: ["apps/**", "infrastructure/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
