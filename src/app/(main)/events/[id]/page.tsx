@@ -21,6 +21,8 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { OwnerBar } from '@/components/features/listings/OwnerBar'
+import { useViewer } from '@/hooks/use-viewer'
 import type { EventWithOrganizer as Event } from '@/types/database'
 import { getEvent, createCheckoutSession } from '@/lib/api/client'
 import { PAID_TICKETS_ENABLED } from '@/lib/features'
@@ -30,6 +32,7 @@ const organizerName = (e: Event) => e.organizer.full_name ?? 'Community member'
 export default function EventDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const viewer = useViewer()
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
   const [isBookmarked, setIsBookmarked] = useState(false)
@@ -229,6 +232,21 @@ export default function EventDetailPage() {
         <ArrowLeft className="h-4 w-4 mr-2" />
         Back to Events
       </Button>
+
+      {viewer && viewer.id === event.created_by && (
+        <OwnerBar
+          kind="event"
+          id={event.id}
+          title={event.title}
+          featuredUntil={event.featured_until}
+          startsAt={event.start_date}
+          blockedReason={
+            new Date(event.start_date).getTime() - Date.now() < 86_400_000
+              ? 'Too late to promote: the event starts within a day'
+              : null
+          }
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Content */}

@@ -1,5 +1,6 @@
 import { query, queryOne } from './index';
 import type { Payment, PaymentProductType, PaymentStatus } from '@/types/database';
+import type { ListingKind } from '@/lib/promotions';
 
 export type { Payment };
 
@@ -65,29 +66,32 @@ export async function setPaymentStatus(
   );
 }
 
-/** Promote a service to featured status for the paid duration. */
-export async function activateFeaturedService(
-  serviceId: string,
+/**
+ * Apply a paid promotion. Buying again while a listing is still featured adds
+ * the days to the current end date. Event promotion never runs past the start.
+ */
+export async function activatePromotion(
+  kind: ListingKind,
+  id: string,
   durationDays: number
 ): Promise<void> {
-  await query(
-    `UPDATE services
-     SET is_featured = TRUE,
-         featured_until = NOW() + ($1 || ' days')::INTERVAL
-     WHERE id = $2`,
-    [String(durationDays), serviceId]
-  );
-}
-
-/** Promote a job to featured status for the paid duration. */
-export async function activateFeaturedJob(jobId: string, durationDays: number): Promise<void> {
-  await query(
-    `UPDATE jobs
-     SET tier = 'featured',
-         featured_until = NOW() + ($1 || ' days')::INTERVAL
-     WHERE id = $2`,
-    [String(durationDays), jobId]
-  );
+  const nextEnd = `GREATEST(COALESCE(featured_until, NOW()), NOW()) + make_interval(days => $1::int)`;
+  if (kind === 'job') {
+    await query(`UPDATE jobs SET tier = 'featured', featured_until = ${nextEnd} WHERE id = $2`, [
+      durationDays,
+      id,
+    ]);
+  } else if (kind === 'service') {
+    await query(
+      `UPDATE services SET is_featured = TRUE, featured_until = ${nextEnd} WHERE id = $2`,
+      [durationDays, id]
+    );
+  } else {
+    await query(
+      `UPDATE events SET featured_until = LEAST(${nextEnd}, start_date) WHERE id = $2`,
+      [durationDays, id]
+    );
+  }
 }
 
 /** Create a paid ticket row and bump the event's attendee count. */
@@ -135,7 +139,8 @@ export async function getPaymentByIntent(paymentIntentId: string): Promise<Payme
 /**
  * Apply a full refund: mark the payment refunded and undo what it bought.
  * Tickets are kept (marked refunded) so organisers can see who was refunded;
- * the attendee count drops by the refunded quantity. Featured placements end now.
+ * the attendee count drops by the refunded quantity. Featured placements end now
+ * (including any days stacked on by a later purchase; refund those too if so).
  * Returns false if the payment was already refunded (webhook retries are no-ops).
  */
 export async function applyRefund(payment: Payment): Promise<boolean> {
@@ -169,6 +174,8 @@ export async function applyRefund(payment: Payment): Promise<boolean> {
       `UPDATE jobs SET tier = 'standard', featured_until = NULL WHERE id = $1`,
       [payment.reference_id]
     );
+  } else if (payment.product_type === 'featured_event') {
+    await query('UPDATE events SET featured_until = NULL WHERE id = $1', [payment.reference_id]);
   }
   return true;
 }

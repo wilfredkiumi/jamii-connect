@@ -32,6 +32,8 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { OwnerBar } from '@/components/features/listings/OwnerBar'
+import { useViewer } from '@/hooks/use-viewer'
 import type { JobWithPoster as Job } from '@/types/database'
 import { getJob } from '@/lib/api/client'
 // import JobApplicationForm from '@/components/features/JobApplicationForm'
@@ -41,6 +43,7 @@ const posterName = (j: Job) => j.poster.full_name ?? 'Community member'
 export default function JobDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const viewer = useViewer()
   const [job, setJob] = useState<Job | null>(null)
   const [loading, setLoading] = useState(true)
   const [isBookmarked, setIsBookmarked] = useState(false)
@@ -206,6 +209,17 @@ export default function JobDetailPage() {
         <ArrowLeft className="h-4 w-4 mr-2" />
         Back to Jobs
       </Button>
+
+      {viewer && viewer.id === job.posted_by && (
+        <OwnerBar
+          kind="job"
+          id={job.id}
+          title={job.title}
+          featuredUntil={job.featured_until}
+          notice={job.is_active ? null : 'This job is closed, so it no longer shows on the jobs board.'}
+          blockedReason={job.is_active ? null : 'Reopen the job to promote it'}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Content */}

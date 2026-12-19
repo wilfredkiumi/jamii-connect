@@ -362,6 +362,11 @@ export default function EventsPage() {
                   Create Event
                 </Link>
               </Button>
+              {user && (
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/my-listings?tab=events">Manage my events</Link>
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>

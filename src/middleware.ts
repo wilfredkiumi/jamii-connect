@@ -31,10 +31,11 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  const protectedRoutes = ['/dashboard', '/profile', '/admin', '/jobs/post', '/events/create', '/services/add', '/posts/new'];
+  const protectedRoutes = ['/dashboard', '/profile', '/admin', '/my-listings', '/jobs/post', '/events/create', '/services/add', '/posts/new'];
   const isProtectedRoute =
     protectedRoutes.some(route => pathname.startsWith(route)) ||
-    /^\/forums\/[^/]+\/[^/]+\/new$/.test(pathname);
+    /^\/forums\/[^/]+\/[^/]+\/new$/.test(pathname) ||
+    /^\/(jobs|events|services)\/[^/]+\/edit$/.test(pathname);
 
   const authRoutes = ['/login', '/signup', '/verify-email', '/forgot-password'];
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route));

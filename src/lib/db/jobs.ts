@@ -90,7 +90,7 @@ export async function listJobs(options?: {
   return query<Job>(
     `SELECT * FROM jobs ${where}
      ORDER BY
-       CASE WHEN tier = 'featured' AND featured_until >= NOW() THEN 0 ELSE 1 END,
+       CASE WHEN tier = 'featured' AND featured_until > NOW() THEN 0 ELSE 1 END,
        created_at DESC
      LIMIT $${i++} OFFSET $${i}`,
     params

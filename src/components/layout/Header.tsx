@@ -25,6 +25,7 @@ import {
   Handshake,
   Home,
   BookOpen,
+  LayoutList,
 } from 'lucide-react';
 import { signOutUser, getAuthenticatedUser } from '@/lib/amplify/auth';
 import { PROFILE_PHOTO_CHANGED, getUserProfile } from '@/lib/api/client';
@@ -161,6 +162,9 @@ export function Header() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/dashboard"><Home className="mr-2 h-4 w-4" />Dashboard</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-listings"><LayoutList className="mr-2 h-4 w-4" />My listings</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/profile"><Settings className="mr-2 h-4 w-4" />Profile</Link>

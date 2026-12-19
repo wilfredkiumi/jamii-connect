@@ -26,7 +26,9 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listJobs, searchJobs, createCheckoutSession } from '@/lib/api/client'
+import { getUserProfile, listJobs, searchJobs } from '@/lib/api/client'
+import { PromoteButton } from '@/components/features/listings/PromoteButton'
+import { isFeaturedNow } from '@/lib/promotions'
 import { Badge } from '@/components/ui/badge'
 import type { Job, Profile } from '@/types/database'
 
@@ -157,36 +159,7 @@ export default function JobsPage() {
   })
 
   const isJobFeatured = (job: Job) =>
-    job.tier === 'featured' && job.featured_until !== null && new Date(job.featured_until) >= new Date()
-
-  const handleFeatureJob = async (job: Job) => {
-    try {
-      const { data, error } = await createCheckoutSession({
-        product_type: 'featured_job',
-        reference_id: job.id,
-      })
-      if (error || !data?.url) {
-        throw error ?? new Error('Failed to start checkout')
-      }
-      window.location.href = data.url
-    } catch (err) {
-      console.error('Checkout error:', err)
-      toast.error('Could not start checkout. Please try again.')
-    }
-  }
-
-  // Show confirmation toast when returning from Stripe checkout
-  useEffect(() => {
-    const status = new URLSearchParams(window.location.search).get('checkout')
-    if (status === 'featured') {
-      toast.success('Your job is now featured for 30 days!')
-    } else if (status === 'cancelled') {
-      toast.info('Checkout cancelled.')
-    }
-    if (status) {
-      window.history.replaceState({}, '', window.location.pathname)
-    }
-  }, [])
+    job.tier === 'featured' && isFeaturedNow(job.featured_until)
 
   if (loading) {
     return (
@@ -412,6 +385,11 @@ export default function JobsPage() {
                   Post a Job
                 </Link>
               </Button>
+              {user && (
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/my-listings?tab=jobs">Manage my jobs</Link>
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -463,13 +441,8 @@ export default function JobsPage() {
                         ✈️ Visa Sponsorship
                       </Badge>
                     )}
-                    {user && job.posted_by === user.id && !isJobFeatured(job) && (
-                      <button
-                        onClick={() => handleFeatureJob(job)}
-                        className="text-sm text-[var(--terracotta)] hover:underline"
-                      >
-                        Feature this job (£25 / 30 days)
-                      </button>
+                    {user && job.posted_by === user.id && (
+                      <PromoteButton kind="job" id={job.id} title={job.title} featuredUntil={job.featured_until} />
                     )}
                   </div>
                 </div>

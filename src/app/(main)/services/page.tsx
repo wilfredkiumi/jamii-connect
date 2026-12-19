@@ -32,7 +32,9 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listServices, searchServices, createCheckoutSession } from '@/lib/api/client'
+import { getUserProfile, listServices, searchServices } from '@/lib/api/client'
+import { PromoteButton } from '@/components/features/listings/PromoteButton'
+import { isFeaturedNow } from '@/lib/promotions'
 import type { ServiceWithProvider as Service, Profile } from '@/types/database'
 
 // full_name is nullable in the profiles table.
@@ -177,36 +179,7 @@ export default function ServicesPage() {
   }
 
   const isServiceFeatured = (service: Service) =>
-    service.is_featured && service.featured_until !== null && new Date(service.featured_until) >= new Date()
-
-  const handleFeatureService = async (service: Service) => {
-    try {
-      const { data, error } = await createCheckoutSession({
-        product_type: 'featured_service',
-        reference_id: service.id,
-      })
-      if (error || !data?.url) {
-        throw error ?? new Error('Failed to start checkout')
-      }
-      window.location.href = data.url
-    } catch (err) {
-      console.error('Checkout error:', err)
-      toast.error('Could not start checkout. Please try again.')
-    }
-  }
-
-  // Show confirmation toast when returning from Stripe checkout
-  useEffect(() => {
-    const status = new URLSearchParams(window.location.search).get('checkout')
-    if (status === 'featured') {
-      toast.success('Your listing is now featured for 7 days!')
-    } else if (status === 'cancelled') {
-      toast.info('Checkout cancelled.')
-    }
-    if (status) {
-      window.history.replaceState({}, '', window.location.pathname)
-    }
-  }, [])
+    service.is_featured && isFeaturedNow(service.featured_until)
 
   if (loading) {
     return (
@@ -330,6 +303,11 @@ export default function ServicesPage() {
                   List Your Service
                 </Link>
               </Button>
+              {user && (
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/my-listings?tab=services">Manage my services</Link>
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -364,7 +342,9 @@ export default function ServicesPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center space-x-2 mb-2">
                             <h3 className="text-lg font-semibold text-[var(--clay)]">
-                              {service.service_name}
+                              <Link href={`/services/${service.id}`} className="hover:text-[var(--terracotta)]">
+                                {service.service_name}
+                              </Link>
                             </h3>
                             {service.is_verified && (
                               <Verified className="h-5 w-5 text-[var(--terracotta)]" />
@@ -453,14 +433,19 @@ export default function ServicesPage() {
                                 <span>Website</span>
                               </a>
                             )}
-                            {user && service.provider_id === user.id && !isServiceFeatured(service) && (
-                              <button
-                                onClick={() => handleFeatureService(service)}
-                                className="flex items-center space-x-1 text-[var(--terracotta)] hover:underline"
-                              >
-                                <TrendingUp className="h-4 w-4" />
-                                <span>Feature this listing (£15 / 7 days)</span>
-                              </button>
+                            <Link
+                              href={`/services/${service.id}`}
+                              className="flex items-center space-x-1 text-[var(--terracotta)] hover:underline"
+                            >
+                              <span>View details</span>
+                            </Link>
+                            {user && service.provider_id === user.id && (
+                              <PromoteButton
+                                kind="service"
+                                id={service.id}
+                                title={service.service_name}
+                                featuredUntil={service.featured_until}
+                              />
                             )}
                           </div>
                         </div>

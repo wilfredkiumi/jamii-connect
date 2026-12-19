@@ -1,20 +1,22 @@
 export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getStripe, FEATURED_SERVICE_PRICE, FEATURED_JOB_PRICE } from '@/lib/stripe/server';
+import { getStripe } from '@/lib/stripe/server';
+import { PROMOTIONS, promotionEnd } from '@/lib/promotions';
 import { PAID_TICKETS_ENABLED } from '@/lib/features';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { createPayment } from '@/lib/db/payments';
 import { getEvent } from '@/lib/db/events';
 import { getService } from '@/lib/db/services';
 import { getJob } from '@/lib/db/jobs';
+import { UUID } from '@/lib/api/content-routes';
 import type { PaymentProductType } from '@/types/database';
 
 /**
- * Creates a Stripe Checkout Session for one of three product types:
- *   - event_ticket: paid event registration
- *   - featured_service: 7-day featured placement on /services
- *   - featured_job: 30-day featured placement on /jobs
+ * Creates a Stripe Checkout Session for one of these product types:
+ *   - event_ticket: paid event registration (behind NEXT_PUBLIC_PAID_TICKETS)
+ *   - featured_service / featured_job / featured_event: paid placement at the
+ *     top of the directory; prices and durations are in @/lib/promotions
  *
  * The session id is persisted in `payments` with status 'pending'; the webhook
  * flips it to 'paid' and applies the promotion / creates the ticket.
@@ -32,8 +34,8 @@ export async function POST(request: NextRequest) {
   const referenceId = body.reference_id as string | undefined;
   const quantity = Math.max(1, Math.min(10, Number(body.quantity) || 1));
 
-  if (!referenceId) {
-    return NextResponse.json({ error: 'reference_id is required' }, { status: 400 });
+  if (!referenceId || !UUID.test(referenceId)) {
+    return NextResponse.json({ error: 'reference_id must be a listing id' }, { status: 400 });
   }
 
   const origin = request.nextUrl.origin;
@@ -70,20 +72,47 @@ export async function POST(request: NextRequest) {
     const service = await getService(referenceId);
     if (!service) return NextResponse.json({ error: 'Service not found' }, { status: 404 });
     if (service.provider_id !== auth.profile.id) {
-      return NextResponse.json({ error: 'You can only feature your own service' }, { status: 403 });
+      return NextResponse.json({ error: 'You can only promote your own service' }, { status: 403 });
     }
-    amount = FEATURED_SERVICE_PRICE;
-    name = 'Featured Service Listing';
-    description = `7-day featured placement for "${service.service_name}"`;
+    if (!service.is_active) {
+      return NextResponse.json({ error: 'Turn the listing back on before promoting it' }, { status: 400 });
+    }
+    const p = PROMOTIONS.service;
+    amount = p.amount;
+    name = p.label;
+    description = `${p.days} days at the top of Services for "${service.service_name}"`;
   } else if (productType === 'featured_job') {
     const job = await getJob(referenceId);
     if (!job) return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     if (job.posted_by !== auth.profile.id) {
-      return NextResponse.json({ error: 'You can only feature your own job' }, { status: 403 });
+      return NextResponse.json({ error: 'You can only promote your own job' }, { status: 403 });
     }
-    amount = FEATURED_JOB_PRICE;
-    name = 'Featured Job Listing';
-    description = `30-day featured placement for "${job.title}"`;
+    if (!job.is_active) {
+      return NextResponse.json({ error: 'Reopen the job before promoting it' }, { status: 400 });
+    }
+    const p = PROMOTIONS.job;
+    amount = p.amount;
+    name = p.label;
+    description = `${p.days} days at the top of Jobs for "${job.title}"`;
+  } else if (productType === 'featured_event') {
+    const event = await getEvent(referenceId);
+    if (!event) return NextResponse.json({ error: 'Event not found' }, { status: 404 });
+    if (event.created_by !== auth.profile.id) {
+      return NextResponse.json({ error: 'You can only promote your own event' }, { status: 403 });
+    }
+    // Need at least a day of promotion to be worth paying for.
+    if (new Date(event.start_date).getTime() - Date.now() < 86_400_000) {
+      return NextResponse.json(
+        { error: 'This event starts within a day, so it is too late to promote it' },
+        { status: 400 }
+      );
+    }
+    const p = PROMOTIONS.event;
+    amount = p.amount;
+    name = p.label;
+    const until = promotionEnd({ days: p.days, currentUntil: event.featured_until, capAt: event.start_date });
+    const untilText = until.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    description = `Top of Events for "${event.title}" until ${untilText} (ends when the event starts)`;
   } else {
     return NextResponse.json({ error: `Unknown product_type: ${productType}` }, { status: 400 });
   }

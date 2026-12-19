@@ -73,6 +73,14 @@ export const searchServices = <T>(q: string) =>
   request<T[]>(`/api/services${toQueryString({ q })}`);
 export const getService = <T>(id: string) => request<T>(`/api/services/${id}`);
 
+// My listings: the signed-in member's own jobs, events and services.
+export const listMyListings = <T>() => request<T>('/api/me/listings');
+const LISTING_PATH = { job: 'jobs', event: 'events', service: 'services' } as const;
+export const updateListing = <T>(kind: keyof typeof LISTING_PATH, id: string, changes: unknown) =>
+  request<T>(`/api/${LISTING_PATH[kind]}/${id}`, { method: 'PATCH', body: JSON.stringify(changes) });
+export const deleteListing = (kind: keyof typeof LISTING_PATH, id: string) =>
+  request<{ deleted: boolean }>(`/api/${LISTING_PATH[kind]}/${id}`, { method: 'DELETE' });
+
 // Posts
 export const listPosts = <T>(params: ListParams = {}) =>
   request<T[]>(`/api/posts${toQueryString(params)}`);
@@ -153,7 +161,7 @@ export const PROFILE_PHOTO_CHANGED = 'jamii:profile-photo-changed';
 
 // Stripe checkout — creates a Checkout Session and returns the Stripe-hosted URL.
 export const createCheckoutSession = (input: {
-  product_type: 'event_ticket' | 'featured_service' | 'featured_job';
+  product_type: 'event_ticket' | 'featured_service' | 'featured_job' | 'featured_event';
   reference_id: string;
   quantity?: number;
 }) =>

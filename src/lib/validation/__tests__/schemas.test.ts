@@ -5,6 +5,9 @@ import {
   postCreateSchema,
   profileUpdateSchema,
   reportSchema,
+  jobUpdateSchema,
+  eventUpdateSchema,
+  serviceUpdateSchema,
 } from '../schemas';
 
 const validJob = {
@@ -115,3 +118,17 @@ describe('reportSchema', () => {
     ).toBe(false);
   });
 });
+
+describe('edit schemas leave unsent fields alone', () => {
+  it('closing a job does not reset other fields to their defaults', () => {
+    expect(jobUpdateSchema.parse({ is_active: false })).toEqual({ is_active: false })
+  })
+
+  it('renaming an event does not make it free or change its currency', () => {
+    expect(eventUpdateSchema.parse({ title: 'New name' })).toEqual({ title: 'New name' })
+  })
+
+  it('services can be paused, and owner-only fields are stripped', () => {
+    expect(serviceUpdateSchema.parse({ is_active: false, is_featured: true })).toEqual({ is_active: false })
+  })
+})

@@ -21,12 +21,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/?checkout=error', origin));
   }
 
+  // Promotions go back to My listings, where the member manages what they bought.
   const dest =
     payment.product_type === 'event_ticket'
       ? `/events/${payment.reference_id}?checkout=paid`
-      : payment.product_type === 'featured_service'
-        ? `/services/${payment.reference_id}?checkout=featured`
-        : `/jobs/${payment.reference_id}?checkout=featured`;
+      : `/my-listings?checkout=featured&listing=${payment.reference_id}`;
 
   return NextResponse.redirect(new URL(dest, origin));
 }
