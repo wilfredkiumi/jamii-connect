@@ -1,9 +1,10 @@
-import { query, queryOne } from './index';
+import { isUuid, query, queryOne } from './index';
 import type { Job, JobWithPoster } from '@/types/database';
 
 export type { Job, JobWithPoster };
 
 export async function getJob(id: string): Promise<JobWithPoster | null> {
+  if (!isUuid(id)) return null;
   return queryOne<JobWithPoster>(
     `SELECT j.*,
       json_build_object(

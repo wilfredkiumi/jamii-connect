@@ -95,7 +95,8 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     // Jobs
     listJobs: <T>(params: ListParams = {}) => request<T[]>(`/api/jobs${toQueryString(params)}`),
     searchJobs: <T>(q: string) => request<T[]>(`/api/jobs${toQueryString({ q })}`),
-    getJob: <T>(id: string) => request<T>(`/api/jobs/${id}`),
+    getJob: <T>(id: string, opts: { countView?: boolean } = {}) =>
+      request<T>(`/api/jobs/${id}${opts.countView ? '?view=1' : ''}`),
     createJob: <T>(job: unknown) => request<T>('/api/jobs', { method: 'POST', body: JSON.stringify(job) }),
 
     // Events

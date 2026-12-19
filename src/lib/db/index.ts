@@ -33,3 +33,10 @@ export async function queryOne<T = unknown>(text: string, params?: unknown[]): P
   const result = await pool.query(text, params);
   return (result.rows[0] as T) || null;
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True for a well-formed UUID. Lookups by a malformed id should be a 404, not a Postgres error. */
+export function isUuid(id: string): boolean {
+  return UUID_RE.test(id);
+}

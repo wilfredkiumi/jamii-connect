@@ -61,7 +61,7 @@ export default function JobDetailPage() {
   const loadJob = async (jobId: string) => {
     try {
       setLoading(true)
-      const { data, error } = await getJob<Job>(jobId)
+      const { data, error } = await getJob<Job>(jobId, { countView: true })
 
       if (error || !data) {
         throw error ?? new Error('Job not found')
