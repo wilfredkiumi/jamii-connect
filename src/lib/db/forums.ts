@@ -1,4 +1,4 @@
-import { query, queryOne } from './index';
+import { isUuid, query, queryOne } from './index';
 import type {
   ForumTopic,
   ForumTopicWithAuthor,
@@ -49,6 +49,7 @@ export async function getTopic(
 }
 
 export async function getTopicById(id: string): Promise<ForumTopicWithAuthor | null> {
+  if (!isUuid(id)) return null;
   return queryOne<ForumTopicWithAuthor>(
     `SELECT t.*, ${authorProjection} AS author
      FROM forum_topics t

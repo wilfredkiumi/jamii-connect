@@ -1,4 +1,4 @@
-import pool, { query, queryOne } from './index';
+import pool, { isUuid, query, queryOne } from './index';
 import type { Post, PostWithAuthor } from '@/types/database';
 
 export type { Post, PostWithAuthor };
@@ -9,6 +9,7 @@ const POST_PHOTOS = `COALESCE((
       ), '[]'::json) AS photos`;
 
 export async function getPost(id: string, viewerId?: string): Promise<PostWithAuthor | null> {
+  if (!isUuid(id)) return null;
   return queryOne<PostWithAuthor>(
     `SELECT p.*,
       json_build_object(
