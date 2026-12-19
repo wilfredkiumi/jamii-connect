@@ -14,6 +14,7 @@ import { Hub } from 'aws-amplify/utils';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { api } from './api';
+import { unregisterForPush } from './push';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -114,11 +115,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       },
       signOut: async () => {
+        // While still signed in, so the API knows whose phone to forget.
+        await unregisterForPush();
         await signOut();
         await refresh();
       },
       deleteAccount: async () => {
-        // Erase Jamii data first, then the Cognito identity, as the website does.
+        // Erase Jamii data first (its phones go with it), then the Cognito identity, as the website does.
         const { error } = await api.deleteAccount();
         if (error) throw error;
         await deleteUser();

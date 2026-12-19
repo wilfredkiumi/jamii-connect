@@ -45,6 +45,14 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     [
+      'expo-notifications',
+      {
+        // Android shows this white-on-transparent mark in the status bar.
+        icon: './assets/images/android-icon-monochrome.png',
+        color: '#C2410C',
+      },
+    ],
+    [
       'expo-image-picker',
       {
         photosPermission: 'Join Jamii uses your photos so you can add a profile photo or share a photo in a post.',
@@ -66,6 +74,8 @@ const config: ExpoConfig = {
   },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://joinjamii.com',
+    // Set by `eas init` (or EAS_PROJECT_ID). Push tokens need it.
+    ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
   },
 };
 

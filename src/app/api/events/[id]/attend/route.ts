@@ -1,9 +1,10 @@
 export const dynamic = 'force-dynamic';
 
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { setAttendance } from '@/lib/db/events';
+import { notifyMember } from '@/lib/push/send';
 
 const REFUSED = {
   not_found: { status: 404, error: 'Event not found' },
@@ -24,6 +25,17 @@ async function respond(params: Promise<{ id: string }>, attending: boolean) {
   if (!result.ok) {
     const refused = REFUSED[result.reason];
     return NextResponse.json({ error: refused.error }, { status: refused.status });
+  }
+  // Tell the organiser, once, after the response has gone.
+  if (result.newly_attending && result.event.created_by !== auth.profile.id) {
+    const who = auth.profile.full_name || 'A Jamii member';
+    after(() =>
+      notifyMember(result.event.created_by, {
+        title: `${who} is going`,
+        body: `${result.event.title} · ${result.current_attendees} going`,
+        url: `/events/${id}`,
+      })
+    );
   }
   return NextResponse.json({ attending: result.attending, current_attendees: result.current_attendees });
 }
