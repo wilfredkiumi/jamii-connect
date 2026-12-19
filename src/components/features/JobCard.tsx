@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { Job } from '@/types/database'
 import Link from 'next/link'
-import Image from 'next/image'
+import { RemoteImage } from '@/components/ui/remote-image'
 import { formatDistanceToNow } from 'date-fns'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -134,11 +134,9 @@ export default function JobCard({ job, bookmarked = false, onBookmark, onApply }
           <div className="flex items-start space-x-3 flex-1">
             {job.company_logo && (
               <div className="w-12 h-12 relative rounded-lg overflow-hidden border border-[var(--clay-200)]">
-                <Image
+                <RemoteImage
                   src={job.company_logo}
                   alt={`${job.company} logo`}
-                  fill
-                  className="object-cover"
                 />
               </div>
             )}

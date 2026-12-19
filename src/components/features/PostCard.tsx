@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { formatDistanceToNow } from 'date-fns'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -18,7 +17,9 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { RemoteImage } from '@/components/ui/remote-image'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
+import { PhotoGrid } from '@/components/features/PhotoGrid'
 import type { PostWithAuthor as Post } from '@/types/database'
 
 interface PostCardProps {
@@ -32,6 +33,7 @@ interface PostCardProps {
 
 export default function PostCard({ post, bookmarked = false, onLike, onBookmark, onShare }: PostCardProps) {
   const [removed, setRemoved] = useState(false)
+  const [photos, setPhotos] = useState(post.photos ?? [])
   const [isLiked, setIsLiked] = useState(post.is_liked)
   const [isBookmarked, setIsBookmarked] = useState(bookmarked)
   const [likesCount, setLikesCount] = useState(post.likes_count)
@@ -149,15 +151,28 @@ export default function PostCard({ post, bookmarked = false, onLike, onBookmark,
 
       <CardContent className="pb-3">
         <div className="space-y-3">
-          <p className="text-[var(--clay)] whitespace-pre-wrap">{post.content}</p>
+          {post.content && <p className="text-[var(--clay)] whitespace-pre-wrap">{post.content}</p>}
+
+          {photos.length > 0 && (
+            <PhotoGrid
+              photos={photos}
+              ownerId={post.user_id}
+              ownerName={authorName}
+              className={photos.length === 1 ? 'grid-cols-1' : 'grid-cols-2 gap-1'}
+              // With three photos, the first takes the full width.
+              tileClassName={(i) =>
+                photos.length === 1 ? 'aspect-[4/3]' : photos.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'
+              }
+              sizes={photos.length === 1 ? '(max-width: 768px) 100vw, 640px' : '(max-width: 768px) 50vw, 320px'}
+              onDeleted={(id) => setPhotos((current) => current.filter((p) => p.id !== id))}
+            />
+          )}
           
           {post.image_url && (
             <div className="relative w-full h-64 md:h-80 rounded-lg overflow-hidden">
-              <Image
+              <RemoteImage
                 src={post.image_url}
                 alt="Post image"
-                fill
-                className="object-cover"
               />
             </div>
           )}

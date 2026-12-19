@@ -41,11 +41,11 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>Profile information:</strong> the details you choose to add to your
-              profile — heritage, location, profession, bio, avatar, languages, interests, and
+              profile — heritage, location, profession, bio, photos, languages, interests, and
               contact links.
             </li>
             <li>
-              <strong>Content you post:</strong> posts, comments, event listings, job listings,
+              <strong>Content you post:</strong> posts and their photos, comments, event listings, job listings,
               services, and forum contributions.
             </li>
             <li>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">5. Sharing your information</h2>
           <p>
             We share data with trusted service providers who help us operate the platform:
-            AWS (authentication and profile photo storage), Stripe (payments), Neon (database hosting), and
+            AWS (authentication and photo storage), Stripe (payments), Neon (database hosting), and
             Vercel (web hosting). These providers process data on our behalf and under
             appropriate data processing agreements. We do not sell your personal data.
           </p>

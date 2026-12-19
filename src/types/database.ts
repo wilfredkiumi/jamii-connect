@@ -62,6 +62,13 @@ export interface ProfileWithStats extends Profile {
   events_attended: number;
 }
 
+/** A member's own photo. `post_id` is null for photos added to their gallery. */
+export interface Photo {
+  id: string;
+  url: string;
+  post_id: string | null;
+}
+
 export interface Post {
   id: string;
   user_id: string;
@@ -74,6 +81,32 @@ export interface Post {
   is_pinned: boolean;
   created_at: string;
   updated_at: string;
+}
+
+/** Another member's profile page. `connection` is null when neither has asked to connect. */
+export interface MemberProfile {
+  id: string;
+  username: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  location: string | null;
+  country: string | null;
+  heritage_countries: string[];
+  profession: string | null;
+  company: string | null;
+  skills: string[];
+  languages: string[];
+  interests: string[];
+  is_mentor: boolean;
+  is_seeking_mentorship: boolean;
+  is_verified: boolean;
+  is_public_profile: boolean;
+  linkedin_url: string | null;
+  website_url: string | null;
+  created_at: string;
+  connection: { id: string; status: ConnectionStatus; sent_by_me: boolean } | null;
+  photos: Photo[];
 }
 
 /** Minimal profile projection embedded in feed rows. */
@@ -92,6 +125,7 @@ export interface AuthorSummary {
 
 export interface PostWithAuthor extends Post {
   author: AuthorSummary;
+  photos: Photo[];
   /**
    * Viewer-relative state, computed per request against the signed-in user.
    * Null/false for anonymous readers rather than absent, so the UI never has

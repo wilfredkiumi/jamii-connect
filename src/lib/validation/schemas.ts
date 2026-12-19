@@ -57,8 +57,12 @@ const currency = z
 
 export const postCreateSchema = z.object({
   content: z.string().trim().min(1, 'Post cannot be empty').max(5000),
-  image_url: optionalUrl,
   tags: tagList(10),
+});
+
+/** A post with photos may have no text. */
+export const photoPostCreateSchema = postCreateSchema.extend({
+  content: z.string().trim().max(5000),
 });
 
 export const postUpdateSchema = postCreateSchema.partial();
@@ -198,7 +202,7 @@ export const contactSchema = z.object({
 });
 
 export const reportSchema = z.object({
-  content_type: z.enum(['post', 'job', 'event', 'service', 'forum_topic', 'forum_post', 'profile']),
+  content_type: z.enum(['post', 'job', 'event', 'service', 'forum_topic', 'forum_post', 'profile', 'photo']),
   content_id: z.string().uuid(),
   reason: z.enum(['spam', 'scam', 'harassment', 'hate', 'illegal', 'misleading', 'other']),
   details: optionalText(2000),

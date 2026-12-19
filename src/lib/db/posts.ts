@@ -1,7 +1,12 @@
-import { query, queryOne } from './index';
+import pool, { query, queryOne } from './index';
 import type { Post, PostWithAuthor } from '@/types/database';
 
 export type { Post, PostWithAuthor };
+
+const POST_PHOTOS = `COALESCE((
+        SELECT json_agg(json_build_object('id', ph.id, 'url', ph.url, 'post_id', ph.post_id) ORDER BY ph.position)
+        FROM photos ph WHERE ph.post_id = p.id
+      ), '[]'::json) AS photos`;
 
 export async function getPost(id: string, viewerId?: string): Promise<PostWithAuthor | null> {
   return queryOne<PostWithAuthor>(
@@ -18,6 +23,7 @@ export async function getPost(id: string, viewerId?: string): Promise<PostWithAu
         'heritage_countries', pr.heritage_countries,
         'is_verified', pr.is_verified
       ) AS author,
+      ${POST_PHOTOS},
       COALESCE($2::uuid IS NOT NULL AND EXISTS (
         SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = $2
       ), FALSE) AS is_liked
@@ -71,6 +77,7 @@ export async function listPosts(options?: {
         'heritage_countries', pr.heritage_countries,
         'is_verified', pr.is_verified
       ) AS author,
+      ${POST_PHOTOS},
       COALESCE($${viewerParam}::uuid IS NOT NULL AND EXISTS (
         SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = $${viewerParam}
       ), FALSE) AS is_liked
@@ -83,19 +90,37 @@ export async function listPosts(options?: {
   );
 }
 
+/** Saves a post and its already-stored photos together, or neither. */
 export async function createPost(data: {
   user_id: string;
   content: string;
-  image_url?: string;
   tags?: string[];
+  photo_urls?: string[];
 }): Promise<Post> {
-  const rows = await query<Post>(
-    `INSERT INTO posts (user_id, content, image_url, tags)
-     VALUES ($1, $2, $3, $4)
-     RETURNING *`,
-    [data.user_id, data.content, data.image_url || null, data.tags || []]
-  );
-  return rows[0];
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query<Post>(
+      `INSERT INTO posts (user_id, content, tags)
+       VALUES ($1, $2, $3)
+       RETURNING *`,
+      [data.user_id, data.content, data.tags || []]
+    );
+    if (data.photo_urls?.length) {
+      await client.query(
+        `INSERT INTO photos (user_id, post_id, url, position)
+         SELECT $1, $2, u.url, u.n FROM unnest($3::text[]) WITH ORDINALITY AS u(url, n)`,
+        [data.user_id, rows[0].id, data.photo_urls]
+      );
+    }
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function likePost(postId: string, userId: string): Promise<boolean> {

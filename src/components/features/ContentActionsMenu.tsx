@@ -23,7 +23,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useViewer } from '@/hooks/use-viewer'
 
-export type ReportableType = 'post' | 'job' | 'event' | 'service' | 'forum_topic' | 'forum_post'
+export type ReportableType = 'post' | 'job' | 'event' | 'service' | 'forum_topic' | 'forum_post' | 'profile' | 'photo'
 
 const REASONS = [
   { value: 'spam', label: 'Spam' },
@@ -35,13 +35,15 @@ const REASONS = [
   { value: 'other', label: 'Something else' },
 ] as const
 
-const DELETE_URL: Record<ReportableType, (id: string, parentId?: string) => string> = {
+// Profiles are missing on purpose: members close their own account in Settings.
+const DELETE_URL: Partial<Record<ReportableType, (id: string, parentId?: string) => string>> = {
   post: (id) => `/api/posts/${id}`,
   job: (id) => `/api/jobs/${id}`,
   event: (id) => `/api/events/${id}`,
   service: (id) => `/api/services/${id}`,
   forum_topic: (id) => `/api/forums/topics/${id}`,
   forum_post: (id, topicId) => `/api/forums/topics/${topicId}/posts/${id}`,
+  photo: (id) => `/api/photos/${id}`,
 }
 
 const NOUN: Record<ReportableType, string> = {
@@ -51,6 +53,8 @@ const NOUN: Record<ReportableType, string> = {
   service: 'service',
   forum_topic: 'topic',
   forum_post: 'reply',
+  profile: 'profile',
+  photo: 'photo',
 }
 
 interface Props {
@@ -78,7 +82,8 @@ export function ContentActionsMenu({ type, id, ownerId, parentId, onDeleted, red
   const [busy, setBusy] = useState(false)
 
   const isOwner = Boolean(viewer && ownerId && viewer.id === ownerId)
-  const canDelete = isOwner || Boolean(viewer?.is_admin)
+  const deleteUrl = DELETE_URL[type]?.(id, parentId)
+  const canDelete = Boolean(deleteUrl) && (isOwner || Boolean(viewer?.is_admin))
   const noun = NOUN[type]
 
   const submitReport = async () => {
@@ -107,9 +112,10 @@ export function ContentActionsMenu({ type, id, ownerId, parentId, onDeleted, red
   }
 
   const confirmDelete = async () => {
+    if (!deleteUrl) return
     setBusy(true)
     try {
-      const res = await fetch(DELETE_URL[type](id, parentId), { method: 'DELETE' })
+      const res = await fetch(deleteUrl, { method: 'DELETE' })
       const body = await res.json().catch(() => null)
       if (!res.ok) throw new Error(body?.error || `Could not delete ${noun}`)
       toast.success(`${noun.charAt(0).toUpperCase() + noun.slice(1)} deleted`)

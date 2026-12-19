@@ -1,3 +1,4 @@
+import { deletePhotos } from '@/lib/photos';
 import { query, queryOne } from './index';
 
 /**
@@ -13,6 +14,7 @@ export const CONTENT_TABLES = {
   forum_topic: { table: 'forum_topics', owner: 'author_id' },
   forum_post: { table: 'forum_posts', owner: 'author_id' },
   profile: { table: 'profiles', owner: 'id' },
+  photo: { table: 'photos', owner: 'user_id' },
 } as const;
 
 export type ContentType = keyof typeof CONTENT_TABLES;
@@ -51,6 +53,15 @@ export async function deleteContent(
     if (sold && sold.n > 0) return 'has_tickets';
   }
 
+  // Read before the delete, because a post takes its photo rows with it.
+  const photos =
+    type === 'post' || type === 'photo'
+      ? await query<{ id: string; url: string }>(
+          `SELECT id, url FROM photos WHERE ${type === 'post' ? 'post_id' : 'id'} = $1`,
+          [id]
+        )
+      : [];
+
   const { table } = CONTENT_TABLES[type];
   const deleted = await query<{ topic_id?: string }>(
     `DELETE FROM ${table} WHERE id = $1 RETURNING ${type === 'forum_post' ? 'topic_id' : 'id'}`,
@@ -63,11 +74,14 @@ export async function deleteContent(
       [deleted[0].topic_id]
     );
   }
-  // Close any open reports on the removed item.
+  await deletePhotos(photos.map((p) => p.url));
+  // Close any open reports on the removed item and on photos that went with it.
   await query(
     `UPDATE content_reports SET status = 'actioned', resolved_by = $3, resolved_at = NOW()
-     WHERE content_type = $1 AND content_id = $2 AND status = 'open'`,
-    [type, id, actor.id]
+     WHERE status = 'open'
+       AND ((content_type = $1 AND content_id = $2)
+         OR (content_type = 'photo' AND content_id = ANY($4::uuid[])))`,
+    [type, id, actor.id, photos.map((p) => p.id)]
   );
   return 'deleted';
 }
@@ -107,13 +121,16 @@ export async function listReports(status: 'open' | 'actioned' | 'dismissed' = 'o
        (SELECT COUNT(*)::int FROM content_reports r2
          WHERE r2.content_type = r.content_type AND r2.content_id = r.content_id) AS report_count,
        CASE r.content_type
-         WHEN 'post' THEN (SELECT LEFT(content, 300) FROM posts WHERE id = r.content_id)
+         WHEN 'post' THEN (SELECT COALESCE(NULLIF(LEFT(content, 300), ''), 'Photo post with no text')
+           FROM posts WHERE id = r.content_id)
          WHEN 'job' THEN (SELECT title || ' — ' || company FROM jobs WHERE id = r.content_id)
          WHEN 'event' THEN (SELECT title FROM events WHERE id = r.content_id)
          WHEN 'service' THEN (SELECT service_name FROM services WHERE id = r.content_id)
          WHEN 'forum_topic' THEN (SELECT title FROM forum_topics WHERE id = r.content_id)
          WHEN 'forum_post' THEN (SELECT LEFT(content, 300) FROM forum_posts WHERE id = r.content_id)
-         WHEN 'profile' THEN (SELECT COALESCE(full_name, username) FROM profiles WHERE id = r.content_id)
+         WHEN 'profile' THEN (SELECT COALESCE(full_name, username, 'Member with no name')
+           FROM profiles WHERE id = r.content_id)
+         WHEN 'photo' THEN (SELECT url FROM photos WHERE id = r.content_id)
        END AS preview
      FROM content_reports r
      WHERE r.status = $1

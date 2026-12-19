@@ -38,8 +38,10 @@ import { differenceInMonths } from 'date-fns'
 import { toast } from 'sonner'
 import { AccountDataCard } from '@/components/features/AccountDataCard'
 import { ProfilePhoto } from '@/components/features/ProfilePhoto'
-import { getUserProfile, updateUserProfile } from '@/lib/api/client'
-import type { ProfileWithStats as Profile } from '@/types/database'
+import { PhotoGallery } from '@/components/features/PhotoGallery'
+import { getMember, getUserProfile, updateUserProfile } from '@/lib/api/client'
+import { getCountryFlag } from '@/lib/country-flag'
+import type { MemberProfile, Photo, ProfileWithStats as Profile } from '@/types/database'
 
 // The schema stores a single nullable full_name and a heritage_countries array;
 // the UI presents a display name and a primary heritage country.
@@ -51,6 +53,7 @@ const heritage = (p: Profile) => p.heritage_countries?.[0] ?? null
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [photos, setPhotos] = useState<Photo[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -74,6 +77,10 @@ export default function ProfilePage() {
 
       setProfile(data)
       setEditedProfile(data)
+
+      const member = await getMember<MemberProfile>(data.id)
+      if (member.data) setPhotos(member.data.photos)
+      else toast.error('We could not load your photos')
     } catch (error) {
       console.error('Error loading profile:', error)
       toast.error('Failed to load profile')
@@ -157,19 +164,6 @@ export default function ProfilePage() {
     'Jamaica', 'Trinidad & Tobago', 'Barbados', 'Guyana'
   ]
 
-  const getCountryFlag = (country: string) => {
-    const countryFlags: { [key: string]: string } = {
-      'Kenya': '🇰🇪', 'Uganda': '🇺🇬', 'Tanzania': '🇹🇿', 'Rwanda': '🇷🇼', 'Burundi': '🇧🇮',
-      'South Sudan': '🇸🇸', 'Ethiopia': '🇪🇹', 'Somalia': '🇸🇴',
-      'Nigeria': '🇳🇬', 'Ghana': '🇬🇭', 'South Africa': '🇿🇦', 'Zimbabwe': '🇿🇼',
-      'Sierra Leone': '🇸🇱', 'DR Congo': '🇨🇩', 'Cameroon': '🇨🇲',
-      'Jamaica': '🇯🇲', 'Trinidad & Tobago': '🇹🇹', 'Barbados': '🇧🇧', 'Guyana': '🇬🇾',
-      'United States': '🇺🇸', 'United Kingdom': '🇬🇧', 'Canada': '🇨🇦',
-      'Australia': '🇦🇺', 'Germany': '🇩🇪', 'France': '🇫🇷', 'Netherlands': '🇳🇱', 'Sweden': '🇸🇪'
-    }
-    return countryFlags[country] || '🌍'
-  }
-
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-8">
@@ -237,7 +231,7 @@ export default function ProfilePage() {
                   <div className="flex items-center space-x-2 mt-2">
                     <span className="text-sm text-muted-foreground">Heritage:</span>
                     <span className="text-sm font-medium">
-                      {getCountryFlag(heritage(profile))} {heritage(profile)}
+                      {getCountryFlag(heritage(profile) ?? '')} {heritage(profile)}
                     </span>
                   </div>
                 )}
@@ -291,6 +285,18 @@ export default function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      {photos && (
+        <div className="mb-8">
+          <PhotoGallery
+            editable
+            photos={photos}
+            ownerId={profile.id}
+            ownerName={displayName(profile)}
+            onChange={(update) => setPhotos((current) => update(current ?? []))}
+          />
+        </div>
+      )}
 
       {/* Profile Content */}
       <Tabs defaultValue="about" className="space-y-6">

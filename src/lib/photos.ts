@@ -5,6 +5,8 @@ import { awsCredentialsProvider } from '@vercel/functions/oidc';
 /** The browser sends a 512px JPEG (usually under 100 KB), so this is generous. */
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
+// Every member photo lives here, not only profile photos: the IAM role and
+// the CDN are both limited to this folder.
 const PREFIX = 'avatars/';
 
 let client: S3Client | null = null;
@@ -74,4 +76,8 @@ export async function deletePhoto(url: string | null): Promise<void> {
   } catch (err) {
     console.error('[photos] could not delete', { key, error: String(err) });
   }
+}
+
+export async function deletePhotos(urls: (string | null)[]): Promise<void> {
+  await Promise.all(urls.map(deletePhoto));
 }
