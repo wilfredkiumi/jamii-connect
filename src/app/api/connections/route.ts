@@ -1,9 +1,10 @@
 export const dynamic = 'force-dynamic';
 
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { listConnections, createConnection, respondToConnection } from '@/lib/db/connections';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
+import { notifyMember } from '@/lib/push/send';
 
 const createSchema = z.object({
   addressee_id: z.string().uuid(),
@@ -40,6 +41,14 @@ export async function POST(request: Request) {
     addressee_id: parsed.data.addressee_id,
     message: parsed.data.message,
   });
+  const who = auth.profile.full_name || 'A Jamii member';
+  after(() =>
+    notifyMember(parsed.data.addressee_id, {
+      title: 'New connection request',
+      body: parsed.data.message ? `${who}: ${parsed.data.message.slice(0, 120)}` : `${who} wants to connect with you`,
+      url: '/connections',
+    })
+  );
   return NextResponse.json(connection, { status: 201 });
 }
 
@@ -61,6 +70,16 @@ export async function PATCH(request: Request) {
   );
   if (!connection) {
     return NextResponse.json({ error: 'Connection request not found' }, { status: 404 });
+  }
+  if (connection.status === 'accepted') {
+    const who = auth.profile.full_name || 'A Jamii member';
+    after(() =>
+      notifyMember(connection.requester_id, {
+        title: 'You’re connected',
+        body: `${who} accepted your connection request`,
+        url: `/members/${auth.profile.id}`,
+      })
+    );
   }
   return NextResponse.json(connection);
 }

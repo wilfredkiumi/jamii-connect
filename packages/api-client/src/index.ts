@@ -167,6 +167,12 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       uploadJpeg<{ avatar_url: string | null }>('/api/profile/photo', 'PUT', photo),
     removeProfilePhoto: () => request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' }),
 
+    // Push notifications (mobile app)
+    registerDevice: (token: string, platform: 'ios' | 'android') =>
+      request<{ registered: boolean }>('/api/devices', { method: 'POST', body: JSON.stringify({ token, platform }) }),
+    unregisterDevice: (token: string) =>
+      request<{ removed: boolean }>('/api/devices', { method: 'DELETE', body: JSON.stringify({ token }) }),
+
     // Account and safety
     /** Erases the member's data. The caller then deletes the Cognito user. */
     deleteAccount: () =>

@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({ getAuthenticatedUser: vi.fn() }));
 const db = vi.hoisted(() => ({ setAttendance: vi.fn() }));
+const push = vi.hoisted(() => ({ notifyMember: vi.fn() }));
 vi.mock('@/lib/auth/verify-token', () => auth);
 vi.mock('@/lib/db/events', () => db);
+vi.mock('@/lib/push/send', () => push);
+// Outside a real request, run after() work straight away.
+vi.mock('next/server', async (original) => ({ ...(await original<typeof import('next/server')>()), after: (fn: () => unknown) => fn() }));
 
 import { DELETE, POST } from '../route';
 
@@ -13,7 +17,7 @@ const call = (handler: typeof POST, id = ID) => handler(new Request('http://x'),
 describe('/api/events/[id]/attend', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    auth.getAuthenticatedUser.mockResolvedValue({ cognitoSub: 's', profile: { id: 'p1' } });
+    auth.getAuthenticatedUser.mockResolvedValue({ cognitoSub: 's', profile: { id: 'p1', full_name: 'Amara' } });
   });
 
   it('needs a signed-in member', async () => {
@@ -22,16 +26,31 @@ describe('/api/events/[id]/attend', () => {
     expect(db.setAttendance).not.toHaveBeenCalled();
   });
 
-  it('RSVPs and returns the new count', async () => {
-    db.setAttendance.mockResolvedValue({ ok: true, attending: true, current_attendees: 12 });
+  const event = { title: 'Founders meetup', created_by: 'org1' };
+
+  it('RSVPs, returns the new count and tells the organiser', async () => {
+    db.setAttendance.mockResolvedValue({ ok: true, attending: true, current_attendees: 12, newly_attending: true, event });
     const res = await call(POST);
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ attending: true, current_attendees: 12 });
     expect(db.setAttendance).toHaveBeenCalledWith(ID, 'p1', true);
+    expect(push.notifyMember).toHaveBeenCalledWith('org1', {
+      title: 'Amara is going',
+      body: 'Founders meetup · 12 going',
+      url: `/events/${ID}`,
+    });
+  });
+
+  it('does not notify again on a repeat tap, or when organisers RSVP to their own event', async () => {
+    db.setAttendance.mockResolvedValue({ ok: true, attending: true, current_attendees: 12, newly_attending: false, event });
+    await call(POST);
+    db.setAttendance.mockResolvedValue({ ok: true, attending: true, current_attendees: 13, newly_attending: true, event: { ...event, created_by: 'p1' } });
+    await call(POST);
+    expect(push.notifyMember).not.toHaveBeenCalled();
   });
 
   it('cancels an RSVP', async () => {
-    db.setAttendance.mockResolvedValue({ ok: true, attending: false, current_attendees: 11 });
+    db.setAttendance.mockResolvedValue({ ok: true, attending: false, current_attendees: 11, newly_attending: false, event });
     expect((await call(DELETE)).status).toBe(200);
     expect(db.setAttendance).toHaveBeenCalledWith(ID, 'p1', false);
   });

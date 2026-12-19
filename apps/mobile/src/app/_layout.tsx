@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { configureAmplify } from '@/lib/amplify';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { registerForPush, useNotificationTaps } from '@/lib/push';
 import { colours } from '@/lib/theme';
 
 configureAmplify();
@@ -17,7 +18,9 @@ function RootStack() {
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();
+    if (status === 'signedIn') registerForPush();
   }, [status]);
+  useNotificationTaps(status === 'signedIn');
 
   if (status === 'loading') return null;
   const signedIn = status === 'signedIn';

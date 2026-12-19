@@ -31,7 +31,14 @@ export async function getEvent(id: string, viewerId?: string): Promise<EventWith
 }
 
 export type AttendResult =
-  | { ok: true; attending: boolean; current_attendees: number }
+  | {
+      ok: true;
+      attending: boolean;
+      current_attendees: number;
+      /** True only when this call added the RSVP (not a repeat tap), so the organiser hears once. */
+      newly_attending: boolean;
+      event: { title: string; created_by: string };
+    }
   | { ok: false; reason: 'not_found' | 'closed' | 'paid' | 'full' };
 
 /**
@@ -41,8 +48,8 @@ export type AttendResult =
  * the event makes the second wait and then see the new count).
  */
 export async function setAttendance(eventId: string, profileId: string, attending: boolean): Promise<AttendResult> {
-  const event = await queryOne<Pick<Event, 'is_free' | 'start_date' | 'max_attendees' | 'current_attendees'>>(
-    'SELECT is_free, start_date, max_attendees, current_attendees FROM events WHERE id = $1',
+  const event = await queryOne<Pick<Event, 'title' | 'created_by' | 'is_free' | 'start_date' | 'max_attendees' | 'current_attendees'>>(
+    'SELECT title, created_by, is_free, start_date, max_attendees, current_attendees FROM events WHERE id = $1',
     [eventId]
   );
   if (!event) return { ok: false, reason: 'not_found' };
@@ -56,13 +63,19 @@ export async function setAttendance(eventId: string, profileId: string, attendin
        WHERE id = $1 RETURNING current_attendees`,
       [eventId, profileId]
     );
-    return { ok: true, attending: false, current_attendees: row?.current_attendees ?? 0 };
+    return {
+      ok: true,
+      attending: false,
+      current_attendees: row?.current_attendees ?? 0,
+      newly_attending: false,
+      event: { title: event.title, created_by: event.created_by },
+    };
   }
 
   if (!event.is_free) return { ok: false, reason: 'paid' };
   if (new Date(event.start_date) <= new Date()) return { ok: false, reason: 'closed' };
 
-  const row = await queryOne<{ current_attendees: number }>(
+  const row = await queryOne<{ current_attendees: number; added: number }>(
     `WITH ev AS (
        SELECT id FROM events
        WHERE id = $1 AND (max_attendees IS NULL OR current_attendees < max_attendees
@@ -77,11 +90,17 @@ export async function setAttendance(eventId: string, profileId: string, attendin
        RETURNING 1
      )
      UPDATE events SET current_attendees = current_attendees + (SELECT COUNT(*) FROM added)::int
-     WHERE id = (SELECT id FROM ev) RETURNING current_attendees`,
+     WHERE id = (SELECT id FROM ev) RETURNING current_attendees, (SELECT COUNT(*) FROM added)::int AS added`,
     [eventId, profileId]
   );
   if (!row) return { ok: false, reason: 'full' };
-  return { ok: true, attending: true, current_attendees: row.current_attendees };
+  return {
+    ok: true,
+    attending: true,
+    current_attendees: row.current_attendees,
+    newly_attending: row.added > 0,
+    event: { title: event.title, created_by: event.created_by },
+  };
 }
 
 export async function listEvents(options?: {

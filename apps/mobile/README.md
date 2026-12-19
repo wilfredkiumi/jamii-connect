@@ -24,8 +24,15 @@ never sells it.
    `src/lib/config.ts`, and in Vercel as `MOBILE_USER_POOL_CLIENT_ID` so the
    API accepts its tokens.
 2. **EAS project.** `npx eas-cli init` in this folder. The app config sets the
-   Expo owner to `vumicentral` (override with `EXPO_OWNER`).
-3. **Store accounts.** The app publishes on the Africa Digital Media Studios
+   Expo owner to `vumicentral` (override with `EXPO_OWNER`). Because the config
+   is `app.config.ts`, copy the project ID it prints into `EAS_PROJECT_ID`
+   (in `eas.json` env and your shell). Push notifications need it.
+3. **Push notifications.** Run the `database/migrations/009_push_devices.sql`
+   migration before deploying. The first `eas build` for iOS offers to create
+   the Apple push key; say yes. Android needs a Firebase project's
+   `google-services.json` uploaded with `eas credentials`. Pushes only arrive on
+   real phones, not the simulator.
+4. **Store accounts.** The app publishes on the Africa Digital Media Studios
    Apple and Google accounts used for Vumi Central. Bundle ID and package:
    `com.joinjamii.app`.
 
