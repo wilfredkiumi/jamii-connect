@@ -23,6 +23,7 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSaved } from '@/lib/saved-items'
 import { TrendingUp } from 'lucide-react'
 import { isFeaturedNow } from '@/lib/promotions'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
@@ -37,24 +38,19 @@ interface EventCardProps {
   onShare?: (eventId: string) => void
 }
 
-export default function EventCard({ event, bookmarked = false, onBookmark, onRSVP, onShare }: EventCardProps) {
+export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventCardProps) {
+  const [isBookmarked, toggleSaved] = useSaved('event', event.id)
   const [removed, setRemoved] = useState(false)
-  const [isBookmarked, setIsBookmarked] = useState(bookmarked)
   const [isAttending, setIsAttending] = useState(event.is_attending)
 
   // full_name is nullable; fall back rather than letting `.split()` throw.
   const organizerName = event.organizer.full_name ?? 'Community member'
   const [attendeesCount, setAttendeesCount] = useState(event.current_attendees)
 
-  const handleBookmark = async () => {
-    try {
-      setIsBookmarked(!isBookmarked)
-      onBookmark?.(event.id)
-      toast.success(isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks')
-    } catch {
-      setIsBookmarked(isBookmarked)
-      toast.error('Failed to update bookmark')
-    }
+  const handleBookmark = () => {
+    const saved = toggleSaved()
+    toast.success(saved ? 'Saved on this device' : 'Removed from saved')
+    onBookmark?.(event.id)
   }
 
   const handleRSVP = async () => {

@@ -78,7 +78,7 @@ export async function listJobs(options?: {
     // One placeholder reused across columns. The value is parameterized, so
     // this is injection-safe; note that `%` or `_` typed by the user still act
     // as wildcards, which for a search box is acceptable behaviour.
-    conditions.push(`(title ILIKE $${i} OR company ILIKE $${i} OR description ILIKE $${i})`);
+    conditions.push(`(title ILIKE $${i} OR company ILIKE $${i} OR description ILIKE $${i} OR location ILIKE $${i} OR country ILIKE $${i})`);
     params.push(`%${options.q}%`);
     i++;
   }

@@ -272,6 +272,7 @@ export function EventForm({ existing }: { existing?: Event }) {
                       <button
                         type="button"
                         onClick={() => removeTag(tag)}
+                        aria-label={`Remove ${tag}`}
                         className="text-[var(--clay-500)] hover:text-[var(--terracotta)]"
                       >
                         <X className="h-3 w-3" />

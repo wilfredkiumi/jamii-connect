@@ -61,7 +61,7 @@ export async function listServices(options?: {
     // One placeholder reused across columns. The value is parameterized, so
     // this is injection-safe; note that `%` or `_` typed by the user still act
     // as wildcards, which for a search box is acceptable behaviour.
-    conditions.push(`(s.service_name ILIKE $${i} OR s.description ILIKE $${i} OR s.category ILIKE $${i})`);
+    conditions.push(`(s.service_name ILIKE $${i} OR s.description ILIKE $${i} OR s.category ILIKE $${i} OR s.location ILIKE $${i})`);
     params.push(`%${options.q}%`);
     i++;
   }

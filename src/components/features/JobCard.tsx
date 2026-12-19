@@ -21,6 +21,7 @@ import {
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSaved } from '@/lib/saved-items'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 
 interface JobCardProps {
@@ -31,19 +32,14 @@ interface JobCardProps {
   onApply?: (jobId: string) => void
 }
 
-export default function JobCard({ job, bookmarked = false, onBookmark, onApply }: JobCardProps) {
+export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
+  const [isBookmarked, toggleSaved] = useSaved('job', job.id)
   const [removed, setRemoved] = useState(false)
-  const [isBookmarked, setIsBookmarked] = useState(bookmarked)
 
-  const handleBookmark = async () => {
-    try {
-      setIsBookmarked(!isBookmarked)
-      onBookmark?.(job.id)
-      toast.success(isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks')
-    } catch {
-      setIsBookmarked(isBookmarked)
-      toast.error('Failed to update bookmark')
-    }
+  const handleBookmark = () => {
+    const saved = toggleSaved()
+    toast.success(saved ? 'Saved on this device' : 'Removed from saved')
+    onBookmark?.(job.id)
   }
 
   const handleApply = () => {

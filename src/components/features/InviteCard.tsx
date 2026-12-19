@@ -115,6 +115,7 @@ export default function InviteCard() {
                 variant="outline"
                 className="border-[var(--clay-200)] hover:bg-[var(--clay-100)]"
                 title="Copy link"
+                aria-label={copied ? 'Link copied' : 'Copy link'}
               >
                 {copied ? <Check className="h-4 w-4 text-[var(--forest)]" /> : <Copy className="h-4 w-4" />}
               </Button>

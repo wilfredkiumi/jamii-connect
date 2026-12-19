@@ -25,6 +25,8 @@ export function FieldLabel({ children }: { children: string }) {
 }
 
 /** Pick one value from a short list, shown as tappable pills. */
+const SEARCHABLE_OVER = 15;
+
 export function OptionPicker<T extends string>({
   label,
   options,
@@ -36,11 +38,46 @@ export function OptionPicker<T extends string>({
   value: T | '';
   onChange: (value: T) => void;
 }) {
+  // Long lists (countries) get a search box and show a handful of chips at a time.
+  const searchable = options.length > SEARCHABLE_OVER;
+  const [query, setQuery] = useState('');
+  const textOf = (option: T | { value: T; label: string }) => (typeof option === 'string' ? option : option.label);
+  const valueOf = (option: T | { value: T; label: string }) => (typeof option === 'string' ? option : option.value);
+  let shown = options;
+  if (searchable) {
+    const q = query.trim().toLowerCase();
+    const matches = q ? options.filter((o) => textOf(o).toLowerCase().includes(q)) : options.slice(0, 8);
+    shown = matches.slice(0, 12);
+    const selected = options.find((o) => valueOf(o) === value);
+    if (selected && !shown.includes(selected)) shown = [selected, ...shown];
+  }
+
   return (
     <View style={{ gap: space.sm }}>
       <FieldLabel>{label}</FieldLabel>
+      {searchable ? (
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={`Search ${label.toLowerCase()}`}
+          placeholderTextColor={colours.clay400}
+          accessibilityLabel={`Search ${label.toLowerCase()}`}
+          autoCorrect={false}
+          style={{
+            borderWidth: 1,
+            borderColor: colours.clay300,
+            borderRadius: radius.md,
+            paddingHorizontal: space.md,
+            paddingVertical: space.sm,
+            fontSize: 15,
+            backgroundColor: colours.white,
+            color: colours.clay700,
+          }}
+        />
+      ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }} accessibilityRole="radiogroup">
-        {options.map((option) => {
+        {searchable && shown.length === 0 ? <Text style={{ color: colours.clay500 }}>No matches.</Text> : null}
+        {shown.map((option) => {
           const v = typeof option === 'string' ? option : option.value;
           const text = typeof option === 'string' ? option : option.label;
           const selected = v === value;
