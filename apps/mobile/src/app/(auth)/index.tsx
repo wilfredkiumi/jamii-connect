@@ -1,8 +1,6 @@
 import { brand } from '@jamii/brand';
 import { Image } from 'expo-image';
-import { router, useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback } from 'react';
+import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,16 +9,7 @@ import { colours, space } from '@/lib/theme';
 
 /** First screen for signed-out members. */
 export default function Welcome() {
-  // Light clock and battery icons on this dark screen only. The welcome screen
-  // stays mounted under sign-in and sign-up, so a <StatusBar> here would leave
-  // them white on the cream screens too.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, [])
-  );
-
+  // The light status bar for this dark screen is set by AppStatusBar in the root layout.
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colours.clay }}>
       <View style={{ flex: 1, padding: space.xl, justifyContent: 'space-between' }}>

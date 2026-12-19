@@ -258,6 +258,7 @@ export function ServiceForm({ existing }: { existing?: Service }) {
                       <button
                         type="button"
                         onClick={() => removeServiceArea(area)}
+                        aria-label={`Remove ${area}`}
                         className="text-[var(--clay-500)] hover:text-[var(--terracotta)]"
                       >
                         <X className="h-3 w-3" />

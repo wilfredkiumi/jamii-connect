@@ -17,9 +17,11 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSaved } from '@/lib/saved-items'
 import { RemoteImage } from '@/components/ui/remote-image'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import { PhotoGrid } from '@/components/features/PhotoGrid'
+import { likePost, unlikePost } from '@/lib/api/client'
 import type { PostWithAuthor as Post } from '@/types/database'
 
 interface PostCardProps {
@@ -31,11 +33,11 @@ interface PostCardProps {
   onShare?: (postId: string) => void
 }
 
-export default function PostCard({ post, bookmarked = false, onLike, onBookmark, onShare }: PostCardProps) {
+export default function PostCard({ post, onLike, onBookmark, onShare }: PostCardProps) {
+  const [isBookmarked, toggleSaved] = useSaved('post', post.id)
   const [removed, setRemoved] = useState(false)
   const [photos, setPhotos] = useState(post.photos ?? [])
   const [isLiked, setIsLiked] = useState(post.is_liked)
-  const [isBookmarked, setIsBookmarked] = useState(bookmarked)
   const [likesCount, setLikesCount] = useState(post.likes_count)
 
   // full_name and avatar_url are nullable columns; fall back rather than
@@ -43,27 +45,25 @@ export default function PostCard({ post, bookmarked = false, onLike, onBookmark,
   const authorName = post.author.full_name ?? 'Community member'
 
   const handleLike = async () => {
-    try {
-      setIsLiked(!isLiked)
-      setLikesCount(isLiked ? likesCount - 1 : likesCount + 1)
-      onLike?.(post.id)
-    } catch {
-      // Revert on error
-      setIsLiked(isLiked)
-      setLikesCount(likesCount)
-      toast.error('Failed to update like')
+    const wasLiked = isLiked
+    // Optimistic update, then confirm with the server's count.
+    setIsLiked(!wasLiked)
+    setLikesCount((n) => (wasLiked ? Math.max(0, n - 1) : n + 1))
+    const { data, error } = wasLiked ? await unlikePost(post.id) : await likePost(post.id)
+    if (error || !data) {
+      setIsLiked(wasLiked)
+      setLikesCount(post.likes_count)
+      toast.error(error?.message === 'Unauthorized' ? 'Sign in to like posts' : 'Failed to update like')
+      return
     }
+    setLikesCount(data.likes_count)
+    onLike?.(post.id)
   }
 
-  const handleBookmark = async () => {
-    try {
-      setIsBookmarked(!isBookmarked)
-      onBookmark?.(post.id)
-      toast.success(isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks')
-    } catch {
-      setIsBookmarked(isBookmarked)
-      toast.error('Failed to update bookmark')
-    }
+  const handleBookmark = () => {
+    const saved = toggleSaved()
+    toast.success(saved ? 'Saved on this device' : 'Removed from saved')
+    onBookmark?.(post.id)
   }
 
   const handleShare = async () => {

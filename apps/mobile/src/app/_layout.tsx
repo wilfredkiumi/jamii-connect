@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -57,6 +57,17 @@ function RootStack() {
   );
 }
 
+/**
+ * One status bar for the whole app, styled from the route: light icons on the dark
+ * welcome screen, dark everywhere else. A root <StatusBar> overrides imperative
+ * setStatusBarStyle calls made by a screen, so the screen can't set this itself.
+ */
+function AppStatusBar() {
+  const segments = useSegments() as string[];
+  const onWelcome = segments[0] === '(auth)' && (segments.length === 1 || segments[1] === 'index');
+  return <StatusBar style={onWelcome ? 'light' : 'dark'} />;
+}
+
 export default function RootLayout() {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } })
@@ -66,7 +77,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <StatusBar style="dark" />
+          <AppStatusBar />
           <RootStack />
         </AuthProvider>
       </QueryClientProvider>

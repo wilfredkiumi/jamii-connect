@@ -21,8 +21,9 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSaved } from '@/lib/saved-items'
 import { OwnerBar } from '@/components/features/listings/OwnerBar'
-import { useViewer } from '@/hooks/use-viewer'
+import { loadViewer, useViewer } from '@/hooks/use-viewer'
 import type { EventWithOrganizer as Event } from '@/types/database'
 import { getEvent, createCheckoutSession, attendEvent, leaveEvent } from '@/lib/api/client'
 import { PAID_TICKETS_ENABLED } from '@/lib/features'
@@ -31,11 +32,11 @@ const organizerName = (e: Event) => e.organizer.full_name ?? 'Community member'
 
 export default function EventDetailPage() {
   const params = useParams()
+  const [isBookmarked, toggleSaved] = useSaved('event', String(params.id ?? ''))
   const router = useRouter()
   const viewer = useViewer()
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
-  const [isBookmarked, setIsBookmarked] = useState(false)
   const [isAttending, setIsAttending] = useState(false)
   const [attendeesCount, setAttendeesCount] = useState(0)
   
@@ -72,7 +73,6 @@ export default function EventDetailPage() {
 
       setEvent(data)
       setAttendeesCount(data.current_attendees)
-      setIsBookmarked(false)
       setIsAttending(data.is_attending)
     } catch (error) {
       console.error('Error loading event:', error)
@@ -83,21 +83,18 @@ export default function EventDetailPage() {
     }
   }
 
-  const handleBookmark = async () => {
-    try {
-      setIsBookmarked(!isBookmarked)
-      toast.success(isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks')
-    } catch {
-      setIsBookmarked(isBookmarked)
-      toast.error('Failed to update bookmark')
-    }
+  const handleBookmark = () => {
+    const saved = toggleSaved()
+    toast.success(saved ? 'Saved on this device' : 'Removed from saved')
   }
 
   const [rsvpBusy, setRsvpBusy] = useState(false)
 
   const handleRSVP = async () => {
     if (!event || rsvpBusy) return
-    if (!viewer) {
+    // The viewer may still be loading if RSVP is pressed straight away, so wait for it.
+    const member = viewer ?? (await loadViewer())
+    if (!member) {
       router.push(`/login?callbackUrl=${encodeURIComponent(`/events/${event.id}`)}`)
       return
     }

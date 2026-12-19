@@ -11,14 +11,6 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-
-} from '@/components/ui/dialog'
-import {
   MapPin,
   Clock,
   DollarSign,
@@ -32,6 +24,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSaved } from '@/lib/saved-items'
 import { OwnerBar } from '@/components/features/listings/OwnerBar'
 import { useViewer } from '@/hooks/use-viewer'
 import type { JobWithPoster as Job } from '@/types/database'
@@ -42,13 +35,11 @@ const posterName = (j: Job) => j.poster.full_name ?? 'Community member'
 
 export default function JobDetailPage() {
   const params = useParams()
+  const [isBookmarked, toggleSaved] = useSaved('job', String(params.id ?? ''))
   const router = useRouter()
   const viewer = useViewer()
   const [job, setJob] = useState<Job | null>(null)
   const [loading, setLoading] = useState(true)
-  const [isBookmarked, setIsBookmarked] = useState(false)
-  const [hasApplied, setHasApplied] = useState(false)
-  const [showApplicationForm, setShowApplicationForm] = useState(false)
   
   // const supabase = createClient()
 
@@ -68,8 +59,6 @@ export default function JobDetailPage() {
       }
 
       setJob(data)
-      setIsBookmarked(false)
-      setHasApplied(false)
     } catch (error) {
       console.error('Error loading job:', error)
       toast.error('Failed to load job details')
@@ -79,14 +68,9 @@ export default function JobDetailPage() {
     }
   }
 
-  const handleBookmark = async () => {
-    try {
-      setIsBookmarked(!isBookmarked)
-      toast.success(isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks')
-    } catch {
-      setIsBookmarked(isBookmarked)
-      toast.error('Failed to update bookmark')
-    }
+  const handleBookmark = () => {
+    const saved = toggleSaved()
+    toast.success(saved ? 'Saved on this device' : 'Removed from saved')
   }
 
   const handleShare = async () => {
@@ -106,13 +90,12 @@ export default function JobDetailPage() {
     }
   }
 
-  const handleApply = () => {
-    if (job?.application_url) {
-      window.open(job.application_url, '_blank')
-    } else {
-      setShowApplicationForm(true)
-    }
-  }
+  // Applications go straight to the employer: their link, or an email to them.
+  const applyHref = job?.application_url
+    ? job.application_url
+    : job?.application_email
+      ? `mailto:${job.application_email}?subject=${encodeURIComponent(`Application: ${job.title} (via Join Jamii)`)}`
+      : null
 
   const formatSalary = () => {
     if (!job?.salary_min && !job?.salary_max) return null
@@ -384,18 +367,17 @@ export default function JobDetailPage() {
               <Separator />
 
               <div className="space-y-2">
-                {hasApplied ? (
-                  <Button disabled className="w-full">
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Applied
+                {applyHref ? (
+                  <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+                    <a
+                      href={applyHref}
+                      {...(job.application_url ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {job.application_url ? 'Apply on employer site' : 'Apply by email'}
+                    </a>
                   </Button>
                 ) : (
-                  <Button 
-                    onClick={handleApply}
-                    className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
-                  >
-                    Apply Now
-                  </Button>
+                  <p className="text-sm text-[var(--clay-500)]">Contact the poster below to apply.</p>
                 )}
 
                 <div className="flex space-x-2">
@@ -472,35 +454,6 @@ export default function JobDetailPage() {
         </div>
       </div>
 
-      {/* Application Form Dialog */}
-      <Dialog open={showApplicationForm} onOpenChange={setShowApplicationForm}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Apply for {job.title}</DialogTitle>
-            <DialogDescription>
-              Submit your application for this position at {job.company}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="p-4">
-            <p className="text-[var(--clay-500)]">Job application form will be implemented here.</p>
-            <div className="flex justify-end space-x-2 mt-4">
-              <Button variant="outline" onClick={() => setShowApplicationForm(false)}>
-                Cancel
-              </Button>
-              <Button
-                className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
-                onClick={() => {
-                  setShowApplicationForm(false)
-                  setHasApplied(true)
-                  toast.success('Application submitted successfully!')
-                }}
-              >
-                Submit Application
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

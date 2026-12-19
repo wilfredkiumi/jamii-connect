@@ -486,6 +486,7 @@ export default function ProfilePage() {
                     {editing && (
                       <button
                         onClick={() => removeSkill(skill)}
+                        aria-label={`Remove ${skill}`}
                         className="text-red-500 hover:text-red-700"
                       >
                         <X className="h-3 w-3" />

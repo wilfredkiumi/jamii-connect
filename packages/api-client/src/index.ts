@@ -128,6 +128,8 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     // Posts
     listPosts: <T>(params: ListParams = {}) => request<T[]>(`/api/posts${toQueryString(params)}`),
     getPost: <T>(id: string) => request<T>(`/api/posts/${id}`),
+    likePost: (id: string) => request<{ liked: boolean; likes_count: number }>(`/api/posts/${id}/like`, { method: 'POST' }),
+    unlikePost: (id: string) => request<{ liked: boolean; likes_count: number }>(`/api/posts/${id}/like`, { method: 'DELETE' }),
     createPost: <T>(post: { content: string; tags: string[]; photos: PhotoFile[] }) => {
       if (post.photos.length === 0) {
         return request<T>('/api/posts', {

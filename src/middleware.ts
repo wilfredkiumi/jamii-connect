@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { fetchAuthSession } from 'aws-amplify/auth/server';
 import { createServerRunner } from '@aws-amplify/adapter-nextjs';
+import { safeCallbackUrl } from '@/lib/safe-redirect';
 
 const { runWithAmplifyServerContext } = createServerRunner({
   config: {
@@ -48,9 +49,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (authenticated && isAuthRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
-    return NextResponse.redirect(url);
+    // Already signed in: go where they were heading, not always the dashboard.
+    let target = safeCallbackUrl(request.nextUrl.searchParams.get('callbackUrl'));
+    if (authRoutes.some((route) => target.startsWith(route))) target = '/dashboard';
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   return response;

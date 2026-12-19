@@ -1,3 +1,5 @@
+// Make sure Amplify is configured before any auth call, whatever imports this first.
+import './client';
 import { 
   signIn, 
   signOut, 
