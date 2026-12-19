@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { AmplifyProvider } from "@/components/providers/amplify-provider";
 import { Header } from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 
 // Self-hosted variable fonts (SIL OFL, see src/app/fonts) so builds do not
 // depend on reaching Google Fonts.
@@ -25,6 +27,25 @@ const outfit = localFont({
 export const metadata: Metadata = {
   title: "Join Jamii — Family, away from home",
   description: "Find your people, wherever you are. Join Jamii connects African and Caribbean families across the diaspora. Jobs, events, services, and real connections from the continent to your city.",
+  applicationName: "Join Jamii",
+  // iOS reads these when a member adds the site to their home screen. The
+  // touch icon itself comes from src/app/apple-icon.png.
+  appleWebApp: {
+    capable: true,
+    title: "Jamii",
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
+  // Next only emits the newer mobile-web-app-capable tag; iOS before 17.4
+  // still needs the Apple one to open the home-screen app full screen.
+  other: { "apple-mobile-web-app-capable": "yes" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#FFFFFF",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -43,6 +64,8 @@ export default function RootLayout({
           <Footer />
         </AmplifyProvider>
         <Toaster />
+        <InstallPrompt />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

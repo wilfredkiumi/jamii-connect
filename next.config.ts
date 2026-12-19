@@ -10,6 +10,20 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: photosCdn ? [new URL(`${photosCdn.replace(/\/$/, "")}/avatars/**`)] : [],
   },
+  // The service worker must never be served from a cache, or members get
+  // stuck on an old version of the app.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
