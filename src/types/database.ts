@@ -17,7 +17,7 @@ export type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected'
 export type AttendanceStatus = 'attending' | 'maybe' | 'not_attending';
 export type AccountType = 'individual' | 'business';
 export type JobTier = 'standard' | 'featured';
-export type PaymentProductType = 'event_ticket' | 'featured_service' | 'featured_job';
+export type PaymentProductType = 'event_ticket' | 'featured_service' | 'featured_job' | 'featured_event';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
 export interface Profile {
@@ -196,6 +196,8 @@ export interface Event {
   is_free: boolean;
   registration_url: string | null;
   tags: string[];
+  /** Paid promotion end; null or past means not featured. */
+  featured_until: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -220,6 +222,8 @@ export interface Service {
   review_count: number;
   is_featured: boolean;
   featured_until: string | null;
+  /** False when the provider has paused the listing. */
+  is_active: boolean;
   created_at: string;
   updated_at: string;
 }

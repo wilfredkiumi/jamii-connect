@@ -31,13 +31,8 @@ export function getStripeWebhookSecret(): string {
   return secret;
 }
 
-/** Featured-service promotion price (7-day placement). In pence. */
-export const FEATURED_SERVICE_PRICE = 1500; // £15.00
-export const FEATURED_SERVICE_DURATION_DAYS = 7;
-
-/** Featured-job promotion price (30-day placement). In pence. */
-export const FEATURED_JOB_PRICE = 2500; // £25.00
-export const FEATURED_JOB_DURATION_DAYS = 30;
+// Promotion prices and durations live in @/lib/promotions so the UI shows
+// exactly what Checkout charges.
 
 /** Platform fee taken from paid event tickets, in percent. */
 export const PLATFORM_FEE_PERCENT = 5;

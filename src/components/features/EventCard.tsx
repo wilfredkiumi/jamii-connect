@@ -23,6 +23,8 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { TrendingUp } from 'lucide-react'
+import { isFeaturedNow } from '@/lib/promotions'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import type { EventWithOrganizer as Event } from '@/types/database'
 
@@ -209,6 +211,12 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
       <CardContent className="pb-3">
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
+            {isFeaturedNow(event.featured_until) && (
+              <Badge className="bg-[var(--terracotta)] text-white flex items-center gap-1">
+                <TrendingUp className="h-3 w-3" />
+                Featured
+              </Badge>
+            )}
             <Badge className={getEventTypeColor(event.event_type)}>
               {event.event_type.toUpperCase()}
             </Badge>

@@ -2,12 +2,12 @@ export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { getStripe, getStripeWebhookSecret, FEATURED_SERVICE_DURATION_DAYS, FEATURED_JOB_DURATION_DAYS } from '@/lib/stripe/server';
+import { getStripe, getStripeWebhookSecret } from '@/lib/stripe/server';
+import { PROMOTIONS, PRODUCT_KIND } from '@/lib/promotions';
 import {
   getPaymentBySession,
   markPaymentPaid,
-  activateFeaturedService,
-  activateFeaturedJob,
+  activatePromotion,
   createEventTicket,
   setStripeCustomerId,
   setPaymentStatus,
@@ -18,8 +18,8 @@ import {
 /**
  * Stripe webhook. Verifies the signature, then fulfills the purchase:
  *   - event_ticket: creates an event_tickets row and bumps attendee count
- *   - featured_service: marks the service as featured for 7 days
- *   - featured_job: marks the job as featured for 30 days
+ *   - featured_service / featured_job / featured_event: features the listing
+ *     for the days in @/lib/promotions (events stop at their start time)
  *
  *   - charge.refunded (full refund): marks the payment refunded, marks tickets
  *     refunded and frees their places, or ends the featured placement
@@ -78,10 +78,9 @@ export async function POST(request: NextRequest) {
         amount_paid: paid.amount,
         currency: paid.currency,
       });
-    } else if (paid.product_type === 'featured_service') {
-      await activateFeaturedService(paid.reference_id, FEATURED_SERVICE_DURATION_DAYS);
-    } else if (paid.product_type === 'featured_job') {
-      await activateFeaturedJob(paid.reference_id, FEATURED_JOB_DURATION_DAYS);
+    } else if (paid.product_type in PRODUCT_KIND) {
+      const kind = PRODUCT_KIND[paid.product_type as keyof typeof PRODUCT_KIND];
+      await activatePromotion(kind, paid.reference_id, PROMOTIONS[kind].days);
     }
   } else if (event.type === 'charge.refunded') {
     // Only full refunds undo the purchase. Partial refunds (e.g. a goodwill

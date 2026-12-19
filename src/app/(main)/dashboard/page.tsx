@@ -31,6 +31,7 @@ import {
   Bookmark,
   Star,
   Clock,
+  LayoutList,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -211,7 +212,7 @@ export default function DashboardPage() {
       <InviteCard />
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Button asChild className="h-20 bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]">
           <Link href="/posts/new">
             <div className="flex flex-col items-center space-y-2">
@@ -233,6 +234,14 @@ export default function DashboardPage() {
             <div className="flex flex-col items-center space-y-2">
               <Calendar className="h-5 w-5" />
               <span>Join Events</span>
+            </div>
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="h-20">
+          <Link href="/my-listings">
+            <div className="flex flex-col items-center space-y-2">
+              <LayoutList className="h-5 w-5" />
+              <span>My Listings</span>
             </div>
           </Link>
         </Button>

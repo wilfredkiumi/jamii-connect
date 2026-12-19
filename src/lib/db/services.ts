@@ -7,6 +7,29 @@ export async function getService(id: string): Promise<Service | null> {
   return queryOne<Service>('SELECT * FROM services WHERE id = $1', [id]);
 }
 
+/** One service with its provider, for the detail page. */
+export async function getServiceWithProvider(id: string): Promise<ServiceWithProvider | null> {
+  return queryOne<ServiceWithProvider>(
+    `SELECT s.*,
+      json_build_object(
+        'id', pr.id,
+        'full_name', pr.full_name,
+        'avatar_url', pr.avatar_url,
+        'location', pr.location,
+        'country', pr.country,
+        'profession', pr.profession,
+        'company', pr.company,
+        'bio', pr.bio,
+        'heritage_countries', pr.heritage_countries,
+        'is_verified', pr.is_verified
+      ) AS provider
+     FROM services s
+     JOIN profiles pr ON s.provider_id = pr.id
+     WHERE s.id = $1`,
+    [id]
+  );
+}
+
 export async function listServices(options?: {
   limit?: number;
   offset?: number;
@@ -16,7 +39,8 @@ export async function listServices(options?: {
   country?: string;
   q?: string;
 }): Promise<ServiceWithProvider[]> {
-  const conditions: string[] = [];
+  // Paused listings stay visible to their owner in My listings only.
+  const conditions: string[] = ['s.is_active = TRUE'];
   const params: unknown[] = [];
   let i = 1;
 
@@ -70,8 +94,7 @@ export async function listServices(options?: {
      JOIN profiles pr ON s.provider_id = pr.id
      ${where}
      ORDER BY
-       s.is_featured DESC NULLS LAST,
-       CASE WHEN s.is_featured AND s.featured_until >= NOW() THEN 0 ELSE 1 END,
+       CASE WHEN s.is_featured AND s.featured_until > NOW() THEN 0 ELSE 1 END,
        s.is_verified DESC,
        s.created_at DESC
      LIMIT $${i++} OFFSET $${i}`,
@@ -79,7 +102,7 @@ export async function listServices(options?: {
   );
 }
 
-export async function createService(data: Omit<Service, 'id' | 'is_verified' | 'rating' | 'review_count' | 'created_at' | 'updated_at'>): Promise<Service> {
+export async function createService(data: Omit<Service, 'id' | 'is_verified' | 'rating' | 'review_count' | 'is_active' | 'created_at' | 'updated_at'>): Promise<Service> {
   const rows = await query<Service>(
     `INSERT INTO services (
       provider_id, service_name, category, country, description,

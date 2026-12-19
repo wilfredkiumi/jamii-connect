@@ -178,10 +178,25 @@ export const profileUpdateSchema = z
   })
   .partial();
 
-/** Edits: any subset of the create fields. Jobs can also be closed (is_active). */
-export const jobUpdateSchema = jobFields.extend({ is_active: z.boolean() }).partial();
-export const eventUpdateSchema = eventFields.partial();
-export const serviceUpdateSchema = z.lazy(() => serviceCreateSchema.partial());
+/**
+ * Edit schemas allow any subset of the fields, with the create defaults removed:
+ * otherwise a partial edit such as closing a job would quietly reset fields it
+ * never sent (currency, visa sponsorship, is_free and so on) to their defaults.
+ */
+function editable<T extends z.ZodRawShape>(fields: z.ZodObject<T>) {
+  const shape = Object.fromEntries(
+    Object.entries(fields.shape).map(([key, field]) => [
+      key,
+      field instanceof z.ZodDefault ? field.unwrap() : field,
+    ])
+  );
+  return z.object(shape).partial();
+}
+
+/** Edits: any subset of the create fields. Jobs can be closed and services paused (is_active). */
+export const jobUpdateSchema = editable(jobFields.extend({ is_active: z.boolean() }));
+export const eventUpdateSchema = editable(eventFields);
+export const serviceUpdateSchema = editable(serviceCreateSchema.extend({ is_active: z.boolean() }));
 
 export const forumTopicCreateSchema = z.object({
   category_slug: z.string().trim().min(1).max(100),

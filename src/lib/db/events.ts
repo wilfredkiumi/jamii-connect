@@ -94,13 +94,15 @@ export async function listEvents(options?: {
      FROM events e
      JOIN profiles pr ON e.created_by = pr.id
      ${where}
-     ORDER BY e.start_date ASC
+     ORDER BY
+       CASE WHEN e.featured_until > NOW() THEN 0 ELSE 1 END,
+       e.start_date ASC
      LIMIT $${i++} OFFSET $${i}`,
     params
   );
 }
 
-export async function createEvent(data: Omit<Event, 'id' | 'current_attendees' | 'created_at' | 'updated_at'>): Promise<Event> {
+export async function createEvent(data: Omit<Event, 'id' | 'current_attendees' | 'featured_until' | 'created_at' | 'updated_at'>): Promise<Event> {
   const rows = await query<Event>(
     `INSERT INTO events (
       created_by, title, description, image_url, start_date, end_date,
