@@ -298,7 +298,7 @@ export default function ConnectionsPage() {
               <div className="flex items-center justify-center space-x-2">
                 <UserPlus className="h-5 w-5 text-[var(--terracotta)]" />
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{incomingRequests.length}</p>
+                  <p className="text-2xl font-bold">{pendingRequests.length}</p>
                   <p className="text-xs text-muted-foreground">Pending</p>
                 </div>
               </div>
@@ -378,7 +378,7 @@ export default function ConnectionsPage() {
           </TabsTrigger>
           <TabsTrigger value="requests" className="flex items-center space-x-2">
             <UserPlus className="h-4 w-4" />
-            <span>Requests ({incomingRequests.length})</span>
+            <span>Requests ({pendingRequests.length})</span>
           </TabsTrigger>
         </TabsList>
 
@@ -438,7 +438,7 @@ export default function ConnectionsPage() {
               <CardContent>
                 <UserPlus className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-foreground mb-2">
-                  No pending requests
+                  No requests to answer
                 </h3>
                 <p className="text-muted-foreground">
                   Connection requests will appear here when you receive them

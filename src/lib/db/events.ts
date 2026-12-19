@@ -1,10 +1,11 @@
-import { query, queryOne } from './index';
+import { isUuid, query, queryOne } from './index';
 import type { Event, EventWithOrganizer } from '@/types/database';
 
 export type { Event, EventWithOrganizer };
 
 /** One event. Pass the viewer's profile id to fill in `is_attending`. */
 export async function getEvent(id: string, viewerId?: string): Promise<EventWithOrganizer | null> {
+  if (!isUuid(id)) return null;
   return queryOne<EventWithOrganizer>(
     `SELECT e.*,
       json_build_object(
