@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Share, SquarePlus, X } from "lucide-react";
+import { Ellipsis, Menu, Share, SquarePlus, X } from "lucide-react";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -32,7 +32,9 @@ function isIosSafari() {
   const ua = navigator.userAgent;
   const iOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
   // Chrome, Firefox and Edge on iOS can add to home screen too, but the share
-  // sheet steps below are written for Safari.
+  // sheet steps below are written for Safari. Since iOS 26, compact Safari
+  // hides Share behind the menu button beside the address, so the copy
+  // names that button first.
   return iOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
 }
 
@@ -100,7 +102,12 @@ export function InstallPrompt() {
           <p className="font-semibold text-[var(--clay)]">Get the Join Jamii app</p>
           {showIos ? (
             <p className="mt-1 text-[var(--clay-600)]">
-              Tap <Share className="inline h-4 w-4 align-text-bottom" aria-label="Share" /> then{" "}
+              Tap <Menu className="inline h-4 w-4 align-text-bottom" aria-label="Menu" /> (or{" "}
+              <Ellipsis className="inline h-4 w-4 align-text-bottom" aria-label="More" />) by the address bar, then{" "}
+              <span className="whitespace-nowrap">
+                <Share className="inline h-4 w-4 align-text-bottom" aria-hidden /> Share
+              </span>
+              , then{" "}
               <span className="whitespace-nowrap">
                 <SquarePlus className="inline h-4 w-4 align-text-bottom" aria-hidden /> Add to Home Screen
               </span>
