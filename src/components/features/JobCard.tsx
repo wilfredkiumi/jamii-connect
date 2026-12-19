@@ -54,7 +54,7 @@ export default function JobCard({ job, bookmarked = false, onBookmark, onApply }
     if (!job.salary_min && !job.salary_max) return null
     
     const formatAmount = (amount: number) => {
-      return new Intl.NumberFormat('en-US', {
+      return new Intl.NumberFormat('en-GB', {
         style: 'currency',
         currency: job.currency,
         minimumFractionDigits: 0,

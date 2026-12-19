@@ -213,7 +213,7 @@ export async function listProfiles(options?: {
 
   if (options?.q) {
     conditions.push(
-      `(full_name ILIKE $${i} OR username ILIKE $${i} OR profession ILIKE $${i} OR company ILIKE $${i})`
+      `(full_name ILIKE $${i} OR username ILIKE $${i} OR profession ILIKE $${i} OR company ILIKE $${i} OR location ILIKE $${i})`
     );
     params.push(`%${options.q}%`);
     i++;

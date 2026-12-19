@@ -191,7 +191,8 @@ export default function EventsPage() {
           Discover and attend events that celebrate our heritage, build connections, and create opportunities across the African & Caribbean diaspora community.
         </p>
         
-        {/* Stats */}
+        {/* Stats: hidden until there are events, so the page doesn't open on a row of zeros */}
+        {events.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4">
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4">
@@ -240,6 +241,7 @@ export default function EventsPage() {
             </CardContent>
           </Card>
         </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

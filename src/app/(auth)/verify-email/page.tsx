@@ -1,19 +1,28 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { confirmSignUpUser, resendVerificationCode } from '@/lib/amplify/auth'
+import { completeAutoSignIn, confirmSignUpUser, resendVerificationCode } from '@/lib/amplify/auth'
+import { claimPendingInvitation } from '@/lib/invitations-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
 import { Loader2 } from 'lucide-react'
 
 function VerifyEmailForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail] = useState(searchParams.get('email') ?? '')
+  // Prefilled from the previous auth page (sessionStorage, not the URL). ?email= still works for old links.
+  useEffect(() => {
+    if (!searchParams.get('email')) {
+      const remembered = recallAuthEmail()
+      if (remembered) setEmail(remembered)
+    }
+  }, [searchParams])
   const [code, setCode] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isResending, setIsResending] = useState(false)
@@ -22,15 +31,21 @@ function VerifyEmailForm() {
     e.preventDefault()
     setIsLoading(true)
     try {
-      const { isSignUpComplete } = await confirmSignUpUser(email.trim(), code.trim())
+      const { isSignUpComplete, nextStep } = await confirmSignUpUser(email.trim(), code.trim())
       if (isSignUpComplete) {
-        const encoded = encodeURIComponent(email.trim())
         if (searchParams.get('next') === 'reset') {
           toast.success('Email verified. Now set a new password.')
-          router.push(`/forgot-password?email=${encoded}`)
+          rememberAuthEmail(email)
+          router.push('/forgot-password')
+        } else if (nextStep?.signUpStep === 'COMPLETE_AUTO_SIGN_IN' && (await completeAutoSignIn())) {
+          await claimPendingInvitation()
+          toast.success('Email verified. Karibu!')
+          // Full load so the server sees the new session cookies.
+          window.location.assign('/dashboard')
         } else {
           toast.success('Email verified. Please log in.')
-          router.push(`/login?email=${encoded}`)
+          rememberAuthEmail(email)
+          router.push('/login')
         }
       } else {
         toast.error('Verification needs another step. Please try logging in.')

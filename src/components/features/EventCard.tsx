@@ -104,7 +104,7 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
     if (event.is_free) return 'Free'
     if (!event.price) return 'Price TBA'
     
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-GB', {
       style: 'currency',
       currency: event.currency,
       minimumFractionDigits: 0,
@@ -234,16 +234,16 @@ export default function EventCard({ event, bookmarked = false, onBookmark, onRSV
             <div className="flex items-center space-x-2">
               <Calendar className="h-4 w-4" />
               <span>
-                {format(new Date(event.start_date), 'MMM dd, yyyy')}
-                {event.end_date && format(new Date(event.end_date), 'MMM dd, yyyy') !== format(new Date(event.start_date), 'MMM dd, yyyy') && 
-                  ` - ${format(new Date(event.end_date), 'MMM dd, yyyy')}`
+                {format(new Date(event.start_date), 'd MMM yyyy')}
+                {event.end_date && format(new Date(event.end_date), 'd MMM yyyy') !== format(new Date(event.start_date), 'd MMM yyyy') && 
+                  ` - ${format(new Date(event.end_date), 'd MMM yyyy')}`
                 }
               </span>
             </div>
             
             <div className="flex items-center space-x-2">
               <Clock className="h-4 w-4" />
-              <span>{format(new Date(event.start_date), 'h:mm a')}</span>
+              <span>{format(new Date(event.start_date), 'HH:mm')}</span>
             </div>
 
             {!event.is_virtual && event.location && (

@@ -37,7 +37,7 @@ export default function Footer() {
               <li><Link href="/communities/nigerian" className="hover:text-white transition-colors">🇳🇬 Nigerian</Link></li>
               <li><Link href="/communities/ghanaian" className="hover:text-white transition-colors">🇬🇭 Ghanaian</Link></li>
               <li><Link href="/communities/kenyan" className="hover:text-white transition-colors">🇰🇪 Kenyan</Link></li>
-              <li><Link href="/communities/jamaican" className="hover:text-white transition-colors">🇯🇲 Jamaican</Link></li>
+              <li><Link href="/communities/somali" className="hover:text-white transition-colors">🇸🇴 Somali</Link></li>
               <li><Link href="/communities/caribbean" className="hover:text-white transition-colors">🇹🇹 Caribbean</Link></li>
               <li><Link href="/communities" className="text-[var(--terracotta-light)] hover:text-[var(--terracotta)] transition-colors">View all →</Link></li>
             </ul>

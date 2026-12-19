@@ -170,6 +170,7 @@ export interface Job {
   applications_count: number;
   /** Job listings are surfaced in the UI as "posted <created_at>". */
   created_at: string;
+  updated_at: string;
   expires_at: string | null;
 }
 

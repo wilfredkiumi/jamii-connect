@@ -12,7 +12,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'navigating-uk-immigration',
     title: 'Navigating UK Immigration as a Kenyan',
-    author: 'Jamii Connect Team',
+    author: 'Join Jamii Team',
     date: '2025-06-20',
     image: '/globe.svg',
     category: 'Article',
@@ -50,42 +50,6 @@ The application process typically involves:
 *   [Immigration Advisers](https://www.gov.uk/find-an-immigration-adviser)
 
 Remember, immigration rules can change, so always refer to the official UK government website for the most up-to-date information.
-    `,
-  },
-  {
-    slug: 'annual-kenyan-diaspora-gala-2025',
-    title: 'Annual Kenyan Diaspora Gala 2025',
-    author: 'Jamii Connect Events',
-    date: '2025-07-01',
-    image: '/globe.svg',
-    category: 'Event',
-    content: `
-# Annual Kenyan Diaspora Gala 2025
-
-Get ready for the most anticipated event of the year! The Annual Kenyan Diaspora Gala is back, promising an unforgettable night of celebration, networking, and cultural showcase.
-
-## Event Details
-
-*   **Date**: Saturday, October 26, 2025
-*   **Time**: 6:00 PM - Late
-*   **Venue**: The Grand Ballroom, London
-*   **Dress Code**: Black Tie / Traditional Attire
-
-## What to Expect
-
-*   **Keynote Speakers**: Inspiring talks from prominent Kenyans in the UK.
-*   **Live Entertainment**: Enjoy performances by top Kenyan artists and cultural groups.
-*   **Networking Opportunities**: Connect with professionals, entrepreneurs, and community leaders.
-*   **Gourmet Dining**: Savor a exquisite three-course meal featuring a fusion of Kenyan and international cuisine.
-*   **Awards Ceremony**: Recognizing outstanding contributions within the diaspora community.
-
-## Tickets
-
-Early bird tickets are now available! Don't miss out on this incredible opportunity to celebrate our heritage and strengthen our community bonds.
-
-[Purchase Tickets Here](#)
-
-We look forward to seeing you there!
     `,
   },
   {
@@ -157,14 +121,14 @@ The garden continues to grow, both in size and in its impact on the community. P
   {
     slug: 'meet-john-mentorship',
     title: 'Meet John: Bridging Gaps Through Mentorship',
-    author: 'Jamii Connect Team',
+    author: 'Join Jamii Team',
     date: '2025-06-10',
     image: '/globe.svg',
     category: 'Volunteer Spotlight',
     content: `
 # Meet John: Bridging Gaps Through Mentorship
 
-John M., a seasoned software engineer with over 15 years of experience in the UK tech industry, is one of Jamii Connect's most dedicated volunteers. His passion lies in bridging the gap for new Kenyan graduates and professionals entering the UK job market.
+John M., a seasoned software engineer with over 15 years of experience in the UK tech industry, is one of Join Jamii's most dedicated volunteers. His passion lies in bridging the gap for new Kenyan graduates and professionals entering the UK job market.
 
 ## The Inspiration
 
@@ -172,7 +136,7 @@ John recalls the challenges he faced when he first arrived in the UK. "It was to
 
 ## John's Approach to Mentorship
 
-As a volunteer mentor with Jamii Connect, John provides invaluable advice on CV writing, interview preparation, and navigating workplace culture in the UK. He conducts one-on-one sessions, hosts workshops, and shares insights on industry trends.
+As a volunteer mentor with Join Jamii, John provides invaluable advice on CV writing, interview preparation, and navigating workplace culture in the UK. He conducts one-on-one sessions, hosts workshops, and shares insights on industry trends.
 
 "It's not just about finding a job," John explains. "It's about building confidence, understanding the nuances of the professional landscape here, and creating a support system. I want to empower our young professionals to not just survive, but thrive."
 
@@ -184,7 +148,36 @@ Many of John's mentees have gone on to secure roles in leading tech companies ac
 
 ## Get Involved
 
-John is just one example of the incredible volunteers who make Jamii Connect a vibrant and supportive community. If you have skills or experiences you'd like to share, consider becoming a volunteer. Together, we can build a stronger, more connected diaspora.
+John is just one example of the incredible volunteers who make Join Jamii a vibrant and supportive community. If you have skills or experiences you'd like to share, consider becoming a volunteer. Together, we can build a stronger, more connected diaspora.
     `,
   },
 ];
+
+/** The body without its leading "# Title" line, which the page already shows. */
+export function blogBody(post: BlogPost): string {
+  return post.content.trim().replace(/^#\s+[^\n]*\n+/, '');
+}
+
+/** A plain-text teaser: markdown symbols stripped, cut at a word boundary. */
+export function blogExcerpt(post: BlogPost, max = 150): string {
+  const text = blogBody(post)
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/^\s*[*-]\s+/gm, '')
+    .replace(/[*_`>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+}
+
+/** "20 June 2025" */
+export function formatBlogDate(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}

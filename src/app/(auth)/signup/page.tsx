@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { signUpUser } from '@/lib/amplify/auth'
+import { rememberAuthEmail } from '@/lib/auth-email'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -44,11 +45,12 @@ function SignUpForm() {
 
       if (isSignUpComplete) {
         await claimPendingInvitation()
-        toast.success('Account created successfully! Welcome to Jamii Connect.')
+        toast.success('Account created successfully! Welcome to Join Jamii.')
         router.push(callbackUrl)
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {
         toast.success('Account created! Please check your email to verify your account.')
-        router.push(`/verify-email?email=${encodeURIComponent(email)}`)
+        rememberAuthEmail(email)
+        router.push('/verify-email')
       } else {
         toast.error('Account creation requires additional steps')
       }
@@ -65,9 +67,8 @@ function SignUpForm() {
       {/* Left panel - Branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-[var(--clay)] flex-col justify-center items-center p-12 text-white">
         <div className="max-w-md space-y-6">
-          <div className="w-20 h-20 bg-[var(--terracotta)] rounded-full flex items-center justify-center mb-8">
-            <span className="text-white font-bold text-3xl">JC</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/jamii-icon-512.png" alt="Join Jamii" className="w-20 h-20 rounded-2xl mb-8" />
           <h1 className="text-display text-4xl font-bold text-white">
             Karibu! Join the community
           </h1>
@@ -88,9 +89,8 @@ function SignUpForm() {
         <div className="w-full max-w-md space-y-8">
           {/* Mobile branding */}
           <div className="lg:hidden flex justify-center mb-4">
-            <div className="w-16 h-16 bg-[var(--terracotta)] rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-2xl">JC</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/jamii-icon-512.png" alt="Join Jamii" className="w-16 h-16 rounded-2xl" />
           </div>
 
           <div className="space-y-2 text-center lg:text-left">

@@ -237,7 +237,7 @@ export default function ProfilePage() {
                 )}
                 <div className="flex items-center space-x-1 mt-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
-                  <span>Joined {new Date(profile.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}</span>
+                  <span>Joined {new Date(profile.created_at).toLocaleDateString('en-GB', { year: 'numeric', month: 'long' })}</span>
                 </div>
               </div>
             </div>
@@ -346,7 +346,7 @@ export default function ProfilePage() {
                       placeholder="City"
                     />
                   ) : (
-                    <Input value={profile.location ?? ''} disabled />
+                    <Input value={profile.location ?? ''} placeholder="Not added yet" disabled />
                   )}
                 </div>
                 <div>
@@ -368,7 +368,7 @@ export default function ProfilePage() {
                       </SelectContent>
                     </Select>
                   ) : (
-                    <Input value={profile.country ?? ''} disabled />
+                    <Input value={profile.country ?? ''} placeholder="Not added yet" disabled />
                   )}
                 </div>
               </div>

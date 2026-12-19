@@ -67,7 +67,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                     {dbTopic.author?.full_name || 'Unknown'}
                   </p>
                   <p className="text-sm text-[var(--clay-500)] dark:text-[var(--clay-400)]">
-                    {new Date(dbTopic.created_at).toLocaleString()}
+                    {new Date(dbTopic.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                   </p>
                 </div>
               </div>
@@ -95,7 +95,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                         {post.author?.full_name || 'Unknown'}
                       </p>
                       <p className="text-sm text-[var(--clay-500)] dark:text-[var(--clay-400)]">
-                        {new Date(post.created_at).toLocaleString()}
+                        {new Date(post.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                       </p>
                     </div>
                     </div>

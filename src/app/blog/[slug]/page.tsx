@@ -1,9 +1,8 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
-import { blogPosts } from '@/lib/blog-posts';
+import { blogBody, blogPosts, formatBlogDate } from '@/lib/blog-posts';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
@@ -31,20 +30,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
       <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-4">{post.title}</h1>
       <p className="text-[var(--clay-600)] dark:text-[var(--clay-400)] text-sm mb-6">
-        By {post.author} on {post.date} - Category: {post.category}
+        By {post.author} · {formatBlogDate(post.date)} · {post.category}
       </p>
 
-      <div className="relative w-full h-64 mb-8 rounded-lg overflow-hidden">
-        <Image
-          src={post.image}
-          alt={post.title}
-          layout="fill"
-          objectFit="cover"
-        />
-      </div>
-
       <article className="prose prose-lg dark:prose-invert max-w-none">
-        <ReactMarkdown>{post.content}</ReactMarkdown>
+        <ReactMarkdown>{blogBody(post)}</ReactMarkdown>
       </article>
     </div>
   );

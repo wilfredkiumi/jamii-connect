@@ -42,6 +42,7 @@ export const {
   listConnections,
   createConnection,
   respondToConnection,
+  cancelConnection,
   getUserProfile,
   getDashboardStats,
   updateUserProfile,

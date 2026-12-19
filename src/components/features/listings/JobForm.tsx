@@ -28,6 +28,7 @@ import {
 import { toast } from 'sonner'
 import Link from 'next/link'
 import type { Job } from '@/types/database'
+import { LISTING_COUNTRIES } from '@jamii/validation'
 
 interface JobFormData {
   title: string
@@ -86,11 +87,7 @@ export function JobForm({ existing }: { existing?: Job }) {
 
   // const supabase = createClient()
 
-  const countries = [
-    'Nigeria', 'Ghana', 'Kenya', 'South Africa', 'Ethiopia', 'Morocco', 'Egypt',
-    'Jamaica', 'Trinidad and Tobago', 'Barbados', 'Haiti', 'Dominican Republic',
-    'United States', 'United Kingdom', 'Canada', 'France', 'Germany', 'Netherlands'
-  ]
+  const countries = LISTING_COUNTRIES
 
   const jobTypes = [
     { value: 'full-time', label: 'Full-time' },
@@ -133,6 +130,9 @@ export function JobForm({ existing }: { existing?: Job }) {
     'Engineering',
     'Operations',
     'Legal',
+    'Non-profit & Community',
+    'Hospitality',
+    'Construction & Trades',
     'Human Resources',
     'Other',
   ]

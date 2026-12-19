@@ -177,9 +177,8 @@ export async function updateOwnedContent<T>(
     return `"${k}" = $${i + 2}`;
   });
   const { table } = CONTENT_TABLES[type];
-  const hasUpdatedAt = type !== 'job';
   const row = await queryOne<T>(
-    `UPDATE ${table} SET ${sets.join(', ')}${hasUpdatedAt ? ', updated_at = NOW()' : ''}
+    `UPDATE ${table} SET ${sets.join(', ')}, updated_at = NOW()
      WHERE id = $1 RETURNING *`,
     [id, ...entries.map(([, v]) => v)]
   );

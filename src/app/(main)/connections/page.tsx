@@ -21,7 +21,6 @@ import {
   Users,
   UserPlus,
   UserCheck,
-  MessageCircle,
   Star,
   Clock,
   Filter,
@@ -31,7 +30,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listConnections, searchUsers, createConnection, respondToConnection } from '@/lib/api/client'
+import { getUserProfile, listConnections, searchUsers, createConnection, respondToConnection, cancelConnection } from '@/lib/api/client'
 import type { AuthorSummary, ConnectionWithProfile as Connection, Profile } from '@/types/database'
 
 // full_name is nullable in the profiles table; every display path needs a fallback.
@@ -45,6 +44,7 @@ export default function ConnectionsPage() {
   const [suggestions, setSuggestions] = useState<AuthorSummary[]>([])
   const [pendingRequests, setPendingRequests] = useState<Connection[]>([])
   const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState('connections')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCountry, setSelectedCountry] = useState('all')
   const [selectedProfession, setSelectedProfession] = useState('all')
@@ -105,16 +105,31 @@ export default function ConnectionsPage() {
     loadConnections()
   }
 
-  const handleAcceptRequest = async (connectionId: string) => {
-    const { error } = await respondToConnection(connectionId, 'accepted')
+  const handleRespond = async (connectionId: string, status: 'accepted' | 'declined') => {
+    const { error } = await respondToConnection(connectionId, status)
     if (error) {
-      console.error('Error accepting connection request:', error)
+      console.error('Error answering connection request:', error)
       toast.error(error.message)
       return
     }
-    toast.success('Connection request accepted!')
+    toast.success(status === 'accepted' ? 'Connection request accepted!' : 'Request declined')
     loadConnections()
   }
+
+  const handleCancel = async (connectionId: string) => {
+    const { error } = await cancelConnection(connectionId)
+    if (error) {
+      toast.error(error.message)
+      return
+    }
+    toast.success('Request withdrawn')
+    loadConnections()
+  }
+
+  // A pending row is either a request to me (I can answer it) or one I sent (I can withdraw it).
+  const incomingRequests = pendingRequests.filter((c) => user && c.addressee_id === user.id)
+  const sentRequests = pendingRequests.filter((c) => user && c.requester_id === user.id)
+  const visibleSuggestions = suggestions.filter((p) => p.id !== user?.id)
 
   const getCountryFlag = (country: string) => {
     const countryFlags: { [key: string]: string } = {
@@ -127,11 +142,12 @@ export default function ConnectionsPage() {
 
   // Renders a person. Callers pass a profile directly (suggestions) or the
   // other party of a connection row (`connection.profile`).
-  const UserCard = ({ user, connectionId, showConnectButton = false, showAcceptButton = false }: {
+  const UserCard = ({ user, connectionId, showConnectButton = false, showAcceptButton = false, showCancelButton = false }: {
     user: AuthorSummary,
     connectionId?: string,
     showConnectButton?: boolean,
-    showAcceptButton?: boolean
+    showAcceptButton?: boolean,
+    showCancelButton?: boolean
   }) => (
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-4">
@@ -157,22 +173,26 @@ export default function ConnectionsPage() {
               )}
             </div>
             
-            <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
-              <Briefcase className="h-3 w-3" />
-              <span>{user.profession}</span>
-              {user.company && (
-                <>
-                  <span>at</span>
-                  <span className="font-medium">{user.company}</span>
-                </>
-              )}
-            </div>
-            
-            <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
-              <span>{getCountryFlag(user.country ?? '')}</span>
-              <MapPin className="h-3 w-3" />
-              <span>{user.location}, {user.country}</span>
-            </div>
+            {user.profession && (
+              <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
+                <Briefcase className="h-3 w-3" />
+                <span>{user.profession}</span>
+                {user.company && (
+                  <>
+                    <span>at</span>
+                    <span className="font-medium">{user.company}</span>
+                  </>
+                )}
+              </div>
+            )}
+
+            {(user.location || user.country) && (
+              <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
+                <span>{getCountryFlag(user.country ?? '')}</span>
+                <MapPin className="h-3 w-3" />
+                <span>{[user.location, user.country].filter(Boolean).join(', ')}</span>
+              </div>
+            )}
             
             {user.bio && (
               <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{user.bio}</p>
@@ -192,20 +212,32 @@ export default function ConnectionsPage() {
                 )}
                 
                 {showAcceptButton && (
-                  <Button 
-                    size="sm" 
-                    className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
-                    onClick={() => connectionId && handleAcceptRequest(connectionId)}
-                  >
-                    <UserCheck className="h-3 w-3 mr-1" />
-                    Accept
-                  </Button>
+                  <>
+                    <Button
+                      size="sm"
+                      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
+                      onClick={() => connectionId && handleRespond(connectionId, 'accepted')}
+                    >
+                      <UserCheck className="h-3 w-3 mr-1" />
+                      Accept
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => connectionId && handleRespond(connectionId, 'declined')}
+                    >
+                      Decline
+                    </Button>
+                  </>
                 )}
-                
-                {!showConnectButton && !showAcceptButton && (
-                  <Button size="sm" variant="outline">
-                    <MessageCircle className="h-3 w-3 mr-1" />
-                    Message
+
+                {showCancelButton && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => connectionId && handleCancel(connectionId)}
+                  >
+                    Withdraw
                   </Button>
                 )}
               </div>
@@ -266,7 +298,7 @@ export default function ConnectionsPage() {
               <div className="flex items-center justify-center space-x-2">
                 <UserPlus className="h-5 w-5 text-[var(--terracotta)]" />
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{pendingRequests.length}</p>
+                  <p className="text-2xl font-bold">{incomingRequests.length}</p>
                   <p className="text-xs text-muted-foreground">Pending</p>
                 </div>
               </div>
@@ -277,7 +309,7 @@ export default function ConnectionsPage() {
               <div className="flex items-center justify-center space-x-2">
                 <Star className="h-5 w-5 text-[var(--gold)]" />
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{suggestions.length}</p>
+                  <p className="text-2xl font-bold">{visibleSuggestions.length}</p>
                   <p className="text-xs text-muted-foreground">Suggestions</p>
                 </div>
               </div>
@@ -289,7 +321,7 @@ export default function ConnectionsPage() {
                 <Globe className="h-5 w-5 text-purple-600" />
                 <div className="text-left">
                   <p className="text-2xl font-bold">
-                    {new Set([...connections.map((c) => c.profile), ...suggestions].map((p) => p.country)).size}
+                    {new Set([...connections.map((c) => c.profile), ...visibleSuggestions].map((p) => p.country).filter(Boolean)).size}
                   </p>
                   <p className="text-xs text-muted-foreground">Countries</p>
                 </div>
@@ -334,7 +366,7 @@ export default function ConnectionsPage() {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="connections" className="space-y-6">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="connections" className="flex items-center space-x-2">
             <Users className="h-4 w-4" />
@@ -342,11 +374,11 @@ export default function ConnectionsPage() {
           </TabsTrigger>
           <TabsTrigger value="suggestions" className="flex items-center space-x-2">
             <Star className="h-4 w-4" />
-            <span>Suggestions ({suggestions.length})</span>
+            <span>Suggestions ({visibleSuggestions.length})</span>
           </TabsTrigger>
           <TabsTrigger value="requests" className="flex items-center space-x-2">
             <UserPlus className="h-4 w-4" />
-            <span>Requests ({pendingRequests.length})</span>
+            <span>Requests ({incomingRequests.length})</span>
           </TabsTrigger>
         </TabsList>
 
@@ -366,7 +398,10 @@ export default function ConnectionsPage() {
                 <p className="text-muted-foreground mb-4">
                   Start building your network by connecting with the diaspora
                 </p>
-                <Button className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]">
+                <Button
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
+                  onClick={() => setTab('suggestions')}
+                >
                   Find People to Connect
                 </Button>
               </CardContent>
@@ -376,19 +411,29 @@ export default function ConnectionsPage() {
 
         <TabsContent value="suggestions" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {suggestions.map((suggestion) => (
+            {visibleSuggestions.map((suggestion) => (
               <UserCard key={suggestion.id} user={suggestion} showConnectButton />
             ))}
           </div>
+          {visibleSuggestions.length === 0 && (
+            <Card className="text-center py-12">
+              <CardContent>
+                <Star className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
+                  No suggestions right now. As more people join, they&apos;ll show up here.
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         <TabsContent value="requests" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {pendingRequests.map((request) => (
+            {incomingRequests.map((request) => (
               <UserCard key={request.id} user={request.profile} connectionId={request.id} showAcceptButton />
             ))}
           </div>
-          {pendingRequests.length === 0 && (
+          {incomingRequests.length === 0 && (
             <Card className="text-center py-12">
               <CardContent>
                 <UserPlus className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
@@ -400,6 +445,19 @@ export default function ConnectionsPage() {
                 </p>
               </CardContent>
             </Card>
+          )}
+
+          {sentRequests.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                Sent ({sentRequests.length})
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {sentRequests.map((request) => (
+                  <UserCard key={request.id} user={request.profile} connectionId={request.id} showCancelButton />
+                ))}
+              </div>
+            </div>
           )}
         </TabsContent>
       </Tabs>

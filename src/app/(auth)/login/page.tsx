@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
 import { safeCallbackUrl } from '@/lib/safe-redirect'
 import { claimPendingInvitation } from '@/lib/invitations-client'
 import { Loader2 } from 'lucide-react'
@@ -17,6 +18,13 @@ function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail] = useState(searchParams.get('email') ?? '')
+  // Prefilled from the previous auth page (sessionStorage, not the URL). ?email= still works for old links.
+  useEffect(() => {
+    if (!searchParams.get('email')) {
+      const remembered = recallAuthEmail()
+      if (remembered) setEmail(remembered)
+    }
+  }, [searchParams])
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   // Only follow same-site paths, so a crafted link cannot send members off-site after login.
@@ -42,9 +50,11 @@ function LoginForm() {
           // The verify page has its own resend button.
         }
         toast.info('Please verify your email address first. We have sent you a new code.')
-        router.push(`/verify-email?email=${encodeURIComponent(email)}`)
+        rememberAuthEmail(email)
+        router.push('/verify-email')
       } else if (nextStep?.signInStep === 'RESET_PASSWORD') {
-        router.push(`/forgot-password?email=${encodeURIComponent(email)}`)
+        rememberAuthEmail(email)
+        router.push('/forgot-password')
       } else if (nextStep) {
         toast.error('Additional authentication steps required')
       }
@@ -61,11 +71,10 @@ function LoginForm() {
       {/* Left panel - Branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-[var(--clay)] flex-col justify-center items-center p-12 text-white">
         <div className="max-w-md space-y-6">
-          <div className="w-20 h-20 bg-[var(--terracotta)] rounded-full flex items-center justify-center mb-8">
-            <span className="text-white font-bold text-3xl">JC</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/jamii-icon-512.png" alt="Join Jamii" className="w-20 h-20 rounded-2xl mb-8" />
           <h1 className="text-display text-4xl font-bold text-white">
-            Welcome back to Jamii Connect
+            Welcome back to Join Jamii
           </h1>
           <p className="text-[var(--clay-200)] text-lg leading-relaxed">
             Your home away from home. Reconnect with your African &amp; Caribbean diaspora
@@ -84,9 +93,8 @@ function LoginForm() {
         <div className="w-full max-w-md space-y-8">
           {/* Mobile branding */}
           <div className="lg:hidden flex justify-center mb-4">
-            <div className="w-16 h-16 bg-[var(--terracotta)] rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-2xl">JC</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/jamii-icon-512.png" alt="Join Jamii" className="w-16 h-16 rounded-2xl" />
           </div>
 
           <div className="space-y-2 text-center lg:text-left">
@@ -115,7 +123,8 @@ function LoginForm() {
               <div className="flex items-center justify-between">
                 <Label htmlFor="password" className="text-[var(--clay-800)]">Password</Label>
                 <Link
-                  href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+                  href="/forgot-password"
+                  onClick={() => email && rememberAuthEmail(email)}
                   className="text-sm text-[var(--terracotta)] hover:underline"
                 >
                   Forgot password?

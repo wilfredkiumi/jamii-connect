@@ -10,7 +10,7 @@
  * NEXT_PUBLIC_ variables are read at build time, so redeploy after changing them.
  */
 export const LEGAL_ENTITY = {
-  /** Registered name, e.g. "Jamii Connect Ltd". */
+  /** Registered name, e.g. "Join Jamii Ltd". */
   name: process.env.NEXT_PUBLIC_LEGAL_NAME ?? '',
   /** Companies House number, if a company. */
   companyNumber: process.env.NEXT_PUBLIC_LEGAL_COMPANY_NUMBER ?? '',

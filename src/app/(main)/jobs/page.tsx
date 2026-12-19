@@ -190,7 +190,8 @@ export default function JobsPage() {
           Discover opportunities that value your unique perspective and cultural background. Connect with employers who understand the diaspora experience.
         </p>
         
-        {/* Stats */}
+        {/* Stats: hidden until there are jobs, so a new board doesn't open on a row of zeros */}
+        {jobs.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4">
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4">
@@ -208,7 +209,7 @@ export default function JobsPage() {
               <div className="flex items-center justify-center space-x-2">
                 <MapPin className="h-5 w-5 text-[var(--gold)]" />
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{countries.length}</p>
+                  <p className="text-2xl font-bold">{new Set(jobs.map(j => j.country).filter(Boolean)).size}</p>
                   <p className="text-xs text-muted-foreground">Countries</p>
                 </div>
               </div>
@@ -237,6 +238,7 @@ export default function JobsPage() {
             </CardContent>
           </Card>
         </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

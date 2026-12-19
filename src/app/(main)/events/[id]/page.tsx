@@ -299,18 +299,18 @@ export default function EventDetailPage() {
                   <div className="flex items-center space-x-2">
                     <Calendar className="h-5 w-5" />
                     <span className="font-medium">
-                      {format(new Date(event.start_date), 'EEEE, MMMM dd, yyyy')}
-                      {event.end_date && format(new Date(event.end_date), 'MMMM dd, yyyy') !== format(new Date(event.start_date), 'MMMM dd, yyyy') && 
-                        ` - ${format(new Date(event.end_date), 'EEEE, MMMM dd, yyyy')}`
+                      {format(new Date(event.start_date), 'EEEE d MMMM yyyy')}
+                      {event.end_date && format(new Date(event.end_date), 'd MMMM yyyy') !== format(new Date(event.start_date), 'd MMMM yyyy') && 
+                        ` - ${format(new Date(event.end_date), 'EEEE d MMMM yyyy')}`
                       }
                     </span>
                   </div>
                   
                   <div className="flex items-center space-x-2">
                     <Clock className="h-5 w-5" />
-                    <span>{format(new Date(event.start_date), 'h:mm a')}</span>
+                    <span>{format(new Date(event.start_date), 'HH:mm')}</span>
                     {event.end_date && (
-                      <span>- {format(new Date(event.end_date), 'h:mm a')}</span>
+                      <span>- {format(new Date(event.end_date), 'HH:mm')}</span>
                     )}
                   </div>
 
@@ -395,11 +395,11 @@ export default function EventDetailPage() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-[var(--clay-500)]">Date:</span>
-                  <span className="font-medium">{format(new Date(event.start_date), 'MMM dd, yyyy')}</span>
+                  <span className="font-medium">{format(new Date(event.start_date), 'd MMM yyyy')}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--clay-500)]">Time:</span>
-                  <span className="font-medium">{format(new Date(event.start_date), 'h:mm a')}</span>
+                  <span className="font-medium">{format(new Date(event.start_date), 'HH:mm')}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--clay-500)]">Attendees:</span>
@@ -435,7 +435,7 @@ export default function EventDetailPage() {
                         Book with organiser — {formatPrice()}
                       </Button>
                       <p className="text-xs text-[var(--clay-500)]">
-                        Tickets are sold by the organiser on their own site, not by Jamii Connect.
+                        Tickets are sold by the organiser on their own site, not by Join Jamii.
                       </p>
                     </>
                   ) : (

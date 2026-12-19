@@ -37,7 +37,7 @@ npm run dev
 
 ### Database
 
-Run `database/schema.sql` once, then every file in `database/migrations/` in order (`001` … `006`). Migrations are idempotent.
+Run `database/schema.sql` once, then every file in `database/migrations/` in order (`001` … `010`). Migrations are idempotent.
 
 To make someone a moderator:
 

@@ -58,7 +58,7 @@ export default function InviteCard() {
 
   const activeCode = data?.invitations.find((i) => i.status === 'pending')?.code
   const inviteUrl = activeCode ? `${origin}/invite/${activeCode}` : ''
-  const inviteText = `Join me on Jamii Connect — the home for the African & Caribbean diaspora. ${inviteUrl}`
+  const inviteText = `Join me on Join Jamii — the home for the African & Caribbean diaspora. ${inviteUrl}`
 
   const copyLink = async () => {
     if (!inviteUrl) return
@@ -96,7 +96,7 @@ export default function InviteCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Jamii Connect grows through invitations. Share your link with friends, family, and WhatsApp groups —
+          Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups —
           anyone who joins through it is credited to you.
         </p>
 

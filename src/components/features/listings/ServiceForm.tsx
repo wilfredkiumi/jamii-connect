@@ -18,6 +18,7 @@ import {
 import { ArrowLeft, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import type { Service } from '@/types/database'
+import { LISTING_COUNTRIES } from '@jamii/validation'
 
 const categories = [
   'Legal',
@@ -35,28 +36,7 @@ const categories = [
   'Other',
 ]
 
-const countries = [
-  'United Kingdom',
-  'United States',
-  'Canada',
-  'Australia',
-  'Germany',
-  'France',
-  'Ireland',
-  'Nigeria',
-  'Kenya',
-  'Ghana',
-  'Uganda',
-  'Tanzania',
-  'South Africa',
-  'Zimbabwe',
-  'Somalia',
-  'Ethiopia',
-  'Sierra Leone',
-  'Jamaica',
-  'Trinidad and Tobago',
-  'Guyana',
-]
+const countries = LISTING_COUNTRIES
 
 const pricingTypes = ['fixed', 'hourly', 'project', 'consultation']
 const currencies = ['GBP', 'USD', 'EUR', 'CAD', 'AUD']
