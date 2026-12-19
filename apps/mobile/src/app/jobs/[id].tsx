@@ -26,7 +26,7 @@ function Bullets({ items }: { items: string[] }) {
 
 export default function JobDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const query = useQuery({ queryKey: ['job', id], queryFn: () => unwrap(api.getJob<JobWithPoster>(id)) });
+  const query = useQuery({ queryKey: ['job', id], queryFn: () => unwrap(api.getJob<JobWithPoster>(id, { countView: true })) });
 
   return (
     <DetailScreen query={query}>

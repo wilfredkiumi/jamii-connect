@@ -12,6 +12,7 @@ import { colours, space, type } from '@/lib/theme';
 type Item =
   | { kind: 'member'; p: MemberResult }
   | { kind: 'request'; c: ConnectionWithProfile }
+  | { kind: 'sent'; c: ConnectionWithProfile }
   | { kind: 'connection'; c: ConnectionWithProfile };
 type Section = { key: string; title: string; data: Item[] };
 
@@ -45,6 +46,10 @@ export default function Connections() {
     mutationFn: ({ id, status }: { id: string; status: 'accepted' | 'declined' }) => unwrap(api.respondToConnection(id, status)),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['connections'] }),
   });
+  const withdraw = useMutation({
+    mutationFn: (id: string) => unwrap(api.cancelConnection(id)),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['connections'] }),
+  });
 
   if (connections.isPending) return <Loading />;
   if (connections.isError) {
@@ -54,6 +59,8 @@ export default function Connections() {
   const all = connections.data;
   // Requests waiting on me: pending, and I'm not the one who asked.
   const requests = all.filter((c) => c.status === 'pending' && c.profile.id === c.requester_id);
+  // Requests I sent that are still waiting, so I can see and withdraw them.
+  const sent = all.filter((c) => c.status === 'pending' && c.profile.id === c.addressee_id);
   const accepted = all.filter((c) => c.status === 'accepted');
   const searching = search.trim().length >= 2;
 
@@ -62,6 +69,7 @@ export default function Connections() {
     : [
         ...(requests.length ? [{ key: 'requests', title: 'Requests', data: requests.map((c) => ({ kind: 'request' as const, c })) }] : []),
         { key: 'mine', title: `Your connections (${accepted.length})`, data: accepted.map((c) => ({ kind: 'connection' as const, c })) },
+        ...(sent.length ? [{ key: 'sent', title: `Sent (${sent.length})`, data: sent.map((c) => ({ kind: 'sent' as const, c })) }] : []),
       ];
 
   return (
@@ -99,6 +107,16 @@ export default function Connections() {
                   <Button title="Accept" style={{ flex: 1, height: 40 }} onPress={() => respond.mutate({ id: c.id, status: 'accepted' })} />
                   <Button title="Decline" variant="secondary" style={{ flex: 1, height: 40 }} onPress={() => respond.mutate({ id: c.id, status: 'declined' })} />
                 </View>
+              </View>
+            ) : item.kind === 'sent' ? (
+              <View style={{ marginTop: space.md }}>
+                <Button
+                  title="Withdraw request"
+                  variant="secondary"
+                  style={{ height: 40 }}
+                  loading={withdraw.isPending && withdraw.variables === c.id}
+                  onPress={() => withdraw.mutate(c.id)}
+                />
               </View>
             ) : null}
           </PersonRow>
