@@ -23,8 +23,8 @@ never sells it.
    and SRP auth. Put its ID in `EXPO_PUBLIC_USER_POOL_CLIENT_ID` (EAS
    environment variable) and in Vercel as `MOBILE_USER_POOL_CLIENT_ID`, so the
    API accepts its tokens.
-2. **EAS project.** `npx eas-cli login`, then `npx eas-cli init` in this folder
-   under the Africa Digital Media Studios Expo account.
+2. **EAS project.** `npx eas-cli init` in this folder. The app config sets the
+   Expo owner to `vumicentral` (override with `EXPO_OWNER`).
 3. **Store accounts.** The app publishes on the Africa Digital Media Studios
    Apple and Google accounts used for Vumi Central. Bundle ID and package:
    `com.joinjamii.app`.

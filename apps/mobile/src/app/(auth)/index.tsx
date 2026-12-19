@@ -1,6 +1,7 @@
 import { brand } from '@jamii/brand';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,6 +12,8 @@ import { colours, space } from '@/lib/theme';
 export default function Welcome() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colours.clay }}>
+      {/* Light clock and battery icons on the dark welcome screen. */}
+      <StatusBar style="light" />
       <View style={{ flex: 1, padding: space.xl, justifyContent: 'space-between' }}>
         <View style={{ marginTop: space.xxl * 2, gap: space.xl }}>
           <Image

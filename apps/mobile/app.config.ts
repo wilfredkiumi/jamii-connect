@@ -3,7 +3,8 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'Join Jamii',
   slug: 'join-jamii',
-  owner: process.env.EXPO_OWNER,
+  // Published under the Vumi Central Expo account, alongside the Vumi Central apps.
+  owner: process.env.EXPO_OWNER ?? 'vumicentral',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
