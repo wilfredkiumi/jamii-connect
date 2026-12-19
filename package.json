@@ -29,6 +29,7 @@
     "@types/pg": "^8.20.0",
     "@vercel/functions": "^4.0.5",
     "aws-amplify": "^6.13.1",
+    "aws-jwt-verify": "^5.2.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
