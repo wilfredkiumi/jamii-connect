@@ -8,7 +8,7 @@ import { Text, View } from 'react-native';
 import { Body, DetailScreen, ReportLink, Section } from '@/components/detail';
 import { Button, Chip } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
-import { ago, label, money, place } from '@/lib/format';
+import { ago, label, place, salaryRange } from '@/lib/format';
 import { reportContent } from '@/lib/report';
 import { space, type } from '@/lib/theme';
 
@@ -47,7 +47,7 @@ export default function JobDetail() {
                 <Chip label={label(j.job_type)} />
                 <Chip label={label(j.work_type)} />
                 <Chip label={label(j.experience_level)} />
-                {j.salary_min ? <Chip label={`From ${money(j.salary_min, j.currency)}`} tone="forest" /> : null}
+                {salaryRange(j.salary_min, j.salary_max, j.currency) ? <Chip label={salaryRange(j.salary_min, j.salary_max, j.currency)!} tone="forest" /> : null}
                 {j.visa_sponsorship ? <Chip label="Visa sponsorship" tone="forest" /> : null}
               </View>
             </View>

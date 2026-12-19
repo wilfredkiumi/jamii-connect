@@ -32,6 +32,8 @@ function RootStack() {
         headerStyle: { backgroundColor: colours.white },
         headerTitleStyle: { fontWeight: '600' },
         headerBackButtonDisplayMode: 'minimal',
+        // Read by VoiceOver; otherwise it reads the route group name, "(tabs)".
+        headerBackTitle: 'Back',
         contentStyle: { backgroundColor: colours.paper },
       }}>
       <Stack.Protected guard={!signedIn}>

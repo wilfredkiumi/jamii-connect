@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Card, Chip } from '@/components/ui';
-import { ago, eventWhen, isPromoted, label, money, place } from '@/lib/format';
+import { ago, eventWhen, isPromoted, label, money, place, salaryRange } from '@/lib/format';
 import { colours, space, type } from '@/lib/theme';
 
 /** List cards shared by the tabs and search. */
@@ -27,12 +27,7 @@ export function EventCard({ event }: { event: EventWithOrganizer }) {
 }
 
 export function JobCard({ job }: { job: Job }) {
-  const salary =
-    job.salary_min && job.salary_max
-      ? `${money(job.salary_min, job.currency)} to ${money(job.salary_max, job.currency)}`
-      : job.salary_min
-        ? `From ${money(job.salary_min, job.currency)}`
-        : null;
+  const salary = salaryRange(job.salary_min, job.salary_max, job.currency);
   return (
     <Card onPress={() => router.push(`/jobs/${job.id}`)}>
       <Text style={type.title}>{job.title}</Text>

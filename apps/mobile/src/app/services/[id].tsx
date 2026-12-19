@@ -8,7 +8,7 @@ import { Text, View } from 'react-native';
 import { Body, DetailScreen, ReportLink, Section } from '@/components/detail';
 import { Button, Chip } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
-import { money, place } from '@/lib/format';
+import { place, pricing } from '@/lib/format';
 import { reportContent } from '@/lib/report';
 import { colours, space, type } from '@/lib/theme';
 
@@ -27,7 +27,7 @@ export default function ServiceDetail() {
               <Text style={type.display}>{s.service_name}</Text>
               {s.location ? <Text style={type.body}>{place(s.location, s.country)}</Text> : null}
               <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-                {s.pricing_amount ? <Chip label={`${s.pricing_type} · ${money(s.pricing_amount, s.pricing_currency)}`} /> : <Chip label={s.pricing_type} />}
+                <Chip label={pricing(s.pricing_type, s.pricing_amount, s.pricing_currency)} />
                 {s.is_verified ? <Chip label="Verified" tone="forest" /> : null}
               </View>
             </View>
