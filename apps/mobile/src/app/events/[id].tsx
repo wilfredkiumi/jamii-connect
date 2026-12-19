@@ -1,8 +1,8 @@
 import type { EventWithOrganizer } from '@jamii/types';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Alert, Pressable, Share, Text, View } from 'react-native';
 
 import { Body, DetailScreen, ReportLink, Section } from '@/components/detail';
 import { Avatar, Button, Chip } from '@/components/ui';
@@ -14,7 +14,19 @@ import { colours, space, type } from '@/lib/theme';
 
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['event', id], queryFn: () => unwrap(api.getEvent<EventWithOrganizer>(id)) });
+  const rsvp = useMutation({
+    mutationFn: (going: boolean) => unwrap(going ? api.attendEvent(id) : api.leaveEvent(id)),
+    onSuccess: (result) => {
+      queryClient.setQueryData<EventWithOrganizer>(['event', id], (old) =>
+        old ? { ...old, is_attending: result.attending, current_attendees: result.current_attendees } : old
+      );
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['me'] });
+    },
+    onError: (error) => Alert.alert('RSVP not saved', error.message),
+  });
 
   return (
     <DetailScreen query={query}>
@@ -32,7 +44,28 @@ export default function EventDetail() {
               </View>
             </View>
             <View style={{ gap: space.sm }}>
-              {e.registration_url ? <Button title="Book your place" onPress={() => WebBrowser.openBrowserAsync(e.registration_url!)} /> : null}
+              {(() => {
+                const started = new Date(e.start_date) <= new Date();
+                const full = e.max_attendees != null && e.current_attendees >= e.max_attendees;
+                const going = `${e.current_attendees} going${e.max_attendees ? ` · ${Math.max(e.max_attendees - e.current_attendees, 0)} places left` : ''}`;
+                if (e.registration_url) {
+                  return <Button title="Book your place" onPress={() => WebBrowser.openBrowserAsync(e.registration_url!)} />;
+                }
+                if (!e.is_free) return null;
+                if (started) return <Text style={type.small}>This event has started.</Text>;
+                return (
+                  <>
+                    <Button
+                      title={e.is_attending ? 'You’re going · Cancel RSVP' : full ? 'Event full' : 'I’m going'}
+                      variant={e.is_attending ? 'secondary' : 'primary'}
+                      disabled={!e.is_attending && full}
+                      loading={rsvp.isPending}
+                      onPress={() => rsvp.mutate(!e.is_attending)}
+                    />
+                    <Text style={[type.small, { textAlign: 'center' }]}>{going}</Text>
+                  </>
+                );
+              })()}
               <Button
                 title="Share event"
                 variant="secondary"

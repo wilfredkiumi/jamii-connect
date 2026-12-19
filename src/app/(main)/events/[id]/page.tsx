@@ -24,7 +24,7 @@ import { toast } from 'sonner'
 import { OwnerBar } from '@/components/features/listings/OwnerBar'
 import { useViewer } from '@/hooks/use-viewer'
 import type { EventWithOrganizer as Event } from '@/types/database'
-import { getEvent, createCheckoutSession } from '@/lib/api/client'
+import { getEvent, createCheckoutSession, attendEvent, leaveEvent } from '@/lib/api/client'
 import { PAID_TICKETS_ENABLED } from '@/lib/features'
 
 const organizerName = (e: Event) => e.organizer.full_name ?? 'Community member'
@@ -93,16 +93,24 @@ export default function EventDetailPage() {
     }
   }
 
+  const [rsvpBusy, setRsvpBusy] = useState(false)
+
   const handleRSVP = async () => {
-    try {
-      setIsAttending(!isAttending)
-      setAttendeesCount(isAttending ? attendeesCount - 1 : attendeesCount + 1)
-      toast.success(isAttending ? 'RSVP cancelled' : 'RSVP confirmed! See you there!')
-    } catch {
-      setIsAttending(isAttending)
-      setAttendeesCount(attendeesCount)
-      toast.error('Failed to update RSVP')
+    if (!event || rsvpBusy) return
+    if (!viewer) {
+      router.push(`/login?callbackUrl=${encodeURIComponent(`/events/${event.id}`)}`)
+      return
     }
+    setRsvpBusy(true)
+    const { data, error } = isAttending ? await leaveEvent(event.id) : await attendEvent(event.id)
+    setRsvpBusy(false)
+    if (error || !data) {
+      toast.error(error?.message ?? 'Failed to update RSVP')
+      return
+    }
+    setIsAttending(data.attending)
+    setAttendeesCount(data.current_attendees)
+    toast.success(data.attending ? 'RSVP confirmed! See you there!' : 'RSVP cancelled')
   }
 
   const handleShare = async () => {
@@ -223,7 +231,7 @@ export default function EventDetailPage() {
 
   const eventStatus = getEventStatus()
   const isEventFull = event.max_attendees && attendeesCount >= event.max_attendees
-  const canRSVP = eventStatus.status === 'upcoming' && !isEventFull
+  const canRSVP = eventStatus.status === 'upcoming' && (!isEventFull || isAttending)
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
@@ -406,6 +414,7 @@ export default function EventDetailPage() {
                   event.is_free ? (
                     <Button
                       onClick={handleRegister}
+                      disabled={rsvpBusy}
                       className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
                     >
                       {event.registration_url ? 'Register Now' : (isAttending ? 'Going' : 'RSVP')}

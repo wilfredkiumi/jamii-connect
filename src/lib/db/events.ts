@@ -3,7 +3,8 @@ import type { Event, EventWithOrganizer } from '@/types/database';
 
 export type { Event, EventWithOrganizer };
 
-export async function getEvent(id: string): Promise<EventWithOrganizer | null> {
+/** One event. Pass the viewer's profile id to fill in `is_attending`. */
+export async function getEvent(id: string, viewerId?: string): Promise<EventWithOrganizer | null> {
   return queryOne<EventWithOrganizer>(
     `SELECT e.*,
       json_build_object(
@@ -18,12 +19,69 @@ export async function getEvent(id: string): Promise<EventWithOrganizer | null> {
         'heritage_countries', pr.heritage_countries,
         'is_verified', pr.is_verified
       ) AS organizer,
-      FALSE AS is_attending
+      COALESCE($2::uuid IS NOT NULL AND EXISTS (
+        SELECT 1 FROM event_attendees a
+        WHERE a.event_id = e.id AND a.user_id = $2 AND a.status = 'attending'
+      ), FALSE) AS is_attending
      FROM events e
      JOIN profiles pr ON e.created_by = pr.id
      WHERE e.id = $1`,
-    [id]
+    [id, viewerId ?? null]
   );
+}
+
+export type AttendResult =
+  | { ok: true; attending: boolean; current_attendees: number }
+  | { ok: false; reason: 'not_found' | 'closed' | 'paid' | 'full' };
+
+/**
+ * Marks a member as going to a free event, or not going. One statement each
+ * way, so the attendee count and the RSVP row can't drift apart, and a full
+ * event can't be overbooked by two members tapping at once (the row lock on
+ * the event makes the second wait and then see the new count).
+ */
+export async function setAttendance(eventId: string, profileId: string, attending: boolean): Promise<AttendResult> {
+  const event = await queryOne<Pick<Event, 'is_free' | 'start_date' | 'max_attendees' | 'current_attendees'>>(
+    'SELECT is_free, start_date, max_attendees, current_attendees FROM events WHERE id = $1',
+    [eventId]
+  );
+  if (!event) return { ok: false, reason: 'not_found' };
+
+  if (!attending) {
+    const row = await queryOne<{ current_attendees: number }>(
+      `WITH gone AS (
+         DELETE FROM event_attendees WHERE event_id = $1 AND user_id = $2 AND status = 'attending' RETURNING 1
+       )
+       UPDATE events SET current_attendees = GREATEST(current_attendees - (SELECT COUNT(*) FROM gone)::int, 0)
+       WHERE id = $1 RETURNING current_attendees`,
+      [eventId, profileId]
+    );
+    return { ok: true, attending: false, current_attendees: row?.current_attendees ?? 0 };
+  }
+
+  if (!event.is_free) return { ok: false, reason: 'paid' };
+  if (new Date(event.start_date) <= new Date()) return { ok: false, reason: 'closed' };
+
+  const row = await queryOne<{ current_attendees: number }>(
+    `WITH ev AS (
+       SELECT id FROM events
+       WHERE id = $1 AND (max_attendees IS NULL OR current_attendees < max_attendees
+         OR EXISTS (SELECT 1 FROM event_attendees WHERE event_id = $1 AND user_id = $2 AND status = 'attending'))
+       FOR UPDATE
+     ),
+     added AS (
+       INSERT INTO event_attendees (event_id, user_id, status)
+       SELECT id, $2, 'attending' FROM ev
+       ON CONFLICT (event_id, user_id) DO UPDATE SET status = 'attending'
+         WHERE event_attendees.status <> 'attending'
+       RETURNING 1
+     )
+     UPDATE events SET current_attendees = current_attendees + (SELECT COUNT(*) FROM added)::int
+     WHERE id = (SELECT id FROM ev) RETURNING current_attendees`,
+    [eventId, profileId]
+  );
+  if (!row) return { ok: false, reason: 'full' };
+  return { ok: true, attending: true, current_attendees: row.current_attendees };
 }
 
 export async function listEvents(options?: {

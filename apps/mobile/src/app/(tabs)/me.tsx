@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { Avatar, Button, Card, CenteredMessage, Chip, Loading } from '@/components/ui';
+import { Avatar, Button, Card, CenteredMessage, Loading } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
@@ -81,13 +81,11 @@ export default function Me() {
 
   const me = profile.data;
   const all = listings.data;
-  const myListings = all
-    ? [
-        ...all.jobs.map((j) => ({ id: j.id, title: j.title, kind: 'Job', live: j.is_active, until: j.featured_until })),
-        ...all.events.map((e) => ({ id: e.id, title: e.title, kind: 'Event', live: true, until: e.featured_until })),
-        ...all.services.map((s) => ({ id: s.id, title: s.service_name, kind: 'Service', live: s.is_active, until: s.featured_until })),
-      ]
-    : [];
+  const counts = all ? { jobs: all.jobs.length, events: all.events.length, services: all.services.length } : null;
+  const listingTotal = counts ? counts.jobs + counts.events + counts.services : 0;
+  const featured = all
+    ? [...all.jobs, ...all.events, ...all.services].filter((l) => isPromoted(l.featured_until)).length
+    : 0;
 
   return (
     <ScrollView
@@ -112,26 +110,26 @@ export default function Me() {
         <Button title="Edit profile" variant="secondary" onPress={() => router.push('/profile/edit')} style={{ alignSelf: 'stretch', marginTop: space.md }} />
       </Card>
 
-      <View style={{ gap: space.sm }}>
-        <Text style={type.heading}>My listings</Text>
-        {myListings.length === 0 ? (
-          <Text style={type.small}>Jobs, events and services you post on joinjamii.com show here.</Text>
-        ) : (
-          myListings.map((l) => (
-            <Card key={`${l.kind}-${l.id}`}>
-              <Text style={type.small}>{l.kind}</Text>
-              <Text style={type.heading}>{l.title}</Text>
-              <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
-                <Chip label={l.live ? 'Live' : 'Paused'} tone={l.live ? 'forest' : 'neutral'} />
-                {isPromoted(l.until) ? (
-                  <Chip label={`Featured until ${new Date(l.until as string).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`} tone="gold" />
-                ) : null}
-              </View>
-            </Card>
-          ))
-        )}
-        <Text style={type.small}>Promote a listing from My listings on joinjamii.com.</Text>
-      </View>
+      <Card onPress={() => router.push('/listings')} style={{ gap: space.xs }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={type.heading}>My listings</Text>
+          <Text style={{ color: colours.terracotta, fontWeight: '600' }}>Manage</Text>
+        </View>
+        <Text style={type.small}>
+          {!counts
+            ? 'Jobs, events and services you post'
+            : listingTotal === 0
+              ? 'Post a job, an event or your services'
+              : [
+                  counts.jobs ? `${counts.jobs} job${counts.jobs === 1 ? '' : 's'}` : null,
+                  counts.events ? `${counts.events} event${counts.events === 1 ? '' : 's'}` : null,
+                  counts.services ? `${counts.services} service${counts.services === 1 ? '' : 's'}` : null,
+                  featured ? `${featured} featured` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+        </Text>
+      </Card>
 
       <Card style={{ paddingVertical: space.sm }}>
         <Row label="Privacy Policy" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/privacy`)} />
