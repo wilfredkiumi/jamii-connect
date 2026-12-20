@@ -96,6 +96,8 @@ const EDITABLE_PROFILE_COLUMNS = new Set<string>([
   'location',
   'country',
   'heritage_countries',
+  'gender',
+  'gender_description',
   'profession',
   'company',
   'education',
@@ -147,15 +149,21 @@ export async function updateProfile(
  */
 const PUBLIC_PROFILE_COLUMNS = [
   'id', 'username', 'full_name', 'avatar_url', 'bio', 'location', 'country',
-  'heritage_countries', 'profession', 'company', 'skills', 'languages',
+  'heritage_countries', 'gender', 'gender_description', 'profession', 'company', 'skills', 'languages',
   'interests', 'is_mentor', 'is_seeking_mentorship', 'is_verified',
   'linkedin_url', 'website_url',
 ].join(', ');
 
+/** Same columns, but gender is for signed-in members only. */
+const SIGNED_OUT_PROFILE_COLUMNS = PUBLIC_PROFILE_COLUMNS.replace(
+  'gender, gender_description',
+  'NULL::text AS gender, NULL::text AS gender_description'
+);
+
 export type PublicProfile = Pick<
   Profile,
   | 'id' | 'username' | 'full_name' | 'avatar_url' | 'bio' | 'location' | 'country'
-  | 'heritage_countries' | 'profession' | 'company' | 'skills' | 'languages'
+  | 'heritage_countries' | 'gender' | 'gender_description' | 'profession' | 'company' | 'skills' | 'languages'
   | 'interests' | 'is_mentor' | 'is_seeking_mentorship' | 'is_verified'
   | 'linkedin_url' | 'website_url'
 >;
@@ -171,7 +179,7 @@ export async function getMemberProfile(
 ): Promise<Omit<MemberProfile, 'photos'> | null> {
   if (!viewer) {
     return queryOne<Omit<MemberProfile, 'photos'>>(
-      `SELECT ${PUBLIC_PROFILE_COLUMNS}, is_public_profile, created_at, NULL AS connection
+      `SELECT ${SIGNED_OUT_PROFILE_COLUMNS}, is_public_profile, created_at, NULL AS connection
        FROM profiles p
        WHERE p.id = $1 AND p.is_public_profile IS TRUE`,
       [id]
@@ -213,6 +221,8 @@ export async function listProfiles(options?: {
    * country of residence, then either one, then newest.
    */
   relevantTo?: { country: string | null; heritage_countries: string[] | null };
+  /** Gender is only sent to signed-in members. */
+  signedIn?: boolean;
 }): Promise<PublicProfile[]> {
   // Private profiles never appear in the directory.
   const conditions: string[] = ['is_public_profile = TRUE'];
@@ -257,7 +267,7 @@ export async function listProfiles(options?: {
 
   params.push(limit, offset);
   return query<PublicProfile>(
-    `SELECT ${PUBLIC_PROFILE_COLUMNS} FROM profiles ${where} ORDER BY ${order} LIMIT $${i++} OFFSET $${i}`,
+    `SELECT ${options?.signedIn ? PUBLIC_PROFILE_COLUMNS : SIGNED_OUT_PROFILE_COLUMNS} FROM profiles ${where} ORDER BY ${order} LIMIT $${i++} OFFSET $${i}`,
     params
   );
 }

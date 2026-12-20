@@ -163,6 +163,8 @@ export const profileUpdateSchema = z
     location: optionalText(120),
     country: optionalText(100),
     heritage_countries: tagList(10, 100),
+    gender: z.enum(['woman', 'man', 'non_binary', 'self_described']).nullable(),
+    gender_description: optionalText(40),
     profession: optionalText(120),
     company: optionalText(120),
     education: optionalText(200),

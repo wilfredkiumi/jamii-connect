@@ -36,6 +36,8 @@ import { ProfilePhoto } from '@/components/features/ProfilePhoto'
 import { PhotoGallery } from '@/components/features/PhotoGallery'
 import { getMember, getUserProfile, updateUserProfile } from '@/lib/api/client'
 import { getCountryFlag } from '@/lib/country-flag'
+import { GENDER_OPTIONS, genderLabel } from '@/lib/gender'
+import type { Gender } from '@/types/database'
 import { CountryPicker } from '@/components/features/CountryPicker'
 import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import type { MemberProfile, Photo, ProfileWithStats as Profile } from '@/types/database'
@@ -102,6 +104,8 @@ export default function ProfilePage() {
         location: editedProfile.location,
         country: editedProfile.country,
         heritage_countries: editedProfile.heritage_countries,
+        gender: editedProfile.gender ?? null,
+        gender_description: editedProfile.gender === 'self_described' ? editedProfile.gender_description?.trim() || null : null,
         profession: editedProfile.profession,
         company: editedProfile.company,
         education: editedProfile.education,
@@ -408,6 +412,39 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <Input value={heritage(profile) ?? ''} placeholder="Not added yet" disabled />
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="profile-gender" className="text-sm font-medium">Gender <span className="text-muted-foreground font-normal">(optional)</span></label>
+                  {editing ? (
+                    <>
+                      <select
+                        id="profile-gender"
+                        value={editedProfile.gender ?? ''}
+                        onChange={(e) =>
+                          setEditedProfile({ ...editedProfile, gender: (e.target.value || null) as Gender | null })
+                        }
+                        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <option value="">Prefer not to say</option>
+                        {GENDER_OPTIONS.map((o) => (
+                          <option key={o.value} value={o.value}>{o.label}</option>
+                        ))}
+                      </select>
+                      <p className="mt-1 text-xs text-muted-foreground">Only signed-in members can see this.</p>
+                      {editedProfile.gender === 'self_described' && (
+                        <Input
+                          aria-label="Describe your gender"
+                          className="mt-2"
+                          maxLength={40}
+                          value={editedProfile.gender_description ?? ''}
+                          onChange={(e) => setEditedProfile({ ...editedProfile, gender_description: e.target.value })}
+                          placeholder="How you describe your gender"
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <Input value={genderLabel(profile.gender, profile.gender_description) ?? ''} placeholder="Not shared" disabled />
                   )}
                 </div>
               </div>
