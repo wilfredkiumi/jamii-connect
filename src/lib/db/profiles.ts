@@ -96,6 +96,8 @@ const EDITABLE_PROFILE_COLUMNS = new Set<string>([
   'location',
   'country',
   'heritage_countries',
+  'gender',
+  'gender_description',
   'profession',
   'company',
   'education',
@@ -147,7 +149,7 @@ export async function updateProfile(
  */
 const PUBLIC_PROFILE_COLUMNS = [
   'id', 'username', 'full_name', 'avatar_url', 'bio', 'location', 'country',
-  'heritage_countries', 'profession', 'company', 'skills', 'languages',
+  'heritage_countries', 'gender', 'gender_description', 'profession', 'company', 'skills', 'languages',
   'interests', 'is_mentor', 'is_seeking_mentorship', 'is_verified',
   'linkedin_url', 'website_url',
 ].join(', ');
@@ -155,7 +157,7 @@ const PUBLIC_PROFILE_COLUMNS = [
 export type PublicProfile = Pick<
   Profile,
   | 'id' | 'username' | 'full_name' | 'avatar_url' | 'bio' | 'location' | 'country'
-  | 'heritage_countries' | 'profession' | 'company' | 'skills' | 'languages'
+  | 'heritage_countries' | 'gender' | 'gender_description' | 'profession' | 'company' | 'skills' | 'languages'
   | 'interests' | 'is_mentor' | 'is_seeking_mentorship' | 'is_verified'
   | 'linkedin_url' | 'website_url'
 >;

@@ -18,6 +18,8 @@ export type AttendanceStatus = 'attending' | 'maybe' | 'not_attending';
 export type AccountType = 'individual' | 'business';
 export type JobTier = 'standard' | 'featured';
 export type PaymentProductType = 'event_ticket' | 'featured_service' | 'featured_job' | 'featured_event';
+/** Optional. NULL means the member hasn't shared it. */
+export type Gender = 'woman' | 'man' | 'non_binary' | 'self_described';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
 export interface Profile {
@@ -31,6 +33,9 @@ export interface Profile {
   location: string | null;
   country: string | null;
   heritage_countries: string[];
+  gender: Gender | null;
+  /** Free text, only when gender is self_described. */
+  gender_description: string | null;
   profession: string | null;
   company: string | null;
   education: string | null;
@@ -93,6 +98,9 @@ export interface MemberProfile {
   location: string | null;
   country: string | null;
   heritage_countries: string[];
+  gender: Gender | null;
+  /** Free text, only when gender is self_described. */
+  gender_description: string | null;
   profession: string | null;
   company: string | null;
   skills: string[];

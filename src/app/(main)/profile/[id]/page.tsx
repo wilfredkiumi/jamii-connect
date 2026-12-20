@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { Briefcase, Calendar, Clock, ExternalLink, Globe, Loader2, MapPin, Shield, UserCheck, UserPlus } from 'lucide-react'
+import { Briefcase, Calendar, Clock, ExternalLink, Globe, Loader2, MapPin, Shield, User, UserCheck, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +15,7 @@ import { useViewerState } from '@/hooks/use-viewer'
 import { getMember, respondToConnection } from '@/lib/api/client'
 import ConnectDialog from '@/components/features/ConnectDialog'
 import { getCountryFlag } from '@/lib/country-flag'
+import { genderLabel } from '@/lib/gender'
 import type { MemberProfile } from '@/types/database'
 
 const nameOf = (m: MemberProfile) => m.full_name ?? m.username ?? 'Jamii member'
@@ -181,6 +182,12 @@ export default function MemberProfilePage() {
                   <p>
                     <Globe className="inline h-4 w-4 mr-2" />
                     From {member.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}
+                  </p>
+                )}
+                {genderLabel(member.gender, member.gender_description) && (
+                  <p>
+                    <User className="inline h-4 w-4 mr-2" />
+                    {genderLabel(member.gender, member.gender_description)}
                   </p>
                 )}
                 <p>
