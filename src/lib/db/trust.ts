@@ -6,7 +6,7 @@ import { TRUST_MIN_DAYS, VOUCHES_PER_WEEK } from '@/lib/trust/config';
 
 type TrustProfile = Pick<
   Profile,
-  'id' | 'is_admin' | 'trusted_at' | 'vouched_at' | 'phone_verified_at' | 'needs_vouch' | 'created_at'
+  'id' | 'is_admin' | 'trusted_at' | 'vouched_at' | 'phone_verified_at' | 'needs_vouch' | 'created_at' | 'country'
 >;
 
 /** Accepted connections with members who joined over TRUST_MIN_DAYS ago. */
@@ -32,7 +32,7 @@ export async function getTrustStatus(profile: TrustProfile): Promise<TrustStatus
 
 export async function getTrustStatusById(profileId: string): Promise<TrustStatus | null> {
   const profile = await queryOne<TrustProfile>(
-    `SELECT id, is_admin, trusted_at, vouched_at, phone_verified_at, needs_vouch, created_at FROM profiles WHERE id = $1`,
+    `SELECT id, is_admin, trusted_at, vouched_at, phone_verified_at, needs_vouch, created_at, country FROM profiles WHERE id = $1`,
     [profileId]
   );
   return profile ? getTrustStatus(profile) : null;

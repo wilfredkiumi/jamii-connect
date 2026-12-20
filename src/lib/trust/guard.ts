@@ -7,6 +7,10 @@ import { geoPolicy, isHomeCountry } from './config';
 
 /** What a limited member is told they need to do. */
 export function unlockHint(status: TrustStatus): string {
+  if (status.lives_in_home_country) {
+    return 'Posting is for members living in the diaspora. You can still browse and connect.';
+  }
+  if (!status.residence_set) return 'Add the country you live in now to your profile first.';
   if (status.phone_required && !status.phone_verified) {
     return 'Verify your mobile number first, then ask a member who knows you to vouch for you.';
   }

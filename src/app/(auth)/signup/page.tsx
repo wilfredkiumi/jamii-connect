@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { safeCallbackUrl } from '@/lib/safe-redirect'
 import { rememberInvite, claimPendingInvitation } from '@/lib/invitations-client'
+import { DiasporaRulesNotice, ResidenceWarning } from '@/components/features/DiasporaNotice'
 import { applyPendingCountries, rememberSignupCountries, ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import { CountryPicker } from '@/components/features/CountryPicker'
 import { Loader2 } from 'lucide-react'
@@ -38,6 +39,10 @@ function SignUpForm() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!country) {
+      toast.error('Please tell us which country you live in now.')
+      return
+    }
     if (!agreed) {
       toast.error('Please confirm you are 16 or over and accept the Terms and Privacy Policy.')
       return
@@ -109,6 +114,7 @@ function SignUpForm() {
           </div>
 
           <form onSubmit={handleSignUp} className="space-y-5">
+            <DiasporaRulesNotice />
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName" className="text-[var(--clay-800)]">First Name</Label>
@@ -149,15 +155,16 @@ function SignUpForm() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="country" className="text-[var(--clay-800)]">Where do you live?</Label>
+                <Label htmlFor="country" className="text-[var(--clay-800)]">Where do you live now?</Label>
                 <CountryPicker id="country" value={country} onChange={setCountry} countries={RESIDENCE_COUNTRIES} placeholder="Country you live in" />
+                <ResidenceWarning country={country} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="heritage" className="text-[var(--clay-800)]">Where are you from?</Label>
                 <CountryPicker id="heritage" value={heritage} onChange={setHeritage} countries={ORIGIN_COUNTRIES} placeholder="Country of origin" />
               </div>
             </div>
-            <p className="text-xs text-[var(--clay-500)] -mt-3">Optional. We use these to find your people: Nigerians in Birmingham, Kenyans in Toronto.</p>
+            <p className="text-xs text-[var(--clay-500)] -mt-3">Where you live is required; where you’re from is optional. We use these to find your people: Nigerians in Birmingham, Kenyans in Toronto.</p>
             <div className="space-y-2">
               <Label htmlFor="password" className="text-[var(--clay-800)]">Password</Label>
               <Input

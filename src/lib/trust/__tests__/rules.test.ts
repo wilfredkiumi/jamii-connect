@@ -12,6 +12,7 @@ const base: TrustInputs = {
   phone_verified_at: null,
   needs_vouch: false,
   created_at: new Date(NOW - DAY).toISOString(),
+  country: 'United Kingdom',
   established_connections: 0,
 };
 
@@ -39,6 +40,21 @@ describe('evaluateTrust', () => {
     expect(evaluateTrust(flagged, NOW).trusted).toBe(false);
     expect(evaluateTrust(flagged, NOW).unlocks_at).toBeNull();
     expect(evaluateTrust({ ...flagged, vouched_at: '2026-12-20' }, NOW).trusted).toBe(true);
+  });
+
+  it('never lets someone living in a home country post, even when vouched', () => {
+    const inUganda = { ...base, country: 'Uganda', vouched_at: '2026-12-20', established_connections: 5 };
+    const status = evaluateTrust(inUganda, NOW);
+    expect(status.trusted).toBe(false);
+    expect(status.lives_in_home_country).toBe(true);
+    // Grandfathered members and admins are exempt.
+    expect(evaluateTrust({ ...inUganda, trusted_at: '2026-12-01' }, NOW).trusted).toBe(true);
+  });
+
+  it('needs the country they live in', () => {
+    const status = evaluateTrust({ ...base, country: null, vouched_at: '2026-12-20' }, NOW);
+    expect(status.trusted).toBe(false);
+    expect(status.residence_set).toBe(false);
   });
 
   it('needs a verified phone on every path when phone verification is on', () => {

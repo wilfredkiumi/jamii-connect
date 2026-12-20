@@ -12,6 +12,8 @@ const limited = {
   phone_verified: false,
   vouched: false,
   needs_vouch: true,
+  residence_set: true,
+  lives_in_home_country: false,
   connections: 0,
   connections_needed: 3,
   unlocks_at: null,
@@ -30,6 +32,12 @@ describe('requireTrusted', () => {
     const body = await res!.json();
     expect(body.code).toBe('limited');
     expect(body.error).toMatch(/New members can’t post jobs yet\. Ask a member who knows you to vouch/);
+  });
+
+  it('tells home-country residents posting is for the diaspora', async () => {
+    db.getTrustStatus.mockResolvedValueOnce({ ...limited, lives_in_home_country: true });
+    const body = await (await requireTrusted({ id: 'me' } as Profile, 'post'))!.json();
+    expect(body.error).toMatch(/Posting is for members living in the diaspora/);
   });
 });
 

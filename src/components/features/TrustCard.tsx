@@ -44,6 +44,24 @@ export default function TrustCard() {
     )
   }
 
+  // Living back home: they can browse and connect, but posting is for the diaspora.
+  if (trust.lives_in_home_country) {
+    return (
+      <Card className="border-[var(--gold)]">
+        <CardContent className="pt-6 space-y-1">
+          <p className="font-medium flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-[var(--gold)]" /> Posting is for members living in the diaspora
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Your profile says you live in an African or Caribbean country, so you can browse, connect and RSVP, but not
+            post or list. Moved abroad? <Link href="/profile" className="text-[var(--terracotta)] underline">Update where you live</Link>{' '}
+            and verify your local mobile number.
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
   const unlockDate = trust.unlocks_at
     ? new Date(trust.unlocks_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
     : null
@@ -62,6 +80,10 @@ export default function TrustCard() {
           listing jobs, services and events, and adding notes to connection requests unlock when:
         </p>
         <ul className="space-y-2">
+          <Step done={trust.residence_set}>
+            You add the country you live in now{' '}
+            {!trust.residence_set && <Link href="/profile" className="text-[var(--terracotta)] underline">Add it</Link>}
+          </Step>
           {trust.phone_required && (
             <Step done={trust.phone_verified}>
               You verify your mobile number{' '}

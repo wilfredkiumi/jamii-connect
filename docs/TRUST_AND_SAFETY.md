@@ -21,7 +21,10 @@ members are exempt. Until SMS is switched on, new members can't list at all.
 ## How a member becomes trusted (`src/lib/trust/rules.ts`)
 
 - An admin, or a member grandfathered by migration 013 (`trusted_at`), is always trusted.
-- Otherwise they need a verified mobile (when `PHONE_VERIFICATION_ENABLED=true`) **and** one of:
+- Otherwise they must say which country they live in now, and it must not be a
+  home country. Members living in, say, Uganda can browse and connect but never
+  post or list, even with a vouch. Sign-up asks for it (required) and warns them.
+- They also need a verified mobile (when `PHONE_VERIFICATION_ENABLED=true`) **and** one of:
   - a vouch from a trusted member (the Vouch button on their profile, or joining through a trusted member's invite within 2 days of signing up),
   - 3 accepted connections with members who joined over 7 days ago,
   - 7 days since joining.

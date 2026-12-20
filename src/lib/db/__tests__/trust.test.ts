@@ -13,6 +13,7 @@ const trustedVoucher = {
   phone_verified_at: null,
   needs_vouch: false,
   created_at: '2026-11-01',
+  country: 'United Kingdom',
 };
 
 describe('vouchFor', () => {

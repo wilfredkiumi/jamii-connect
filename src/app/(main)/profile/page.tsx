@@ -39,6 +39,8 @@ import { getCountryFlag } from '@/lib/country-flag'
 import { GENDER_OPTIONS, genderLabel } from '@/lib/gender'
 import type { Gender } from '@/types/database'
 import { CountryPicker } from '@/components/features/CountryPicker'
+import { ResidenceWarning } from '@/components/features/DiasporaNotice'
+import { useTrust } from '@/hooks/use-trust'
 import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import type { MemberProfile, Photo, ProfileWithStats as Profile } from '@/types/database'
 
@@ -54,6 +56,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [photos, setPhotos] = useState<Photo[] | null>(null)
   const [loading, setLoading] = useState(true)
+  const { trust } = useTrust()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [editedProfile, setEditedProfile] = useState<Partial<Profile>>({})
@@ -390,6 +393,20 @@ export default function ProfilePage() {
                   ) : (
                     <Input value={profile.country ?? ''} placeholder="Not added yet" disabled />
                   )}
+                  <ResidenceWarning country={editing ? editedProfile.country : profile.country} />
+                </div>
+                <div>
+                  <span className="text-sm font-medium">Mobile number</span>
+                  <div className="flex items-center gap-3 h-10">
+                    <span className="text-sm text-muted-foreground">
+                      {trust?.phone ? `${trust.phone} · verified, only you can see it` : 'Not verified yet'}
+                    </span>
+                    {trust?.phone_available && (
+                      <Link href="/verify-phone" className="text-sm text-[var(--terracotta)] underline">
+                        {trust.phone ? 'Change' : 'Verify to post'}
+                      </Link>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="profile-heritage" className="text-sm font-medium">Country of origin</label>

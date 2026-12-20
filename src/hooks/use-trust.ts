@@ -10,6 +10,8 @@ export interface TrustState {
   phone: string | null
   vouched: boolean
   needs_vouch: boolean
+  residence_set: boolean
+  lives_in_home_country: boolean
   connections: number
   connections_needed: number
   unlocks_at: string | null
