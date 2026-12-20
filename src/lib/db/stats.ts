@@ -19,7 +19,12 @@ export async function getDashboardStats(profileId: string | null): Promise<Dashb
   }>(
     `SELECT
        (SELECT COUNT(*) FROM profiles) AS total_members,
-       (SELECT COUNT(DISTINCT country) FROM profiles WHERE country IS NOT NULL AND country <> '') AS countries,
+       -- Countries members live in and come from.
+       (SELECT COUNT(DISTINCT LOWER(TRIM(c))) FROM (
+          SELECT country AS c FROM profiles
+          UNION ALL
+          SELECT unnest(heritage_countries) FROM profiles
+        ) all_countries WHERE c IS NOT NULL AND TRIM(c) <> '') AS countries,
        (SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW())) AS active_jobs,
        (SELECT COUNT(*) FROM events WHERE start_date >= NOW()) AS upcoming_events,
        (SELECT COUNT(*) FROM connections
