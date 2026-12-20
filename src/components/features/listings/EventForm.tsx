@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/select'
 import { ArrowLeft, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { ListingWriter } from './ListingWriter'
 import { format } from 'date-fns'
 import type { Event } from '@/types/database'
 import { LISTING_COUNTRIES } from '@jamii/validation'
@@ -169,6 +170,15 @@ export function EventForm({ existing }: { existing?: Event }) {
             <CardTitle>Event details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {!editing && (
+              <ListingWriter
+                kind="event"
+                context={{ location: formData.location, start_date: formData.start_date, event_type: formData.event_type }}
+                onDraft={(d) =>
+                  setFormData((prev) => ({ ...prev, title: prev.title || d.title, description: d.description, tags: Array.from(new Set([...prev.tags, ...d.tags])) }))
+                }
+              />
+            )}
             <div className="space-y-2">
               <Label htmlFor="title">Event title *</Label>
               <Input

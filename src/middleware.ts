@@ -32,9 +32,11 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  const protectedRoutes = ['/dashboard', '/profile', '/admin', '/my-listings', '/connections', '/jobs/post', '/events/create', '/services/add', '/posts/new'];
+  // '/profile' is matched exactly below: /profile/<id> is a member's public page.
+  const protectedRoutes = ['/dashboard', '/admin', '/my-listings', '/connections', '/jobs/post', '/events/create', '/services/add', '/posts/new', '/notifications'];
   const isProtectedRoute =
     protectedRoutes.some(route => pathname.startsWith(route)) ||
+    pathname === '/profile' ||
     /^\/forums\/[^/]+\/[^/]+\/new$/.test(pathname) ||
     /^\/(jobs|events|services)\/[^/]+\/edit$/.test(pathname);
 

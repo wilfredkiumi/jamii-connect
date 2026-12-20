@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { notify } from '@/lib/notifications';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { claimInvitation } from '@/lib/db/invitations';
 
@@ -21,6 +22,18 @@ export async function POST(request: NextRequest) {
     // Already claimed, expired, or never existed — not an error for the user.
     return NextResponse.json({ ok: false, reason: 'invalid_or_claimed' });
   }
+
+  const who = auth.profile.full_name || 'Someone you invited';
+  after(() =>
+    notify(invitation.inviter_id, {
+      category: 'invites',
+      type: 'invite_joined',
+      actorId: auth.profile.id,
+      title: `${who} joined Join Jamii`,
+      body: 'They signed up with your invite. Say hello and connect.',
+      url: `/profile/${auth.profile.id}`,
+    })
+  );
 
   return NextResponse.json({ ok: true, invitation });
 }

@@ -4,6 +4,7 @@ import { parseBody, forumTopicCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listTopics, createTopic } from '@/lib/db/forums';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
+import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -27,7 +28,11 @@ export async function POST(request: NextRequest) {
 
   const parsed = await parseBody(request, forumTopicCreateSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const screen = await screenContent('forum topic', `${parsed.data.title}\n\n${parsed.data.content}`);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
   const topic = await createTopic({ ...parsed.data, author_id: auth.profile.id });
+  await flagForReview(screen, 'forum_topic', topic.id);
 
   return NextResponse.json(topic, { status: 201 });
 }

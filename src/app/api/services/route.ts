@@ -5,6 +5,7 @@ import { parseBody, serviceCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listServices, createService } from '@/lib/db/services';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
+import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -29,6 +30,9 @@ export async function POST(request: Request) {
   const parsed = await parseBody(request, serviceCreateSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const d = parsed.data;
+  const screen = await screenContent('service listing', `${d.service_name}\n\n${d.description}\n${d.website ?? ''}`);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
   const service = await createService({
     ...d,
     country: d.country ?? null,
@@ -41,5 +45,6 @@ export async function POST(request: Request) {
     featured_until: null,
     provider_id: auth.profile.id,
   });
+  await flagForReview(screen, 'service', service.id);
   return NextResponse.json(service, { status: 201 });
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import BioHelper from '@/components/features/BioHelper'
+import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -8,13 +10,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import {
   MapPin,
   Briefcase,
@@ -41,6 +36,8 @@ import { ProfilePhoto } from '@/components/features/ProfilePhoto'
 import { PhotoGallery } from '@/components/features/PhotoGallery'
 import { getMember, getUserProfile, updateUserProfile } from '@/lib/api/client'
 import { getCountryFlag } from '@/lib/country-flag'
+import { CountryPicker } from '@/components/features/CountryPicker'
+import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import type { MemberProfile, Photo, ProfileWithStats as Profile } from '@/types/database'
 
 // The schema stores a single nullable full_name and a heritage_countries array;
@@ -152,18 +149,6 @@ export default function ProfilePage() {
     })
   }
 
-  const countries = [
-    'United Kingdom', 'United States', 'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan',
-    'Nigeria', 'Ghana', 'South Africa', 'Ethiopia', 'Somalia', 'Zimbabwe', 'Sierra Leone',
-    'Canada', 'Australia', 'Germany', 'France', 'Netherlands', 'Sweden'
-  ]
-
-  const heritageCountries = [
-    'Kenya', 'Uganda', 'Tanzania', 'Rwanda', 'Burundi', 'South Sudan', 'Ethiopia', 'Somalia',
-    'Nigeria', 'Ghana', 'South Africa', 'Zimbabwe', 'Sierra Leone', 'DR Congo', 'Cameroon',
-    'Jamaica', 'Trinidad & Tobago', 'Barbados', 'Guyana'
-  ]
-
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-8">
@@ -229,7 +214,7 @@ export default function ProfilePage() {
                 )}
                 {heritage(profile) && (
                   <div className="flex items-center space-x-2 mt-2">
-                    <span className="text-sm text-muted-foreground">Heritage:</span>
+                    <span className="text-sm text-muted-foreground">From</span>
                     <span className="text-sm font-medium">
                       {getCountryFlag(heritage(profile) ?? '')} {heritage(profile)}
                     </span>
@@ -253,6 +238,14 @@ export default function ProfilePage() {
                   <Target className="h-3 w-3 mr-1" />
                   Seeking Mentorship
                 </Badge>
+              )}
+              {!editing && profile.is_public_profile && (
+                <Button asChild variant="outline">
+                  <Link href={`/profile/${profile.id}`}>
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    View public profile
+                  </Link>
+                </Button>
               )}
               <Button
                 onClick={() => setEditing(!editing)}
@@ -315,12 +308,23 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {editing ? (
+                <>
                 <Textarea
                   placeholder="Tell us about yourself..."
                   value={editedProfile.bio || ''}
                   onChange={(e) => setEditedProfile({ ...editedProfile, bio: e.target.value })}
                   rows={4}
                 />
+                <BioHelper
+                  onPickBio={(bio) => setEditedProfile((prev) => ({ ...prev, bio }))}
+                  onAddInterest={(i) =>
+                    setEditedProfile((prev) => ({ ...prev, interests: Array.from(new Set([...(prev.interests ?? []), i])) }))
+                  }
+                  onAddSkill={(sk) =>
+                    setEditedProfile((prev) => ({ ...prev, skills: Array.from(new Set([...(prev.skills ?? []), sk])) }))
+                  }
+                />
+                </>
               ) : (
                 <p className="text-[var(--clay-600)]">{profile.bio}</p>
               )}
@@ -350,25 +354,41 @@ export default function ProfilePage() {
                   )}
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Country</label>
+                  <label htmlFor="profile-country" className="text-sm font-medium">Country you live in</label>
                   {editing ? (
-                    <Select
+                    <CountryPicker
+                      id="profile-country"
                       value={editedProfile.country || ''}
-                      onValueChange={(value) => setEditedProfile({ ...editedProfile, country: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select country" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {countries.map((country) => (
-                          <SelectItem key={country} value={country}>
-                            {getCountryFlag(country)} {country}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(value) => setEditedProfile({ ...editedProfile, country: value || null })}
+                      countries={RESIDENCE_COUNTRIES}
+                      placeholder="Select country"
+                      allowClear
+                    />
                   ) : (
                     <Input value={profile.country ?? ''} placeholder="Not added yet" disabled />
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="profile-heritage" className="text-sm font-medium">Country of origin</label>
+                  {editing ? (
+                    <CountryPicker
+                      id="profile-heritage"
+                      value={editedProfile.heritage_countries?.[0] ?? ''}
+                      onChange={(value) =>
+                        setEditedProfile({
+                          ...editedProfile,
+                          // The first entry is the primary country of origin; keep any others.
+                          heritage_countries: value
+                            ? [value, ...(editedProfile.heritage_countries ?? []).slice(1).filter((c) => c !== value)]
+                            : (editedProfile.heritage_countries ?? []).slice(1),
+                        })
+                      }
+                      countries={ORIGIN_COUNTRIES}
+                      placeholder="Select country"
+                      allowClear
+                    />
+                  ) : (
+                    <Input value={heritage(profile) ?? ''} placeholder="Not added yet" disabled />
                   )}
                 </div>
               </div>
@@ -618,7 +638,7 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-medium">Public Profile</h3>
-                  <p className="text-sm text-muted-foreground">Make your profile visible to other community members</p>
+                  <p className="text-sm text-muted-foreground">Anyone can find and view your profile, including people who aren&apos;t signed in and search engines. Turn off to hide it from everyone but you. Your email and phone are never shown.</p>
                 </div>
                 <Switch
                   checked={editing ? editedProfile.is_public_profile : profile.is_public_profile}

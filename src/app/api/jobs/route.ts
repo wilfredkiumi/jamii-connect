@@ -5,6 +5,7 @@ import { parseBody, jobCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listJobs, createJob } from '@/lib/db/jobs';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
+import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
 
   const parsed = await parseBody(request, jobCreateSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const screen = await screenContent('job advert', `${parsed.data.title} at ${parsed.data.company}\n\n${parsed.data.description}\n${(parsed.data.requirements ?? []).join('\n')}\nApply: ${parsed.data.application_url ?? ''} ${parsed.data.application_email ?? ''}`);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
   const job = await createJob({
     ...parsed.data,
     company_logo: parsed.data.company_logo ?? null,
@@ -44,5 +48,6 @@ export async function POST(request: Request) {
     tier: 'standard',
     posted_by: auth.profile.id,
   });
+  await flagForReview(screen, 'job', job.id);
   return NextResponse.json(job, { status: 201 });
 }

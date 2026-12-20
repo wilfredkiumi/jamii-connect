@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { Briefcase, Calendar, Clock, ExternalLink, Loader2, MapPin, Shield, UserCheck, UserPlus } from 'lucide-react'
+import { Briefcase, Calendar, Clock, ExternalLink, Globe, Loader2, MapPin, Shield, UserCheck, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import { PhotoGallery } from '@/components/features/PhotoGallery'
-import { useViewer } from '@/hooks/use-viewer'
-import { createConnection, getMember, respondToConnection } from '@/lib/api/client'
+import { useViewerState } from '@/hooks/use-viewer'
+import { getMember, respondToConnection } from '@/lib/api/client'
+import ConnectDialog from '@/components/features/ConnectDialog'
 import { getCountryFlag } from '@/lib/country-flag'
 import type { MemberProfile } from '@/types/database'
 
@@ -20,6 +21,7 @@ const nameOf = (m: MemberProfile) => m.full_name ?? m.username ?? 'Jamii member'
 
 function ConnectButton({ member, onChanged }: { member: MemberProfile; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
+  const [composing, setComposing] = useState(false)
   const { connection } = member
 
   const run = async (action: () => Promise<{ error: Error | null }>, success: string) => {
@@ -50,18 +52,26 @@ function ConnectButton({ member, onChanged }: { member: MemberProfile; onChanged
   }
   const accept = connection?.status === 'pending'
   return (
+    <>
+    <ConnectDialog
+      person={{ id: member.id, full_name: member.full_name }}
+      open={composing}
+      onOpenChange={setComposing}
+      onSent={onChanged}
+    />
     <Button
       disabled={busy}
       className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
       onClick={() =>
         accept
           ? run(() => respondToConnection(connection.id, 'accepted'), 'You are now connected')
-          : run(() => createConnection(member.id), 'Connection request sent')
+          : setComposing(true)
       }
     >
       {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <UserPlus className="h-4 w-4 mr-2" />}
       {accept ? 'Accept request' : 'Connect'}
     </Button>
+    </>
   )
 }
 
@@ -81,7 +91,8 @@ function Tags({ title, items }: { title: string; items: string[] }) {
 
 export default function MemberProfilePage() {
   const { id } = useParams<{ id: string }>()
-  const viewer = useViewer()
+  const { viewer, loaded: viewerLoaded } = useViewerState()
+  const signedOut = viewerLoaded && !viewer
   const [member, setMember] = useState<MemberProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -105,7 +116,7 @@ export default function MemberProfilePage() {
             <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-2">This profile is not available</h1>
             <p className="text-[var(--clay-600)] mb-6">It may be private, or the member may have left Jamii.</p>
             <Button asChild variant="outline">
-              <Link href="/connections">Find members</Link>
+              <Link href={viewer ? '/connections' : '/search'}>Find members</Link>
             </Button>
           </>
         ) : (
@@ -163,11 +174,14 @@ export default function MemberProfilePage() {
                 {place && (
                   <p>
                     <MapPin className="inline h-4 w-4 mr-2" />
-                    {place} {member.country && getCountryFlag(member.country)}
+                    {member.country && `${getCountryFlag(member.country)} `}{place}
                   </p>
                 )}
                 {member.heritage_countries?.length > 0 && (
-                  <p>Heritage: {member.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}</p>
+                  <p>
+                    <Globe className="inline h-4 w-4 mr-2" />
+                    From {member.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}
+                  </p>
                 )}
                 <p>
                   <Calendar className="inline h-4 w-4 mr-2" />
@@ -187,6 +201,14 @@ export default function MemberProfilePage() {
           {member.bio && <p className="mt-4 text-[var(--clay-700)] whitespace-pre-wrap break-words">{member.bio}</p>}
 
           <div className="flex flex-wrap items-center gap-4 mt-5">
+            {signedOut && (
+              <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+                <Link href={`/signup?callbackUrl=${encodeURIComponent(`/profile/${member.id}`)}`}>
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Join Jamii to connect
+                </Link>
+              </Button>
+            )}
             {viewer &&
               (isOwn ? (
                 <Button asChild variant="outline">
@@ -217,12 +239,21 @@ export default function MemberProfilePage() {
         </CardContent>
       </Card>
 
-      <PhotoGallery
-        photos={member.photos}
-        ownerId={member.id}
-        ownerName={name}
-        onChange={(update) => setMember((m) => m && { ...m, photos: update(m.photos) })}
-      />
+      {viewer ? (
+        <PhotoGallery
+          photos={member.photos}
+          ownerId={member.id}
+          ownerName={name}
+          onChange={(update) => setMember((m) => m && { ...m, photos: update(m.photos) })}
+        />
+      ) : signedOut ? (
+        <p className="text-sm text-[var(--clay-600)] text-center">
+          <Link href={`/login?callbackUrl=${encodeURIComponent(`/profile/${member.id}`)}`} className="text-[var(--terracotta)] hover:underline">
+            Log in
+          </Link>{' '}
+          to see {name.split(' ')[0]}&apos;s photos and send a connection request.
+        </p>
+      ) : null}
 
       {hasDetails && (
         <Card>

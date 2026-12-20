@@ -4,7 +4,7 @@ import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { listConnections, createConnection, respondToConnection, cancelConnection } from '@/lib/db/connections';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
-import { notifyMember } from '@/lib/push/send';
+import { notify } from '@/lib/notifications';
 
 const createSchema = z.object({
   addressee_id: z.string().uuid(),
@@ -43,7 +43,10 @@ export async function POST(request: Request) {
   });
   const who = auth.profile.full_name || 'A Jamii member';
   after(() =>
-    notifyMember(parsed.data.addressee_id, {
+    notify(parsed.data.addressee_id, {
+      category: 'connections',
+      type: 'connection_request',
+      actorId: auth.profile.id,
       title: 'New connection request',
       body: parsed.data.message ? `${who}: ${parsed.data.message.slice(0, 120)}` : `${who} wants to connect with you`,
       url: '/connections',
@@ -74,10 +77,13 @@ export async function PATCH(request: Request) {
   if (connection.status === 'accepted') {
     const who = auth.profile.full_name || 'A Jamii member';
     after(() =>
-      notifyMember(connection.requester_id, {
+      notify(connection.requester_id, {
+        category: 'connections',
+        type: 'connection_accepted',
+        actorId: auth.profile.id,
         title: 'You’re connected',
         body: `${who} accepted your connection request`,
-        url: `/members/${auth.profile.id}`,
+        url: `/profile/${auth.profile.id}`,
       })
     );
   }

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { EventWithOrganizer, Job, ServiceWithProvider } from '@jamii/types';
+import type { EventWithOrganizer, Job, ProfileWithStats, ServiceWithProvider } from '@jamii/types';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -34,13 +34,16 @@ async function runSearch(scope: Scope, q: string): Promise<Result[]> {
 
 const NOUN: Record<Scope, string> = { people: 'members', events: 'events', jobs: 'jobs', services: 'services' };
 
-function MemberRow({ m }: { m: Member }) {
+function MemberRow({ m, isMe }: { m: Member; isMe: boolean }) {
   return (
     <Card onPress={() => router.push(`/members/${m.id}`)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <Avatar uri={m.avatar_url} name={m.full_name} size={48} />
         <View style={{ flex: 1 }}>
-          <Text style={type.heading}>{m.full_name ?? 'Jamii member'}</Text>
+          <Text style={type.heading}>
+            {m.full_name ?? 'Jamii member'}
+            {isMe ? <Text style={type.small}>  (you)</Text> : null}
+          </Text>
           <Text style={type.small}>{[m.profession, place(m.location, m.country)].filter(Boolean).join(' · ')}</Text>
         </View>
       </View>
@@ -60,6 +63,7 @@ export default function Search() {
     return () => clearTimeout(t);
   }, [text]);
 
+  const me = useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.getUserProfile<ProfileWithStats>()) });
   const ready = q.length >= 2;
   const results = useQuery({ queryKey: ['search', scope, q], queryFn: () => runSearch(scope, q), enabled: ready });
 
@@ -108,7 +112,7 @@ export default function Search() {
           ListEmptyComponent={<CenteredMessage title={`No ${NOUN[scope]} match “${q}”`} body="Try a different word, or another tab." />}
           renderItem={({ item: r }) =>
             r.scope === 'people' ? (
-              <MemberRow m={r.item} />
+              <MemberRow m={r.item} isMe={r.item.id === me.data?.id} />
             ) : r.scope === 'events' ? (
               <EventCard event={r.item} />
             ) : r.scope === 'jobs' ? (

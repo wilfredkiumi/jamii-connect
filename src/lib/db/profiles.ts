@@ -162,12 +162,21 @@ export type PublicProfile = Pick<
 
 /**
  * One member's page. Null when there is no such member, or the profile is
- * private and the viewer is neither its owner nor a moderator.
+ * private and the viewer is neither its owner nor a moderator. Signed-out
+ * visitors (viewer null) only ever see public profiles, with no connection.
  */
 export async function getMemberProfile(
   id: string,
-  viewer: { id: string; is_admin: boolean }
+  viewer: { id: string; is_admin: boolean } | null
 ): Promise<Omit<MemberProfile, 'photos'> | null> {
+  if (!viewer) {
+    return queryOne<Omit<MemberProfile, 'photos'>>(
+      `SELECT ${PUBLIC_PROFILE_COLUMNS}, is_public_profile, created_at, NULL AS connection
+       FROM profiles p
+       WHERE p.id = $1 AND p.is_public_profile IS TRUE`,
+      [id]
+    );
+  }
   return queryOne<Omit<MemberProfile, 'photos'>>(
     `SELECT ${PUBLIC_PROFILE_COLUMNS}, is_public_profile, created_at,
       (SELECT json_build_object('id', c.id, 'status', c.status, 'sent_by_me', c.requester_id = $2)
@@ -193,9 +202,17 @@ function clampLimit(limit?: number): number {
 export async function listProfiles(options?: {
   limit?: number;
   offset?: number;
+  /** Country the member lives in now. */
   country?: string;
+  /** Country of origin: matches any of the member's heritage countries. */
+  heritage?: string;
   is_mentor?: boolean;
   q?: string;
+  /**
+   * Ranks people like the viewer first: same country of origin and same
+   * country of residence, then either one, then newest.
+   */
+  relevantTo?: { country: string | null; heritage_countries: string[] | null };
 }): Promise<PublicProfile[]> {
   // Private profiles never appear in the directory.
   const conditions: string[] = ['is_public_profile = TRUE'];
@@ -203,8 +220,12 @@ export async function listProfiles(options?: {
   let i = 1;
 
   if (options?.country) {
-    conditions.push(`country = $${i++}`);
+    conditions.push(`LOWER(country) = LOWER($${i++})`);
     params.push(options.country);
+  }
+  if (options?.heritage) {
+    conditions.push(`EXISTS (SELECT 1 FROM unnest(heritage_countries) h WHERE LOWER(h) = LOWER($${i++}))`);
+    params.push(options.heritage);
   }
   if (options?.is_mentor !== undefined) {
     conditions.push(`is_mentor = $${i++}`);
@@ -213,10 +234,21 @@ export async function listProfiles(options?: {
 
   if (options?.q) {
     conditions.push(
-      `(full_name ILIKE $${i} OR username ILIKE $${i} OR profession ILIKE $${i} OR company ILIKE $${i} OR location ILIKE $${i})`
+      `(full_name ILIKE $${i} OR username ILIKE $${i} OR profession ILIKE $${i} OR company ILIKE $${i}
+        OR location ILIKE $${i} OR country ILIKE $${i} OR array_to_string(heritage_countries, ' ') ILIKE $${i})`
     );
     params.push(`%${options.q}%`);
     i++;
+  }
+
+  let order = 'created_at DESC';
+  const viewer = options?.relevantTo;
+  if (viewer && (viewer.country || viewer.heritage_countries?.length)) {
+    const sameHome = `COALESCE(heritage_countries && $${i++}::text[], FALSE)`;
+    params.push(viewer.heritage_countries ?? []);
+    const sameCountry = `COALESCE(LOWER(country) = LOWER($${i++}), FALSE)`;
+    params.push(viewer.country);
+    order = `(${sameHome} AND ${sameCountry}) DESC, ${sameHome} DESC, ${sameCountry} DESC, created_at DESC`;
   }
 
   const where = `WHERE ${conditions.join(' AND ')}`;
@@ -225,7 +257,7 @@ export async function listProfiles(options?: {
 
   params.push(limit, offset);
   return query<PublicProfile>(
-    `SELECT ${PUBLIC_PROFILE_COLUMNS} FROM profiles ${where} ORDER BY created_at DESC LIMIT $${i++} OFFSET $${i}`,
+    `SELECT ${PUBLIC_PROFILE_COLUMNS} FROM profiles ${where} ORDER BY ${order} LIMIT $${i++} OFFSET $${i}`,
     params
   );
 }
