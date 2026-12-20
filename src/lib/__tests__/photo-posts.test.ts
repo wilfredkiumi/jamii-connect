@@ -6,6 +6,7 @@ const storePhoto = vi.fn();
 const deletePhotos = vi.fn();
 vi.mock('@/lib/auth/verify-token', () => ({ getAuthenticatedUser: auth }));
 vi.mock('@/lib/db/posts', () => ({ createPost, listPosts: vi.fn() }));
+vi.mock('@/lib/ai/moderation', () => ({ screenContent: vi.fn(async () => null), refusal: () => null, flagForReview: vi.fn() }));
 vi.mock('@/lib/photos', async (original) => ({
   ...(await original<typeof import('../photos')>()),
   storePhoto,

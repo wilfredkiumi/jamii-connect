@@ -219,7 +219,7 @@ export function scoreTopic(v: Viewer, t: TopicCandidate, now = Date.now()): Scor
     ...(v.interests ?? []),
     ...(v.skills ?? []),
     v.profession ?? '',
-    city(v.location),
+    (v.location ?? '').split(',')[0].trim(),
   ].filter((x) => x && x.length > 2);
   const hits = Array.from(new Set(terms.filter((term) => text.includes(norm(term)))));
   if (hits.length) {
