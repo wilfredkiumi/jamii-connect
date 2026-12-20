@@ -4,7 +4,7 @@ import { awsCredentialsProvider } from '@vercel/functions/oidc';
 /**
  * Claude on Amazon Bedrock, in the London region so member data stays in the
  * UK. Vercel assumes the same kind of OIDC role as photo storage, so no AWS
- * keys live in Vercel. The role needs bedrock:InvokeModel* on the model.
+ * keys live in Vercel. The role needs bedrock-mantle:CreateInference on the model.
  *
  * Every AI feature is optional: when Bedrock isn't configured or a call
  * fails, callers fall back to a non-AI result rather than erroring.

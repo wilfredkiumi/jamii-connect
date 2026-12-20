@@ -21,7 +21,7 @@ these statements to that role or create a second role and set `AI_ROLE_ARN` /
     {
       "Sid": "ClaudeOnBedrock",
       "Effect": "Allow",
-      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock-mantle:CreateInference"],
+      "Action": ["bedrock-mantle:CreateInference"],
       "Resource": "*"
     },
     {
@@ -35,7 +35,7 @@ these statements to that role or create a second role and set `AI_ROLE_ARN` /
 ```
 
 Enable the Claude model in the Bedrock console for eu-west-2 if it isn't yet.
-Check the exact Mantle IAM action names against the Bedrock docs when applying.
+You can narrow `Resource` to the model ARNs once they're enabled.
 
 ## 3. Vercel env vars (Production, then Preview for staging)
 
