@@ -87,13 +87,17 @@ export default function ProfilePage() {
   }
 
   const handleSave = async () => {
+    if (!editedProfile.full_name?.trim()) {
+      toast.error('Please add your name')
+      return
+    }
     try {
       setSaving(true)
       
       // Only allowlisted columns are accepted by PATCH /api/profile; anything
       // else in this object is ignored server-side.
       const updateData = {
-        full_name: editedProfile.full_name,
+        full_name: editedProfile.full_name.trim(),
         bio: editedProfile.bio,
         location: editedProfile.location,
         country: editedProfile.country,
@@ -190,7 +194,22 @@ export default function ProfilePage() {
               />
               <div>
                 <div className="flex items-center space-x-2">
-                  <h1 className="text-display text-3xl font-bold text-foreground">{displayName(profile)}</h1>
+                  {editing ? (
+                    <div>
+                      <label htmlFor="profile-full-name" className="sr-only">Your name</label>
+                      <Input
+                        id="profile-full-name"
+                        value={editedProfile.full_name ?? ''}
+                        onChange={(e) => setEditedProfile({ ...editedProfile, full_name: e.target.value })}
+                        placeholder="Your name"
+                        maxLength={120}
+                        autoComplete="name"
+                        className="text-xl font-semibold h-11 max-w-xs"
+                      />
+                    </div>
+                  ) : (
+                    <h1 className="text-display text-3xl font-bold text-foreground">{displayName(profile)}</h1>
+                  )}
                   {profile.is_verified && (
                     <Shield className="h-6 w-6 text-[var(--terracotta)]" />
                   )}
@@ -248,7 +267,7 @@ export default function ProfilePage() {
                 </Button>
               )}
               <Button
-                onClick={() => setEditing(!editing)}
+                onClick={editing ? handleCancel : () => setEditing(true)}
                 variant={editing ? "outline" : "default"}
                 className={editing ? "" : "bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"}
               >
