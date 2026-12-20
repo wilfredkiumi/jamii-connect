@@ -21,7 +21,10 @@ these statements to that role or create a second role and set `AI_ROLE_ARN` /
     {
       "Sid": "ClaudeOnBedrock",
       "Effect": "Allow",
-      "Action": ["bedrock-mantle:CreateInference"],
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock-mantle:CreateInference"
+      ],
       "Resource": "*"
     },
     {
@@ -35,6 +38,9 @@ these statements to that role or create a second role and set `AI_ROLE_ARN` /
 ```
 
 Enable the Claude model in the Bedrock console for eu-west-2 if it isn't yet.
+Today (Dec 2026) the account has Claude Sonnet 4.6 and Opus 4.6 on
+`bedrock-runtime`, which is the default. Claude 5.x models need AWS to enable
+them; then set `BEDROCK_API=mantle` and `BEDROCK_MODEL_ID=anthropic.claude-opus-5-5`.
 You can narrow `Resource` to the model ARNs once they're enabled.
 
 ## 3. Vercel env vars (Production, then Preview for staging)
@@ -44,7 +50,8 @@ You can narrow `Resource` to the model ARNs once they're enabled.
 | `AI_ENABLED` | `true` |
 | `AI_MODERATION_ENABLED` | `true` once you've watched a few days of flags |
 | `BEDROCK_REGION` | `eu-west-2` |
-| `BEDROCK_MODEL_ID` | optional, defaults to `anthropic.claude-opus-5-5` |
+| `BEDROCK_API` | optional: `runtime` (default) or `mantle` |
+| `BEDROCK_MODEL_ID` | optional, defaults to `anthropic.claude-sonnet-4-6` |
 | `FROM_EMAIL` | `Join Jamii <hello@joinjamii.com>` |
 | `SES_REGION` | `eu-west-1` |
 | `EMAIL_LINK_SECRET` | `openssl rand -hex 32` |
