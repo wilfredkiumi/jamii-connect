@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { fetchAuthSession } from 'aws-amplify/auth/server';
 import { createServerRunner } from '@aws-amplify/adapter-nextjs';
 import { safeCallbackUrl } from '@/lib/safe-redirect';
+import { geoPolicy, isHomeCountry } from '@/lib/trust/config';
 
 const { runWithAmplifyServerContext } = createServerRunner({
   config: {
@@ -32,8 +33,21 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  // With GEO_POLICY=block, sign-up isn't offered in home countries unless the
+  // visitor came through a member's invite. Existing members can still sign in
+  // from anywhere (people go home for holidays).
+  if (
+    !authenticated &&
+    pathname.startsWith('/signup') &&
+    !request.nextUrl.searchParams.get('ref') &&
+    geoPolicy() === 'block' &&
+    isHomeCountry(request.headers.get('x-vercel-ip-country'))
+  ) {
+    return NextResponse.redirect(new URL('/not-available', request.url));
+  }
+
   // '/profile' is matched exactly below: /profile/<id> is a member's public page.
-  const protectedRoutes = ['/dashboard', '/admin', '/my-listings', '/connections', '/jobs/post', '/events/create', '/services/add', '/posts/new', '/notifications'];
+  const protectedRoutes = ['/dashboard', '/admin', '/my-listings', '/connections', '/jobs/post', '/events/create', '/services/add', '/posts/new', '/notifications', '/verify-phone'];
   const isProtectedRoute =
     protectedRoutes.some(route => pathname.startsWith(route)) ||
     pathname === '/profile' ||

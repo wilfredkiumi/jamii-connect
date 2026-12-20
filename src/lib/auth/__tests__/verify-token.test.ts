@@ -8,10 +8,14 @@ const db = vi.hoisted(() => ({
   relinkProfileByEmail: vi.fn(),
 }));
 const amplifyRunner = vi.hoisted(() => vi.fn());
+const trust = vi.hoisted(() => ({ recordSignupCountry: vi.fn() }));
+const ipCountry = vi.hoisted(() => ({ value: null as string | null }));
 
 vi.mock('next/headers', () => ({
   cookies: vi.fn(),
-  headers: async () => ({ get: (name: string) => (name === 'authorization' ? header.value : null) }),
+  headers: async () => ({
+    get: (name: string) => (name === 'authorization' ? header.value : name === 'x-vercel-ip-country' ? ipCountry.value : null),
+  }),
 }));
 vi.mock('aws-jwt-verify', () => ({ CognitoJwtVerifier: { create: () => ({ verify }) } }));
 vi.mock('@aws-amplify/adapter-nextjs', () => ({
@@ -19,6 +23,7 @@ vi.mock('@aws-amplify/adapter-nextjs', () => ({
 }));
 vi.mock('aws-amplify/auth/server', () => ({ fetchAuthSession: vi.fn(), getCurrentUser: vi.fn() }));
 vi.mock('@/lib/db/profiles', () => db);
+vi.mock('@/lib/db/trust', () => trust);
 
 import { getAuthenticatedUser } from '../verify-token';
 
@@ -26,6 +31,7 @@ describe('getAuthenticatedUser with a Bearer token (mobile app)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     header.value = null;
+    ipCountry.value = null;
   });
 
   it('returns the existing profile for a valid ID token without reading cookies', async () => {
@@ -47,6 +53,31 @@ describe('getAuthenticatedUser with a Bearer token (mobile app)', () => {
 
     await expect(getAuthenticatedUser()).resolves.toEqual({ cognitoSub: 'sub-2', profile: { id: 'p2' } });
     expect(db.createProfile).toHaveBeenCalledWith({ cognito_sub: 'sub-2', email: 'b@example.com', full_name: 'Amara' });
+  });
+
+  it('flags a new member who signs up from a home-country IP for vouching', async () => {
+    header.value = 'Bearer new.token';
+    ipCountry.value = 'ke';
+    verify.mockResolvedValue({ sub: 'sub-4', email: 'c@example.com', email_verified: true });
+    db.getProfileBySub.mockResolvedValue(null);
+    db.relinkProfileByEmail.mockResolvedValue(null);
+    db.createProfile.mockResolvedValue({ id: 'p4' });
+
+    const out = await getAuthenticatedUser();
+    expect(trust.recordSignupCountry).toHaveBeenCalledWith('p4', 'KE', true);
+    expect(out?.profile).toMatchObject({ signup_country: 'KE', needs_vouch: true });
+  });
+
+  it('records a diaspora sign-up country without flagging it', async () => {
+    header.value = 'Bearer new.token';
+    ipCountry.value = 'GB';
+    verify.mockResolvedValue({ sub: 'sub-5', email: 'd@example.com', email_verified: true });
+    db.getProfileBySub.mockResolvedValue(null);
+    db.relinkProfileByEmail.mockResolvedValue(null);
+    db.createProfile.mockResolvedValue({ id: 'p5' });
+
+    await getAuthenticatedUser();
+    expect(trust.recordSignupCountry).toHaveBeenCalledWith('p5', 'GB', false);
   });
 
   it('treats a token that fails verification as signed out, not as a cookie session', async () => {

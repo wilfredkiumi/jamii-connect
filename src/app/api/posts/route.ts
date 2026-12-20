@@ -8,6 +8,7 @@ import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { MAX_POST_PHOTOS, MAX_SHARED_PHOTO_BYTES } from '@/lib/photo-limits';
 import { deletePhotos, isJpeg, storePhoto } from '@/lib/photos';
 import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
+import { requireTrusted } from '@/lib/trust/guard';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -30,6 +31,8 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 export async function POST(request: Request) {
   const auth = await getAuthenticatedUser();
   if (!auth) return fail('Unauthorized', 401);
+  const limited = await requireTrusted(auth.profile, 'post');
+  if (limited) return limited;
 
   if (request.headers.get('content-type')?.startsWith('multipart/form-data')) {
     return createPhotoPost(request, auth.profile.id);

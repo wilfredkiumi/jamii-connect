@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { listTopics, createTopic } from '@/lib/db/forums';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
+import { requireTrusted } from '@/lib/trust/guard';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -25,6 +26,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const limited = await requireTrusted(auth.profile, 'start forum topics');
+  if (limited) return limited;
 
   const parsed = await parseBody(request, forumTopicCreateSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });

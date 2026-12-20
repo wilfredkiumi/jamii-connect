@@ -6,6 +6,7 @@ import { notify } from '@/lib/notifications';
 import { createPost, getTopicById } from '@/lib/db/forums';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
+import { requireTrusted } from '@/lib/trust/guard';
 
 export async function POST(
   request: NextRequest,
@@ -13,6 +14,8 @@ export async function POST(
 ) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const limited = await requireTrusted(auth.profile, 'reply in the forums');
+  if (limited) return limited;
 
   const { id } = await params;
   const topic = await getTopicById(id);

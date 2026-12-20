@@ -186,6 +186,19 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     removeProfilePhoto: () => request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' }),
 
     // Invites
+    // Trust: phone verification and vouching
+    getTrustStatus: <T>() => request<T>('/api/me/trust'),
+    startPhoneVerification: (phone: string) =>
+      request<{ ok: true; phone: string }>('/api/me/phone', { method: 'POST', body: JSON.stringify({ phone }) }),
+    confirmPhoneVerification: (code: string) =>
+      request<{ ok: true; phone: string }>('/api/me/phone', { method: 'PUT', body: JSON.stringify({ code }) }),
+    getVouchStatus: (memberId: string) =>
+      request<{ member_limited: boolean; vouched: boolean; vouched_by_me: boolean; can_vouch: boolean }>(
+        `/api/profiles/${encodeURIComponent(memberId)}/vouch`
+      ),
+    vouchFor: (memberId: string) =>
+      request<{ ok: true }>(`/api/profiles/${encodeURIComponent(memberId)}/vouch`, { method: 'POST' }),
+
     sendEmailInvite: (email: string, note?: string) =>
       request<{ ok: true }>('/api/invitations/email', { method: 'POST', body: JSON.stringify({ email, note }) }),
 

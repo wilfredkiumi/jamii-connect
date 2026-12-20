@@ -14,6 +14,7 @@ import { PhotoGallery } from '@/components/features/PhotoGallery'
 import { useViewerState } from '@/hooks/use-viewer'
 import { getMember, respondToConnection } from '@/lib/api/client'
 import ConnectDialog from '@/components/features/ConnectDialog'
+import VouchButton from '@/components/features/VouchButton'
 import { getCountryFlag } from '@/lib/country-flag'
 import { genderLabel } from '@/lib/gender'
 import type { MemberProfile } from '@/types/database'
@@ -222,7 +223,10 @@ export default function MemberProfilePage() {
                   <Link href="/profile">Edit your profile</Link>
                 </Button>
               ) : (
-                <ConnectButton member={member} onChanged={load} />
+                <>
+                  <ConnectButton member={member} onChanged={load} />
+                  <VouchButton memberId={member.id} firstName={member.full_name?.split(' ')[0] || 'them'} />
+                </>
               ))}
             {[
               { label: 'LinkedIn', url: member.linkedin_url },

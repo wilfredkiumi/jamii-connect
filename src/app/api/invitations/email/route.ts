@@ -5,6 +5,7 @@ import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { createEmailInvitation, deleteUnsentInvitation, EMAIL_INVITES_PER_DAY } from '@/lib/db/invitations';
 import { emailEnabled, sendEmail } from '@/lib/email/send';
 import { appBase, inviteEmail } from '@/lib/email/templates';
+import { requireTrusted } from '@/lib/trust/guard';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -18,6 +19,8 @@ const REASONS: Record<string, { status: number; error: string }> = {
 export async function POST(request: NextRequest) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const limited = await requireTrusted(auth.profile, 'send email invites');
+  if (limited) return limited;
   if (!emailEnabled()) {
     return NextResponse.json({ error: 'Email invites are not switched on yet. Share your link instead.' }, { status: 503 });
   }

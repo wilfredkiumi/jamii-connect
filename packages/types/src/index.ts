@@ -56,6 +56,18 @@ export interface Profile {
   terms_accepted_at: string | null;
   terms_version: string | null;
   is_admin: boolean;
+  /** E.164, own profile only. Set once verified by SMS. */
+  phone_number?: string | null;
+  phone_verified_at?: string | null;
+  /** When another member first vouched for them. */
+  vouched_at?: string | null;
+  vouched_by?: string | null;
+  /** Set by an admin, or for members who joined before the trust rules. */
+  trusted_at?: string | null;
+  /** ISO country of the IP they signed up from. */
+  signup_country?: string | null;
+  /** Signed up from a home country (IP or phone), so only a vouch unlocks them. */
+  needs_vouch?: boolean;
   created_at: string;
   updated_at: string;
 }
