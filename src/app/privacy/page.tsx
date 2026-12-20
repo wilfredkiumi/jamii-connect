@@ -70,7 +70,8 @@ export default function PrivacyPage() {
               anyone can view it, including people who are not signed in and search engines. It
               shows your name, photo, profession, the country you live in, your country of origin,
               bio, skills and the links you add. Your email address and phone number are never
-              shown. Turn off &ldquo;Public profile&rdquo; in your profile settings to hide it.
+              shown. Gender is optional and only signed-in members can see it. Turn off
+              &ldquo;Public profile&rdquo; in your profile settings to hide your profile.
             </li>
             <li>To process payments and prevent fraud.</li>
             <li>To send service notifications and, with your consent, marketing communications.</li>

@@ -33,6 +33,13 @@ describe('listProfiles', () => {
     expect(params).toEqual([['Nigeria'], 'United Kingdom', 20, 0]);
   });
 
+  it('sends gender only to signed-in members', async () => {
+    await listProfiles();
+    expect(db.query.mock.calls[0][0]).toContain('NULL::text AS gender');
+    await listProfiles({ signedIn: true });
+    expect(db.query.mock.calls[1][0]).toMatch(/, gender, gender_description,/);
+  });
+
   it('orders by newest when the member has set neither country', async () => {
     await listProfiles({ relevantTo: { country: null, heritage_countries: [] } });
     expect(db.query.mock.calls[0][0]).toContain('ORDER BY created_at DESC');
@@ -45,6 +52,7 @@ describe('getMemberProfile', () => {
   it('shows signed-out visitors public profiles only, with no connection lookup', async () => {
     await getMemberProfile('id-1', null);
     const [sql, params] = db.queryOne.mock.calls[0];
+    expect(sql).toContain('NULL::text AS gender');
     expect(sql).toContain('is_public_profile IS TRUE');
     expect(sql).not.toContain('FROM connections');
     expect(params).toEqual(['id-1']);

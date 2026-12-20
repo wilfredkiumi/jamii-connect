@@ -431,6 +431,7 @@ export default function ProfilePage() {
                           <option key={o.value} value={o.value}>{o.label}</option>
                         ))}
                       </select>
+                      <p className="mt-1 text-xs text-muted-foreground">Only signed-in members can see this.</p>
                       {editedProfile.gender === 'self_described' && (
                         <Input
                           aria-label="Describe your gender"
