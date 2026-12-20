@@ -1,19 +1,5 @@
-import { LISTING_COUNTRIES } from '@jamii/validation'
-
-/**
- * Countries for the "Where do you live?" picker: diaspora hubs first, then the
- * rest. Same list the listing forms use.
- */
-export const RESIDENCE_COUNTRIES: readonly string[] = LISTING_COUNTRIES
-
-/**
- * Countries for the "Where are you from?" picker: African and Caribbean
- * countries first, then the diaspora hubs (some members were born there).
- */
-export const ORIGIN_COUNTRIES: readonly string[] = (() => {
-  const firstHome = LISTING_COUNTRIES.indexOf('Nigeria')
-  return [...LISTING_COUNTRIES.slice(firstHome), ...LISTING_COUNTRIES.slice(0, firstHome)]
-})()
+// Shared with the mobile app.
+export { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@jamii/validation'
 
 export interface PendingCountries {
   country?: string

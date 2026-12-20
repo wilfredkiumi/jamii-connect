@@ -1,8 +1,10 @@
-import type { Event, Job, ProfileWithStats, Service } from '@jamii/types';
+import type { Event, Job, MemberProfile, ProfileWithStats, Service } from '@jamii/types';
+import { getCountryFlag } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 
 import { Avatar, Button, Card, CenteredMessage, Loading } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
@@ -10,7 +12,11 @@ import { useAuth } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
 import { isPromoted, place } from '@/lib/format';
 import { pickPhoto } from '@/lib/photos';
-import { colours, space, type } from '@/lib/theme';
+import { useProfilePhoto } from '@/lib/profile-photo';
+import { colours, radius, space, type } from '@/lib/theme';
+
+/** Matches MAX_GALLERY_PHOTOS on the API. */
+const MAX_GALLERY_PHOTOS = 12;
 
 type MyListings = { jobs: Job[]; events: Event[]; services: Service[] };
 
@@ -37,21 +43,40 @@ export default function Me() {
   const profile = useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.getUserProfile<ProfileWithStats>()) });
   const listings = useQuery({ queryKey: ['my-listings'], queryFn: () => unwrap(api.listMyListings<MyListings>()) });
 
-  const photo = useMutation({
-    mutationFn: async (source: 'camera' | 'library') => {
-      const picked = await pickPhoto({ source, square: true });
-      if (!picked) return null;
-      return unwrap(api.uploadProfilePhoto({ uri: picked.uri }));
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
-    onError: (error) => Alert.alert('Photo not saved', error.message),
+  const photo = useProfilePhoto(Boolean(profile.data?.avatar_url));
+  const gallery = useQuery({
+    queryKey: ['my-photos', profile.data?.id],
+    enabled: Boolean(profile.data?.id),
+    queryFn: async () => (await unwrap(api.getMember<MemberProfile>(profile.data!.id))).photos,
   });
 
-  const changePhoto = () =>
-    Alert.alert('Profile photo', undefined, [
-      { text: 'Take a photo', onPress: () => photo.mutate('camera') },
-      { text: 'Choose from library', onPress: () => photo.mutate('library') },
+  const addPhoto = useMutation({
+    mutationFn: async (source: 'camera' | 'library') => {
+      const picked = await pickPhoto({ source });
+      if (!picked) return null;
+      return unwrap(api.addGalleryPhoto({ uri: picked.uri }));
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-photos'] }),
+    onError: (error) => Alert.alert('Photo not added', error.message),
+  });
+
+  const removePhoto = useMutation({
+    mutationFn: (id: string) => unwrap(api.deletePhoto(id)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-photos'] }),
+    onError: (error) => Alert.alert('Photo not deleted', error.message),
+  });
+
+  const chooseGalleryPhoto = () =>
+    Alert.alert('Add a photo', undefined, [
+      { text: 'Take a photo', onPress: () => addPhoto.mutate('camera') },
+      { text: 'Choose from library', onPress: () => addPhoto.mutate('library') },
       { text: 'Cancel', style: 'cancel' },
+    ]);
+
+  const confirmRemovePhoto = (id: string) =>
+    Alert.alert('Delete this photo?', 'It will be removed from your profile.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => removePhoto.mutate(id) },
     ]);
 
   const confirmDelete = () =>
@@ -91,15 +116,18 @@ export default function Me() {
     <ScrollView
       style={{ backgroundColor: colours.paper }}
       contentContainerStyle={{ padding: space.lg, gap: space.lg }}
-      refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => { profile.refetch(); listings.refetch(); }} tintColor={colours.terracotta} />}>
+      refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => { profile.refetch(); listings.refetch(); gallery.refetch(); }} tintColor={colours.terracotta} />}>
       <Card style={{ alignItems: 'center', gap: space.sm }}>
-        <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel="Change profile photo">
+        <Pressable onPress={photo.choose} accessibilityRole="button" accessibilityLabel="Change profile photo">
           <Avatar uri={me.avatar_url} name={me.full_name} size={96} />
         </Pressable>
-        <Button title={photo.isPending ? 'Uploading…' : 'Change photo'} variant="ghost" onPress={changePhoto} loading={photo.isPending} style={{ height: 36 }} />
+        <Button title={photo.busy ? 'Saving photo…' : me.avatar_url ? 'Change photo' : 'Add a photo'} variant="ghost" onPress={photo.choose} loading={photo.busy} style={{ height: 36 }} />
         <Text style={type.title}>{me.full_name ?? auth.member?.email}</Text>
         {me.profession || me.location ? (
           <Text style={type.small}>{[me.profession, place(me.location, me.country)].filter(Boolean).join(' · ')}</Text>
+        ) : null}
+        {me.heritage_countries?.length ? (
+          <Text style={type.small}>From {me.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}</Text>
         ) : null}
         {me.bio ? <Text style={[type.body, { textAlign: 'center' }]}>{me.bio}</Text> : null}
         <View style={{ flexDirection: 'row', marginTop: space.md, alignSelf: 'stretch' }}>
@@ -108,6 +136,34 @@ export default function Me() {
           <Stat value={me.events_attended} label="Events" />
         </View>
         <Button title="Edit profile" variant="secondary" onPress={() => router.push('/profile/edit')} style={{ alignSelf: 'stretch', marginTop: space.md }} />
+      </Card>
+
+      <Card style={{ gap: space.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={type.heading}>My photos</Text>
+          {(gallery.data?.filter((p) => !p.post_id).length ?? 0) < MAX_GALLERY_PHOTOS ? (
+            <Pressable onPress={chooseGalleryPhoto} disabled={addPhoto.isPending} accessibilityRole="button">
+              <Text style={{ color: colours.terracotta, fontWeight: '600' }}>{addPhoto.isPending ? 'Adding…' : 'Add photo'}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {gallery.data?.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+            {gallery.data.map((p) => (
+              <Pressable
+                key={p.id}
+                onLongPress={() => confirmRemovePhoto(p.id)}
+                onPress={() => confirmRemovePhoto(p.id)}
+                accessibilityLabel="Photo. Tap to delete"
+                style={{ width: '32%', aspectRatio: 1 }}>
+                <Image source={{ uri: p.url }} style={{ width: '100%', height: '100%', borderRadius: radius.sm }} contentFit="cover" />
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <Text style={type.small}>{gallery.isPending ? 'Loading…' : 'Add photos so people can get to know you. They show on your profile.'}</Text>
+        )}
+        {gallery.data?.length ? <Text style={type.small}>Tap a photo to delete it. Photos from your posts show here too, and deleting one removes it from the post.</Text> : null}
       </Card>
 
       <Card onPress={() => router.push('/listings')} style={{ gap: space.xs }}>
