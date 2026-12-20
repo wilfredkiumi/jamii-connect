@@ -28,6 +28,8 @@ CREATE TABLE profiles (
   location TEXT,
   country TEXT,
   heritage_countries TEXT[] DEFAULT '{}',
+  gender TEXT CHECK (gender IS NULL OR gender IN ('woman', 'man', 'non_binary', 'self_described')),
+  gender_description TEXT,
   profession TEXT,
   company TEXT,
   education TEXT,

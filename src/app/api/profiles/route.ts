@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
     heritage: searchParams.get('heritage') || undefined,
     is_mentor: searchParams.get('mentor') === 'true' ? true : undefined,
     q: searchParams.get('q') || undefined,
+    signedIn: Boolean(auth),
     relevantTo: auth
       ? { country: auth.profile.country, heritage_countries: auth.profile.heritage_countries }
       : undefined,
