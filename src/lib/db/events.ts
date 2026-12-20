@@ -18,7 +18,8 @@ export async function getEvent(id: string, viewerId?: string): Promise<EventWith
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS organizer,
       COALESCE($2::uuid IS NOT NULL AND EXISTS (
         SELECT 1 FROM event_attendees a
@@ -163,7 +164,8 @@ export async function listEvents(options?: {
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS organizer,
       COALESCE($${viewerParam}::uuid IS NOT NULL AND EXISTS (
         SELECT 1 FROM event_attendees a

@@ -56,6 +56,18 @@ export interface Profile {
   terms_accepted_at: string | null;
   terms_version: string | null;
   is_admin: boolean;
+  /** E.164, own profile only. Set once verified by SMS. */
+  phone_number?: string | null;
+  phone_verified_at?: string | null;
+  /** When another member first vouched for them. */
+  vouched_at?: string | null;
+  vouched_by?: string | null;
+  /** Set by an admin, or for members who joined before the trust rules. */
+  trusted_at?: string | null;
+  /** ISO country of the IP they signed up from. */
+  signup_country?: string | null;
+  /** Signed up from a home country (IP or phone), so only a vouch unlocks them. */
+  needs_vouch?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -112,6 +124,8 @@ export interface MemberProfile {
   is_public_profile: boolean;
   linkedin_url: string | null;
   website_url: string | null;
+  /** 'business' for approved business accounts. */
+  account_type?: AccountType;
   created_at: string;
   connection: { id: string; status: ConnectionStatus; sent_by_me: boolean } | null;
   photos: Photo[];
@@ -129,6 +143,8 @@ export interface AuthorSummary {
   bio: string | null;
   heritage_countries: string[];
   is_verified: boolean;
+  /** 'business' only for approved business accounts, shown with a Business label. */
+  account_type?: AccountType;
 }
 
 export interface PostWithAuthor extends Post {

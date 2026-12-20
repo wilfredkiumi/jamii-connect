@@ -5,6 +5,9 @@ import { z } from 'zod';
 import { listConnections, createConnection, respondToConnection, cancelConnection } from '@/lib/db/connections';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { notify } from '@/lib/notifications';
+import { getTrustStatus, requestsSentToday } from '@/lib/db/trust';
+import { unlockHint } from '@/lib/trust/guard';
+import { LIMITED_REQUESTS_PER_DAY, REQUESTS_PER_DAY } from '@/lib/trust/config';
 
 const createSchema = z.object({
   addressee_id: z.string().uuid(),
@@ -34,6 +37,33 @@ export async function POST(request: Request) {
 
   if (parsed.data.addressee_id === auth.profile.id) {
     return NextResponse.json({ error: 'Cannot connect to yourself' }, { status: 400 });
+  }
+
+  // Businesses reach members through their page and "Request info", never by
+  // cold connection requests.
+  if (auth.profile.account_type === 'business') {
+    return NextResponse.json(
+      { error: 'Business accounts can’t send connection requests. Members can contact you from your business page.', code: 'business' },
+      { status: 403 }
+    );
+  }
+
+  // New members can connect, but without a note (the spam channel) and only a
+  // few a day, until they're trusted.
+  const trust = await getTrustStatus(auth.profile);
+  const sentToday = await requestsSentToday(auth.profile.id);
+  const dailyLimit = trust.trusted ? REQUESTS_PER_DAY : LIMITED_REQUESTS_PER_DAY;
+  if (sentToday >= dailyLimit) {
+    return NextResponse.json(
+      { error: `You’ve sent ${dailyLimit} connection requests today. Try again tomorrow.`, code: 'daily_limit' },
+      { status: 429 }
+    );
+  }
+  if (!trust.trusted && parsed.data.message?.trim()) {
+    return NextResponse.json(
+      { error: `New members can’t add a note to connection requests yet. ${unlockHint(trust)}`, code: 'limited', trust },
+      { status: 403 }
+    );
   }
 
   const connection = await createConnection({

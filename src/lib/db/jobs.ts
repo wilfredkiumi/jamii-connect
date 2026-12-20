@@ -17,7 +17,8 @@ export async function getJob(id: string): Promise<JobWithPoster | null> {
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS poster
      FROM jobs j
      JOIN profiles pr ON j.posted_by = pr.id

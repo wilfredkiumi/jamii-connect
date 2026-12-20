@@ -22,7 +22,8 @@ export async function getPost(id: string, viewerId?: string): Promise<PostWithAu
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS author,
       ${POST_PHOTOS},
       COALESCE($2::uuid IS NOT NULL AND EXISTS (
@@ -76,7 +77,8 @@ export async function listPosts(options?: {
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS author,
       ${POST_PHOTOS},
       COALESCE($${viewerParam}::uuid IS NOT NULL AND EXISTS (

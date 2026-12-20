@@ -14,6 +14,7 @@ import { getService } from '@/lib/api/client'
 import { isFeaturedNow } from '@/lib/promotions'
 import { useViewer } from '@/hooks/use-viewer'
 import type { ServiceWithProvider } from '@/types/database'
+import BusinessBadge from '@/components/features/BusinessBadge'
 
 const PRICING_LABEL: Record<string, string> = {
   fixed: 'fixed price',
@@ -201,7 +202,9 @@ export default function ServiceDetailPage() {
                   <AvatarFallback>{name.split(' ').map((n) => n[0]).join('').slice(0, 2)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">
-                  <p className="font-medium text-[var(--clay)] group-hover:text-[var(--terracotta)]">{name}</p>
+                  <p className="font-medium text-[var(--clay)] group-hover:text-[var(--terracotta)]">
+                    {name} <BusinessBadge accountType={service.provider.account_type} />
+                  </p>
                   {service.provider.profession && (
                     <p className="text-sm text-[var(--clay-500)] truncate">{service.provider.profession}</p>
                   )}

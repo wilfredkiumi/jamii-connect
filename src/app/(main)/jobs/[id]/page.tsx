@@ -29,6 +29,7 @@ import { OwnerBar } from '@/components/features/listings/OwnerBar'
 import { useViewer } from '@/hooks/use-viewer'
 import type { JobWithPoster as Job } from '@/types/database'
 import { getJob } from '@/lib/api/client'
+import BusinessBadge from '@/components/features/BusinessBadge'
 // import JobApplicationForm from '@/components/features/JobApplicationForm'
 
 const posterName = (j: Job) => j.poster.full_name ?? 'Community member'
@@ -418,7 +419,9 @@ export default function JobDetailPage() {
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="font-medium text-[var(--clay)]">{posterName(job)}</h3>
+                  <h3 className="font-medium text-[var(--clay)]">
+                    {posterName(job)} <BusinessBadge accountType={job.poster.account_type} />
+                  </h3>
                   {job.poster.profession && (
                     <p className="text-sm text-[var(--clay-500)]">{job.poster.profession}</p>
                   )}

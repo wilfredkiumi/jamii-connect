@@ -9,6 +9,7 @@ import PostCard from '@/components/features/PostCard'
 import JobCard from '@/components/features/JobCard'
 import EventCard from '@/components/features/EventCard'
 import InviteCard from '@/components/features/InviteCard'
+import TrustCard from '@/components/features/TrustCard'
 import RecommendationsCard from '@/components/features/RecommendationsCard'
 import {
   Select,
@@ -208,6 +209,9 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* New members: what unlocks posting and listings */}
+      <TrustCard />
 
       {/* AI-picked people, events, conversations and jobs */}
       <RecommendationsCard />

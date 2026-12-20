@@ -293,6 +293,11 @@ const COUNTRY_CODES: Record<string, string> = {
   Suriname: 'SR', Bermuda: 'BM', UK: 'GB', USA: 'US',
 };
 
+/** The ISO 3166 code for a country name we list, or null. */
+export function getCountryCode(country: string | null | undefined): string | null {
+  return (country && COUNTRY_CODES[country.trim()]) || null;
+}
+
 /** The flag emoji for a country name, or a globe when we don't know it. */
 export function getCountryFlag(country: string): string {
   const code = COUNTRY_CODES[country.trim()];

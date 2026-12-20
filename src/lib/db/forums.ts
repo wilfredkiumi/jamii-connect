@@ -17,7 +17,8 @@ const authorProjection = `json_build_object(
   'company', pr.company,
   'bio', pr.bio,
   'heritage_countries', pr.heritage_countries,
-  'is_verified', pr.is_verified
+  'is_verified', pr.is_verified,
+  'account_type', pr.account_type
 )`;
 
 export async function listTopics(

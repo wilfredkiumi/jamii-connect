@@ -8,6 +8,8 @@ import {
   relinkProfileByEmail,
   type Profile,
 } from '@/lib/db/profiles';
+import { recordSignupCountry } from '@/lib/db/trust';
+import { geoPolicy, isHomeCountry } from '@/lib/trust/config';
 
 const { runWithAmplifyServerContext } = createServerRunner({
   config: {
@@ -133,5 +135,25 @@ async function createProfileFromClaims(
     full_name: name || undefined,
   });
 
+  await noteSignupCountry(profile);
   return { cognitoSub, profile };
+}
+
+/**
+ * Stores the country of the IP a new member signed up from (Vercel sets
+ * x-vercel-ip-country). From a home country it's a soft signal: unless the
+ * country check is off, they'll need a vouch to be unlocked. Never blocks the
+ * sign-in itself.
+ */
+async function noteSignupCountry(profile: Profile) {
+  try {
+    const country = (await headers()).get('x-vercel-ip-country')?.toUpperCase() || null;
+    const flag = geoPolicy() !== 'off' && isHomeCountry(country);
+    if (!country && !flag) return;
+    await recordSignupCountry(profile.id, country, flag);
+    profile.signup_country = profile.signup_country ?? country;
+    profile.needs_vouch = Boolean(profile.needs_vouch) || flag;
+  } catch (error) {
+    console.error('[auth] signup country not recorded', error);
+  }
 }

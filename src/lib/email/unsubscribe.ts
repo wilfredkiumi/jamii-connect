@@ -12,16 +12,20 @@ function secret(): string {
   return s;
 }
 
-export function unsubscribeToken(userId: string): string {
-  return createHmac('sha256', secret()).update(`digest:${userId}`).digest('base64url');
+/** What the link turns off: the digest, or sponsored emails from businesses. */
+export type UnsubscribeKind = 'digest' | 'sponsored';
+
+export function unsubscribeToken(userId: string, kind: UnsubscribeKind = 'digest'): string {
+  return createHmac('sha256', secret()).update(`${kind}:${userId}`).digest('base64url');
 }
 
-export function verifyUnsubscribeToken(userId: string, token: string): boolean {
-  const expected = Buffer.from(unsubscribeToken(userId));
+export function verifyUnsubscribeToken(userId: string, token: string, kind: UnsubscribeKind = 'digest'): boolean {
+  const expected = Buffer.from(unsubscribeToken(userId, kind));
   const given = Buffer.from(token);
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
-export function unsubscribeUrl(userId: string): string {
-  return `${appBase()}/api/notifications/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}`;
+export function unsubscribeUrl(userId: string, kind: UnsubscribeKind = 'digest'): string {
+  const k = kind === 'digest' ? '' : `&k=${kind}`;
+  return `${appBase()}/api/notifications/unsubscribe?u=${userId}&t=${unsubscribeToken(userId, kind)}${k}`;
 }
