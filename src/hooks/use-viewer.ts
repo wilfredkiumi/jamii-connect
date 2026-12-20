@@ -32,3 +32,19 @@ export function useViewer(): Viewer | null {
   }, [])
   return viewer
 }
+
+/**
+ * Like useViewer, but also says whether the check has finished, so pages can
+ * tell "signed out" apart from "still loading" and avoid flashing sign-up prompts.
+ */
+export function useViewerState(): { viewer: Viewer | null; loaded: boolean } {
+  const [state, setState] = useState<{ viewer: Viewer | null; loaded: boolean }>({ viewer: null, loaded: false })
+  useEffect(() => {
+    let alive = true
+    loadViewer().then((v) => alive && setState({ viewer: v, loaded: true }))
+    return () => {
+      alive = false
+    }
+  }, [])
+  return state
+}

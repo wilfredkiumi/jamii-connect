@@ -35,14 +35,14 @@ import PostCard from '@/components/features/PostCard'
 import type { EventWithOrganizer, Job, PostWithAuthor, ServiceWithProvider } from '@/types/database'
 import type { PublicProfile } from '@/lib/db/profiles'
 
-/** Where each result type is viewed. People and services have no detail page yet. */
+/** Where each result type is viewed. Services have no detail page yet. */
 function resultHref(result: SearchResult): string {
   switch (result.type) {
     case 'job': return `/jobs/${result.id}`
     case 'event': return `/events/${result.id}`
     case 'post': return `/posts/${result.id}`
     case 'service': return `/services?q=${encodeURIComponent(result.title)}`
-    case 'user': return `/connections`
+    case 'user': return `/profile/${result.id}`
   }
 }
 
@@ -104,7 +104,6 @@ function SearchPageContent() {
       const q = encodeURIComponent(query.trim())
       const get = async <T,>(url: string): Promise<T[]> => {
         const res = await fetch(url)
-        // People search needs sign-in; signed-out visitors just get no people.
         if (!res.ok) return []
         return res.json()
       }

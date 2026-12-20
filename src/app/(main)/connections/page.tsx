@@ -8,13 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import {
   Search,
   MapPin,
   Briefcase,
@@ -31,6 +24,10 @@ import {
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { getUserProfile, listConnections, searchUsers, createConnection, respondToConnection, cancelConnection } from '@/lib/api/client'
+import { getCountryFlag } from '@/lib/country-flag'
+import { CountryPicker } from '@/components/features/CountryPicker'
+import { CountriesPrompt } from '@/components/features/CountriesPrompt'
+import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import type { AuthorSummary, ConnectionWithProfile as Connection, Profile } from '@/types/database'
 
 // full_name is nullable in the profiles table; every display path needs a fallback.
@@ -46,8 +43,8 @@ export default function ConnectionsPage() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState('connections')
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCountry, setSelectedCountry] = useState('all')
-  const [selectedProfession, setSelectedProfession] = useState('all')
+  const [selectedCountry, setSelectedCountry] = useState('')
+  const [selectedHeritage, setSelectedHeritage] = useState('')
 
   useEffect(() => {
     loadUser()
@@ -69,7 +66,7 @@ export default function ConnectionsPage() {
 
       const [connectionsResult, suggestionsResult] = await Promise.all([
         listConnections<Connection>(),
-        searchUsers<AuthorSummary>({ limit: 12 }),
+        searchUsers<AuthorSummary>({ limit: 24 }),
       ])
 
       if (connectionsResult.error) throw connectionsResult.error
@@ -91,6 +88,36 @@ export default function ConnectionsPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // Suggestions come from the whole directory, so filters run on the server.
+  // Skip the first run: loadConnections already fetched the unfiltered list.
+  const filtersKey = `${searchQuery.trim()}|${selectedCountry}|${selectedHeritage}`
+  const [lastFiltersKey, setLastFiltersKey] = useState('||')
+  useEffect(() => {
+    if (filtersKey === lastFiltersKey) return
+    const timer = setTimeout(async () => {
+      setLastFiltersKey(filtersKey)
+      const { data } = await searchUsers<AuthorSummary>({
+        limit: 24,
+        q: searchQuery.trim() || undefined,
+        country: selectedCountry || undefined,
+        heritage: selectedHeritage || undefined,
+      })
+      const known = new Set([...connections, ...pendingRequests].map((c) => c.profile.id))
+      setSuggestions((data ?? []).filter((p) => !known.has(p.id)))
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [filtersKey, lastFiltersKey, searchQuery, selectedCountry, selectedHeritage, connections, pendingRequests])
+
+  // My connections and requests are already loaded, so filter them here.
+  const matchesFilters = (p: AuthorSummary) => {
+    const q = searchQuery.trim().toLowerCase()
+    if (selectedCountry && p.country?.toLowerCase() !== selectedCountry.toLowerCase()) return false
+    if (selectedHeritage && !p.heritage_countries?.some((c) => c.toLowerCase() === selectedHeritage.toLowerCase())) return false
+    if (!q) return true
+    return [p.full_name, p.profession, p.company, p.location, p.country, ...(p.heritage_countries ?? [])]
+      .some((v) => v?.toLowerCase().includes(q))
   }
 
   const handleConnect = async (profileId: string) => {
@@ -127,18 +154,10 @@ export default function ConnectionsPage() {
   }
 
   // A pending row is either a request to me (I can answer it) or one I sent (I can withdraw it).
-  const incomingRequests = pendingRequests.filter((c) => user && c.addressee_id === user.id)
-  const sentRequests = pendingRequests.filter((c) => user && c.requester_id === user.id)
+  const incomingRequests = pendingRequests.filter((c) => user && c.addressee_id === user.id && matchesFilters(c.profile))
+  const sentRequests = pendingRequests.filter((c) => user && c.requester_id === user.id && matchesFilters(c.profile))
+  const visibleConnections = connections.filter((c) => matchesFilters(c.profile))
   const visibleSuggestions = suggestions.filter((p) => p.id !== user?.id)
-
-  const getCountryFlag = (country: string) => {
-    const countryFlags: { [key: string]: string } = {
-      'Kenya': '🇰🇪', 'Uganda': '🇺🇬', 'Tanzania': '🇹🇿', 'Rwanda': '🇷🇼',
-      'United States': '🇺🇸', 'United Kingdom': '🇬🇧', 'Canada': '🇨🇦',
-      'United Arab Emirates': '🇦🇪', 'Australia': '🇦🇺', 'Germany': '🇩🇪'
-    }
-    return countryFlags[country] || '🌍'
-  }
 
   // Renders a person. Callers pass a profile directly (suggestions) or the
   // other party of a connection row (`connection.profile`).
@@ -194,6 +213,13 @@ export default function ConnectionsPage() {
               </div>
             )}
             
+            {user.heritage_countries?.length > 0 && (
+              <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
+                <Globe className="h-3 w-3" />
+                <span>From {user.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}</span>
+              </div>
+            )}
+
             {user.bio && (
               <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{user.bio}</p>
             )}
@@ -331,63 +357,73 @@ export default function ConnectionsPage() {
         </div>
       </div>
 
+      {user && (
+        <CountriesPrompt
+          profile={user}
+          onSaved={(updated) => {
+            setUser(updated)
+            loadConnections()
+          }}
+        />
+      )}
+
       {/* Search and Filters */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           <Input
-            placeholder="Search connections..."
+            placeholder="Search people by name, job or city"
             className="pl-10"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-          <SelectTrigger className="w-full md:w-48">
-            <SelectValue placeholder="All Countries" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Countries</SelectItem>
-            <SelectItem value="united kingdom">🇬🇧 United Kingdom</SelectItem>
-            <SelectItem value="united states">🇺🇸 United States</SelectItem>
-            <SelectItem value="ireland">🇮🇪 Ireland</SelectItem>
-            <SelectItem value="canada">🇨🇦 Canada</SelectItem>
-            <SelectItem value="kenya">🇰🇪 Kenya</SelectItem>
-            <SelectItem value="nigeria">🇳🇬 Nigeria</SelectItem>
-            <SelectItem value="ghana">🇬🇭 Ghana</SelectItem>
-            <SelectItem value="uganda">🇺🇬 Uganda</SelectItem>
-            <SelectItem value="tanzania">🇹🇿 Tanzania</SelectItem>
-            <SelectItem value="jamaica">🇯🇲 Jamaica</SelectItem>
-            <SelectItem value="trinidad and tobago">🇹🇹 Trinidad & Tobago</SelectItem>
-            <SelectItem value="barbados">🇧🇧 Barbados</SelectItem>
-            <SelectItem value="guyana">🇬🇾 Guyana</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="w-full md:w-56">
+          <CountryPicker
+            value={selectedCountry}
+            onChange={setSelectedCountry}
+            countries={RESIDENCE_COUNTRIES}
+            placeholder="Lives anywhere"
+            allowClear
+          />
+        </div>
+        <div className="w-full md:w-56">
+          <CountryPicker
+            value={selectedHeritage}
+            onChange={setSelectedHeritage}
+            countries={ORIGIN_COUNTRIES}
+            placeholder="From anywhere"
+            allowClear
+          />
+        </div>
       </div>
 
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="connections" className="flex items-center space-x-2">
-            <Users className="h-4 w-4" />
-            <span>My Connections ({connections.length})</span>
+          <TabsTrigger value="connections" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
+            <Users className="hidden sm:block h-4 w-4" />
+            <span><span className="hidden sm:inline">My </span>Connections ({connections.length})</span>
           </TabsTrigger>
-          <TabsTrigger value="suggestions" className="flex items-center space-x-2">
-            <Star className="h-4 w-4" />
+          <TabsTrigger value="suggestions" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
+            <Star className="hidden sm:block h-4 w-4" />
             <span>Suggestions ({visibleSuggestions.length})</span>
           </TabsTrigger>
-          <TabsTrigger value="requests" className="flex items-center space-x-2">
-            <UserPlus className="h-4 w-4" />
+          <TabsTrigger value="requests" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
+            <UserPlus className="hidden sm:block h-4 w-4" />
             <span>Requests ({pendingRequests.length})</span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="connections" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {connections.map((connection) => (
+            {visibleConnections.map((connection) => (
               <UserCard key={connection.id} user={connection.profile} connectionId={connection.id} />
             ))}
           </div>
+          {connections.length > 0 && visibleConnections.length === 0 && (
+            <p className="text-center text-muted-foreground py-8">None of your connections match these filters.</p>
+          )}
           {connections.length === 0 && (
             <Card className="text-center py-12">
               <CardContent>

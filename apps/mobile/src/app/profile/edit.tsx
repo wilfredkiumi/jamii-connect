@@ -14,6 +14,7 @@ const FIELDS = [
   { key: 'company', label: 'Company' },
   { key: 'location', label: 'City' },
   { key: 'country', label: 'Country you live in' },
+  { key: 'heritage', label: 'Country of origin' },
 ] as const;
 
 type Form = Record<(typeof FIELDS)[number]['key'] | 'bio', string>;
@@ -32,14 +33,23 @@ export default function EditProfile() {
         company: p.company ?? '',
         location: p.location ?? '',
         country: p.country ?? '',
+        heritage: p.heritage_countries?.[0] ?? '',
         bio: p.bio ?? '',
       });
     }
   }, [form, profile.data]);
 
   const save = useMutation({
-    mutationFn: (values: Form) =>
-      unwrap(api.updateUserProfile(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim() || null])))),
+    mutationFn: ({ heritage, ...values }: Form) => {
+      // The first heritage country is the primary country of origin; keep any others.
+      const others = (profile.data?.heritage_countries ?? []).slice(1).filter((c) => c !== heritage.trim());
+      return unwrap(
+        api.updateUserProfile({
+          ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim() || null])),
+          heritage_countries: heritage.trim() ? [heritage.trim(), ...others] : others,
+        })
+      );
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       router.back();

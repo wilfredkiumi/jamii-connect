@@ -41,7 +41,7 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>Profile information:</strong> the details you choose to add to your
-              profile — heritage, location, profession, bio, photos, languages, interests, and
+              profile — country of origin, the country you live in, location, profession, bio, photos, languages, interests, and
               contact links.
             </li>
             <li>
@@ -65,7 +65,13 @@ export default function PrivacyPage() {
           <ul className="list-disc pl-6 space-y-1">
             <li>To provide and maintain the platform and your profile.</li>
             <li>To show you relevant content, events, jobs, and services.</li>
-            <li>To enable connections between members.</li>
+            <li>
+              To enable connections between members. If your profile is public (the default),
+              anyone can view it, including people who are not signed in and search engines. It
+              shows your name, photo, profession, the country you live in, your country of origin,
+              bio, skills and the links you add. Your email address and phone number are never
+              shown. Turn off &ldquo;Public profile&rdquo; in your profile settings to hide it.
+            </li>
             <li>To process payments and prevent fraud.</li>
             <li>To send service notifications and, with your consent, marketing communications.</li>
             <li>To comply with legal obligations and enforce our terms.</li>

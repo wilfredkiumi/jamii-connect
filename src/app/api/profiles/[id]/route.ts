@@ -7,24 +7,25 @@ import { listMemberPhotos } from '@/lib/db/photos';
 import { getMemberProfile } from '@/lib/db/profiles';
 
 /**
- * One member as other members see them. Private profiles answer 404, the same
- * as an id that does not exist, except to their owner and to moderators.
+ * One member's page. Anyone can open a public profile, signed in or not.
+ * Private profiles answer 404, the same as an id that does not exist, except
+ * to their owner and to moderators. The photo gallery is for signed-in
+ * members only, so signed-out visitors get an empty list.
  */
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await getAuthenticatedUser();
-  if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { id } = await params;
   const notFound = () => NextResponse.json({ error: 'Profile not found' }, { status: 404 });
   if (!UUID.test(id)) return notFound();
 
-  const member = await getMemberProfile(id, {
-    id: auth.profile.id,
-    is_admin: Boolean(auth.profile.is_admin),
-  });
+  const member = await getMemberProfile(
+    id,
+    auth ? { id: auth.profile.id, is_admin: Boolean(auth.profile.is_admin) } : null
+  );
   if (!member) return notFound();
-  return NextResponse.json({ ...member, photos: await listMemberPhotos(id) });
+  return NextResponse.json({ ...member, photos: auth ? await listMemberPhotos(id) : [] });
 }

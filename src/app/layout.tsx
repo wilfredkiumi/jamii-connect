@@ -25,6 +25,8 @@ const outfit = localFont({
 });
 
 export const metadata: Metadata = {
+  // Absolute base for canonical and Open Graph URLs set by individual pages.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://joinjamii.com"),
   title: "Join Jamii — Family, away from home",
   description: "Find your people, wherever you are. Join Jamii connects African and Caribbean families across the diaspora. Jobs, events, services, and real connections from the continent to your city.",
   applicationName: "Join Jamii",

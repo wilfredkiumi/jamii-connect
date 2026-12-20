@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
 import { safeCallbackUrl } from '@/lib/safe-redirect'
 import { claimPendingInvitation } from '@/lib/invitations-client'
+import { applyPendingCountries } from '@/lib/pending-countries'
 import { Loader2 } from 'lucide-react'
 
 function LoginForm() {
@@ -38,7 +39,7 @@ function LoginForm() {
       const { isSignedIn, nextStep } = await signInUser(email, password)
 
       if (isSignedIn) {
-        await claimPendingInvitation()
+        await Promise.all([claimPendingInvitation(), applyPendingCountries()])
         toast.success('Signed in')
         // Full navigation so the header and cached viewer pick up the new session.
         window.location.assign(callbackUrl)
