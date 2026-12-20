@@ -13,6 +13,11 @@ connections or time. Everyone who joined before migration 013 is grandfathered.
 
 Everyone is capped at 50 connection requests a day.
 
+**Listings need a diaspora number.** Posting jobs, listing services and creating
+events also needs a verified mobile from outside `HOME_COUNTRIES`, even after a
+vouch, so people back home can't sell to the diaspora. Admins and grandfathered
+members are exempt. Until SMS is switched on, new members can't list at all.
+
 ## How a member becomes trusted (`src/lib/trust/rules.ts`)
 
 - An admin, or a member grandfathered by migration 013 (`trusted_at`), is always trusted.

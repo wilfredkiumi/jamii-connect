@@ -15,6 +15,8 @@ export interface TrustState {
   unlocks_at: string | null
   hint: string | null
   vouches_left: number | null
+  /** Trusted and has a verified diaspora mobile: can post jobs, services and events. */
+  can_list: boolean
 }
 
 let trustPromise: Promise<TrustState | null> | null = null

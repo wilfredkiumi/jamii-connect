@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { listEvents, createEvent } from '@/lib/db/events';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
-import { requireTrusted } from '@/lib/trust/guard';
+import { requireDiasporaLister } from '@/lib/trust/guard';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   const auth = await getAuthenticatedUser();
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const limited = await requireTrusted(auth.profile, 'create events');
+  const limited = await requireDiasporaLister(auth.profile, 'create events');
   if (limited) return limited;
 
   const parsed = await parseBody(request, eventCreateSchema);

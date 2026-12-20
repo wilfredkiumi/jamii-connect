@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { getTrustStatus, vouchesGivenThisWeek } from '@/lib/db/trust';
 import { maskPhone } from '@/lib/trust/phone';
-import { unlockHint } from '@/lib/trust/guard';
+import { hasListingNumber, unlockHint } from '@/lib/trust/guard';
 import { VOUCHES_PER_WEEK } from '@/lib/trust/config';
 import { smsEnabled } from '@/lib/sms/send';
 
@@ -19,6 +19,7 @@ export async function GET() {
   return NextResponse.json({
     ...status,
     hint: status.trusted ? null : unlockHint(status),
+    can_list: status.trusted && hasListingNumber(p),
     phone: p.phone_number ? maskPhone(p.phone_number) : null,
     phone_available: smsEnabled(),
     vouches_left: status.trusted ? (p.is_admin ? null : Math.max(0, VOUCHES_PER_WEEK - given)) : 0,

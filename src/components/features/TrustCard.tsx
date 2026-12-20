@@ -25,7 +25,24 @@ function Step({ done, children }: { done: boolean; children: React.ReactNode }) 
  */
 export default function TrustCard() {
   const { trust } = useTrust()
-  if (!trust || trust.trusted) return null
+  if (!trust || (trust.trusted && trust.can_list)) return null
+
+  // Trusted, but listings need a mobile number from where they live now.
+  if (trust.trusted) {
+    if (!trust.phone_available) return null
+    return (
+      <Card className="border-[var(--gold)]">
+        <CardContent className="pt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            To post jobs, services or events, verify the mobile number you use in the country you live in now.
+          </p>
+          <Button asChild size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+            <Link href="/verify-phone">Verify my number</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
 
   const unlockDate = trust.unlocks_at
     ? new Date(trust.unlocks_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
@@ -62,6 +79,9 @@ export default function TrustCard() {
             </Step>
           )}
         </ul>
+        <p className="text-xs text-muted-foreground">
+          Jobs, services and events also need a mobile number from the country you live in now.
+        </p>
         <div className="flex flex-wrap gap-2">
           {trust.phone_required && !trust.phone_verified && trust.phone_available && (
             <Button asChild size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
