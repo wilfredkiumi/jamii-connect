@@ -52,6 +52,11 @@ export const {
   removeProfilePhoto,
   createCheckoutSession,
   createPortalSession,
+  sendEmailInvite,
+  getRecommendations,
+  suggestIcebreakers,
+  draftBio,
+  draftListing,
 } = api;
 
 /** Window event carrying the new photo URL (or null), so the header can update. */

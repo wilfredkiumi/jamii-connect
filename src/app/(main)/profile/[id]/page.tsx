@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import { PhotoGallery } from '@/components/features/PhotoGallery'
 import { useViewerState } from '@/hooks/use-viewer'
-import { createConnection, getMember, respondToConnection } from '@/lib/api/client'
+import { getMember, respondToConnection } from '@/lib/api/client'
+import ConnectDialog from '@/components/features/ConnectDialog'
 import { getCountryFlag } from '@/lib/country-flag'
 import type { MemberProfile } from '@/types/database'
 
@@ -20,6 +21,7 @@ const nameOf = (m: MemberProfile) => m.full_name ?? m.username ?? 'Jamii member'
 
 function ConnectButton({ member, onChanged }: { member: MemberProfile; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
+  const [composing, setComposing] = useState(false)
   const { connection } = member
 
   const run = async (action: () => Promise<{ error: Error | null }>, success: string) => {
@@ -50,18 +52,26 @@ function ConnectButton({ member, onChanged }: { member: MemberProfile; onChanged
   }
   const accept = connection?.status === 'pending'
   return (
+    <>
+    <ConnectDialog
+      person={{ id: member.id, full_name: member.full_name }}
+      open={composing}
+      onOpenChange={setComposing}
+      onSent={onChanged}
+    />
     <Button
       disabled={busy}
       className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
       onClick={() =>
         accept
           ? run(() => respondToConnection(connection.id, 'accepted'), 'You are now connected')
-          : run(() => createConnection(member.id), 'Connection request sent')
+          : setComposing(true)
       }
     >
       {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <UserPlus className="h-4 w-4 mr-2" />}
       {accept ? 'Accept request' : 'Connect'}
     </Button>
+    </>
   )
 }
 
