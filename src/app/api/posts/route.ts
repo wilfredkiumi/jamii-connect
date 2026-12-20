@@ -7,6 +7,7 @@ import { listPosts, createPost } from '@/lib/db/posts';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { MAX_POST_PHOTOS, MAX_SHARED_PHOTO_BYTES } from '@/lib/photo-limits';
 import { deletePhotos, isJpeg, storePhoto } from '@/lib/photos';
+import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -36,7 +37,11 @@ export async function POST(request: Request) {
 
   const parsed = await parseBody(request, postCreateSchema);
   if (!parsed.ok) return fail(parsed.error, 400);
+  const screen = await screenContent('post', parsed.data.content);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
   const post = await createPost({ ...parsed.data, user_id: auth.profile.id });
+  await flagForReview(screen, 'post', post.id);
   return NextResponse.json(post, { status: 201 });
 }
 
@@ -57,6 +62,10 @@ async function createPhotoPost(request: Request, userId: string) {
     tags: form.getAll('tags'),
   });
   if (!parsed.success) return fail(firstIssue(parsed.error), 400);
+
+  const screen = await screenContent('photo post caption', parsed.data.content);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
 
   const photos: Uint8Array[] = [];
   for (const file of files) {
@@ -79,6 +88,7 @@ async function createPhotoPost(request: Request, userId: string) {
 
   try {
     const post = await createPost({ ...parsed.data, user_id: userId, photo_urls: urls });
+    await flagForReview(screen, 'post', post.id);
     return NextResponse.json(post, { status: 201 });
   } catch (err) {
     await deletePhotos(urls);

@@ -5,6 +5,7 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { notify } from '@/lib/notifications';
 import { createPost, getTopicById } from '@/lib/db/forums';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
+import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 
 export async function POST(
   request: NextRequest,
@@ -19,11 +20,16 @@ export async function POST(
 
   const parsed = await parseBody(request, forumReplyCreateSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const screen = await screenContent('forum reply', parsed.data.content);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
   const post = await createPost({
     topic_id: id,
     author_id: auth.profile.id,
     content: parsed.data.content,
   });
+
+  await flagForReview(screen, 'forum_post', post.id);
 
   if (topic.author_id && topic.author_id !== auth.profile.id) {
     const who = auth.profile.full_name || 'A Jamii member';

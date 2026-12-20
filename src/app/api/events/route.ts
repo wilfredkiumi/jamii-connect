@@ -5,6 +5,7 @@ import { parseBody, eventCreateSchema } from '@/lib/validation/schemas';
 import { NextRequest, NextResponse } from 'next/server';
 import { listEvents, createEvent } from '@/lib/db/events';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
+import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
   const parsed = await parseBody(request, eventCreateSchema);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const d = parsed.data;
+  const screen = await screenContent('event listing', `${d.title}\n\n${d.description}`);
+  const blocked = refusal(screen);
+  if (blocked) return blocked;
   const event = await createEvent({
     ...d,
     image_url: d.image_url ?? null,
@@ -43,5 +47,6 @@ export async function POST(request: Request) {
     registration_url: d.registration_url ?? null,
     created_by: auth.profile.id,
   });
+  await flagForReview(screen, 'event', event.id);
   return NextResponse.json(event, { status: 201 });
 }
