@@ -128,6 +128,7 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     // Posts
     listPosts: <T>(params: ListParams = {}) => request<T[]>(`/api/posts${toQueryString(params)}`),
     getPost: <T>(id: string) => request<T>(`/api/posts/${id}`),
+    deletePost: (id: string) => request<{ deleted: boolean }>(`/api/posts/${id}`, { method: 'DELETE' }),
     likePost: (id: string) => request<{ liked: boolean; likes_count: number }>(`/api/posts/${id}/like`, { method: 'POST' }),
     unlikePost: (id: string) => request<{ liked: boolean; likes_count: number }>(`/api/posts/${id}/like`, { method: 'DELETE' }),
     createPost: <T>(post: { content: string; tags: string[]; photos: PhotoFile[] }) => {
@@ -163,6 +164,7 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       request<T[]>(`/api/profiles${toQueryString(typeof params === 'string' ? { q: params } : params)}`),
     getMember: <T>(id: string) => request<T>(`/api/profiles/${id}`),
     addGalleryPhoto: <T>(photo: PhotoFile) => uploadJpeg<T>('/api/photos', 'POST', photo),
+    deletePhoto: (id: string) => request<{ deleted: boolean }>(`/api/photos/${id}`, { method: 'DELETE' }),
 
     // Connections
     listConnections: <T>() => request<T[]>('/api/connections'),

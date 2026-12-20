@@ -265,3 +265,35 @@ export const LISTING_COUNTRIES = [
   'Grenada', 'Saint Lucia', 'St Vincent and the Grenadines', 'Antigua and Barbuda',
   'St Kitts and Nevis', 'Dominica', 'Bahamas', 'Belize', 'Suriname', 'Bermuda',
 ] as const;
+
+/** "Where do you live?" choices: diaspora hubs first, then the rest. */
+export const RESIDENCE_COUNTRIES: readonly string[] = LISTING_COUNTRIES;
+
+/** "Where are you from?" choices: African and Caribbean countries first, then the diaspora hubs. */
+export const ORIGIN_COUNTRIES: readonly string[] = (() => {
+  const firstHome = LISTING_COUNTRIES.indexOf('Nigeria');
+  return [...LISTING_COUNTRIES.slice(firstHome), ...LISTING_COUNTRIES.slice(0, firstHome)];
+})();
+
+/** ISO 3166 codes for the countries above (plus older spellings), used to draw flags. */
+const COUNTRY_CODES: Record<string, string> = {
+  'United Kingdom': 'GB', Ireland: 'IE', 'United States': 'US', Canada: 'CA', Australia: 'AU',
+  Germany: 'DE', France: 'FR', Netherlands: 'NL', Belgium: 'BE', Sweden: 'SE', 'United Arab Emirates': 'AE',
+  Nigeria: 'NG', Ghana: 'GH', Kenya: 'KE', Uganda: 'UG', Tanzania: 'TZ', Rwanda: 'RW', Burundi: 'BI',
+  'South Sudan': 'SS', Ethiopia: 'ET', Eritrea: 'ER', Somalia: 'SO', Sudan: 'SD', 'South Africa': 'ZA',
+  Zimbabwe: 'ZW', Zambia: 'ZM', Malawi: 'MW', Botswana: 'BW', Namibia: 'NA', Mozambique: 'MZ',
+  Angola: 'AO', 'DR Congo': 'CD', Congo: 'CG', Cameroon: 'CM', 'Sierra Leone': 'SL', Liberia: 'LR',
+  Gambia: 'GM', Senegal: 'SN', "Côte d'Ivoire": 'CI', Mali: 'ML', Togo: 'TG', Benin: 'BJ', Egypt: 'EG',
+  Morocco: 'MA', Algeria: 'DZ', Tunisia: 'TN', Libya: 'LY', Mauritius: 'MU', Jamaica: 'JM',
+  'Trinidad and Tobago': 'TT', 'Trinidad & Tobago': 'TT', Barbados: 'BB', Guyana: 'GY', Haiti: 'HT',
+  'Dominican Republic': 'DO', Grenada: 'GD', 'Saint Lucia': 'LC', 'St Vincent and the Grenadines': 'VC',
+  'Antigua and Barbuda': 'AG', 'St Kitts and Nevis': 'KN', Dominica: 'DM', Bahamas: 'BS', Belize: 'BZ',
+  Suriname: 'SR', Bermuda: 'BM', UK: 'GB', USA: 'US',
+};
+
+/** The flag emoji for a country name, or a globe when we don't know it. */
+export function getCountryFlag(country: string): string {
+  const code = COUNTRY_CODES[country.trim()];
+  if (!code) return '🌍';
+  return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
