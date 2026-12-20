@@ -87,13 +87,17 @@ export default function ProfilePage() {
   }
 
   const handleSave = async () => {
+    if (!editedProfile.full_name?.trim()) {
+      toast.error('Please add your name')
+      return
+    }
     try {
       setSaving(true)
       
       // Only allowlisted columns are accepted by PATCH /api/profile; anything
       // else in this object is ignored server-side.
       const updateData = {
-        full_name: editedProfile.full_name,
+        full_name: editedProfile.full_name.trim(),
         bio: editedProfile.bio,
         location: editedProfile.location,
         country: editedProfile.country,
