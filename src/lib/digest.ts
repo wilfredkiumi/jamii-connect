@@ -71,6 +71,7 @@ export async function sendDigest(userId: string, frequency: DigestFrequency): Pr
     jobs,
     topics,
     unsubscribeUrl: unsub,
+    frequency: frequency === 'daily' ? 'daily' : 'weekly',
   });
   const ok = await sendEmail({ to: profile.email, ...mail, unsubscribeUrl: unsub });
   if (!ok) return 'failed';
