@@ -12,7 +12,8 @@ import { getAuthenticatedUser } from '@/lib/auth/verify-token';
  *
  * Filters: `country` (lives in), `heritage` (country of origin), `mentor`, `q`.
  * Signed-in members get people who share their country of origin and country
- * of residence ranked first.
+ * of residence ranked first. They are left out of the unfiltered list
+ * (suggestions) but included in search results.
  */
 export async function GET(request: NextRequest) {
   const auth = await getAuthenticatedUser();
@@ -30,5 +31,9 @@ export async function GET(request: NextRequest) {
       : undefined,
   });
 
-  return NextResponse.json(auth ? profiles.filter((p) => p.id !== auth.profile.id) : profiles);
+  // A plain list (no search or filters) is "people you may know", so it leaves
+  // the member out. A search includes them: a member looking themselves up
+  // should see that their public profile is findable.
+  const searching = ['q', 'country', 'heritage', 'mentor'].some((key) => searchParams.get(key));
+  return NextResponse.json(auth && !searching ? profiles.filter((p) => p.id !== auth.profile.id) : profiles);
 }

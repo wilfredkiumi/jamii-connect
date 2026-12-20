@@ -1,7 +1,7 @@
-import type { MemberProfile } from '@jamii/types';
+import type { MemberProfile, ProfileWithStats } from '@jamii/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Text, View } from 'react-native';
 
 import { Body, DetailScreen, ReportLink, Section } from '@/components/detail';
@@ -15,6 +15,8 @@ export default function Member() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['member', id], queryFn: () => unwrap(api.getMember<MemberProfile>(id)) });
+  const me = useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.getUserProfile<ProfileWithStats>()) });
+  const isMe = me.data?.id === id;
   const connect = useMutation({
     mutationFn: () => unwrap(api.createConnection(id)),
     onSuccess: () => {
@@ -45,7 +47,11 @@ export default function Member() {
                 {m.is_mentor ? <Chip label="Mentor" tone="forest" /> : null}
               </View>
             </View>
-            <Button title={label} disabled={Boolean(status)} loading={connect.isPending} onPress={() => connect.mutate()} />
+            {isMe ? (
+              <Button title="Edit your profile" onPress={() => router.push('/profile/edit')} />
+            ) : (
+              <Button title={label} disabled={Boolean(status)} loading={connect.isPending} onPress={() => connect.mutate()} />
+            )}
             {m.bio ? (
               <Section title="About">
                 <Body>{m.bio}</Body>

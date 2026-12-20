@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { RefreshControl, SectionList, Text, View } from 'react-native';
 
 import { CountrySelect } from '@/components/country-select';
-import { Avatar, Button, Card, CenteredMessage, Loading, TextField } from '@/components/ui';
+import { Avatar, Button, Card, CenteredMessage, Loading, Segmented, TextField } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { place } from '@/lib/format';
 import { colours, space, type } from '@/lib/theme';
@@ -54,6 +54,7 @@ export default function Connections() {
   const [search, setSearch] = useState('');
   const [livesIn, setLivesIn] = useState('');
   const [from, setFrom] = useState('');
+  const [view, setView] = useState<'members' | 'mine'>('members');
   const q = search.trim();
   const filtering = q.length >= 2 || Boolean(livesIn) || Boolean(from);
   const me = useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.getUserProfile<ProfileWithStats>()) });
@@ -65,7 +66,7 @@ export default function Connections() {
     queryFn: () =>
       unwrap(
         api.searchUsers<MemberResult>({
-          limit: 24,
+          limit: 50,
           ...(q.length >= 2 ? { q } : {}),
           ...(livesIn ? { country: livesIn } : {}),
           ...(from ? { heritage: from } : {}),
@@ -92,19 +93,25 @@ export default function Connections() {
   // Requests I sent that are still waiting, so I can see and withdraw them.
   const sent = all.filter((c) => c.status === 'pending' && c.profile.id === c.addressee_id);
   const accepted = all.filter((c) => c.status === 'accepted');
-  const searching = filtering;
-  const known = new Set(all.map((c) => c.profile.id));
-  const suggested = (people.data ?? []).filter((p) => !known.has(p.id)).slice(0, 10);
+  // My own connections narrow by the same search and filters, on the phone.
+  const matches = (p: MemberResult) =>
+    (!livesIn || p.country === livesIn) &&
+    (!from || Boolean(p.heritage_countries?.includes(from))) &&
+    (q.length < 2 ||
+      [p.full_name, p.profession, p.location, p.country, ...(p.heritage_countries ?? [])].some((v) => v?.toLowerCase().includes(q.toLowerCase())));
+  const statusOf = (id: string) => all.find((c) => c.profile.id === id);
+  // Everyone but me. Searches include the member themselves, so drop them here.
+  const members = (people.data ?? []).filter((p) => p.id !== me.data?.id);
   const missingCountries = me.data && (!me.data.country || !me.data.heritage_countries?.length);
 
-  const sections: Section[] = searching
-    ? [{ key: 'search', title: 'Members', data: (people.data ?? []).map((p) => ({ kind: 'member' as const, p })) }]
-    : [
-        ...(requests.length ? [{ key: 'requests', title: 'Requests', data: requests.map((c) => ({ kind: 'request' as const, c })) }] : []),
-        { key: 'mine', title: `Your connections (${accepted.length})`, data: accepted.map((c) => ({ kind: 'connection' as const, c })) },
-        ...(sent.length ? [{ key: 'sent', title: `Sent (${sent.length})`, data: sent.map((c) => ({ kind: 'sent' as const, c })) }] : []),
-        ...(suggested.length ? [{ key: 'suggested', title: 'People you may know', data: suggested.map((p) => ({ kind: 'member' as const, p })) }] : []),
-      ];
+  const sections: Section[] =
+    view === 'members'
+      ? [{ key: 'members', title: filtering ? 'Matching members' : 'All members', data: members.map((p) => ({ kind: 'member' as const, p })) }]
+      : [
+          ...(requests.length ? [{ key: 'requests', title: 'Requests', data: requests.filter((c) => matches(c.profile)).map((c) => ({ kind: 'request' as const, c })) }] : []),
+          { key: 'mine', title: `Your connections (${accepted.length})`, data: accepted.filter((c) => matches(c.profile)).map((c) => ({ kind: 'connection' as const, c })) },
+          ...(sent.length ? [{ key: 'sent', title: `Sent (${sent.length})`, data: sent.filter((c) => matches(c.profile)).map((c) => ({ kind: 'sent' as const, c })) }] : []),
+        ];
 
   return (
     <SectionList
@@ -124,6 +131,14 @@ export default function Connections() {
             </Card>
           ) : null}
           <TextField label="Find members" placeholder="Search by name, job or city" value={search} onChangeText={setSearch} autoCorrect={false} />
+          <Segmented
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'members', label: 'All members' },
+              { value: 'mine', label: requests.length ? `Connections · ${requests.length} new` : 'Connections' },
+            ]}
+          />
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <CountrySelect label="Lives in" anyLabel="Lives anywhere" value={livesIn} countries={RESIDENCE_COUNTRIES} onChange={setLivesIn} />
             <CountrySelect label="From" anyLabel="From anywhere" value={from} countries={ORIGIN_COUNTRIES} onChange={setFrom} />
@@ -135,13 +150,19 @@ export default function Connections() {
       ListEmptyComponent={<CenteredMessage title="No connections yet" body="Search for people from your hometown, university or field." />}
       renderSectionFooter={({ section }) =>
         section.data.length === 0 ? (
-          <Text style={type.small}>{searching ? (people.isFetching ? 'Searching…' : 'No members found.') : 'Search for people from your hometown, university or field.'}</Text>
+          <Text style={type.small}>
+            {view === 'members' ? (people.isFetching ? 'Searching…' : filtering ? 'No members match. Try another name or clear a filter.' : 'No other members yet.') : filtering ? 'None of your connections match.' : 'Search for people from your hometown, university or field.'}
+          </Text>
         ) : null
       }
       renderItem={({ item }) => {
         if (item.kind === 'member') {
           const p = item.p;
-          return <PersonRow name={p.full_name} avatar={p.avatar_url} line={memberLine(p)} onPress={() => router.push(`/members/${p.id}`)} />;
+          const row = statusOf(p.id);
+          const status = !row ? null : row.status === 'accepted' ? 'Connected' : row.profile.id === row.requester_id ? 'Wants to connect' : 'Request sent';
+          return (
+            <PersonRow name={p.full_name} avatar={p.avatar_url} line={[memberLine(p), status].filter(Boolean).join(' · ')} onPress={() => router.push(`/members/${p.id}`)} />
+          );
         }
         const { c } = item;
         const line = [c.profile.profession, place(c.profile.location, c.profile.country)].filter(Boolean).join(' · ');
