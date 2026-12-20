@@ -29,10 +29,19 @@
         "EXPO_PUBLIC_API_URL": "https://joinjamii.com",
         "EXPO_PUBLIC_USER_POOL_ID": "eu-west-1_RpvflTstI",
         "EXPO_PUBLIC_USER_POOL_CLIENT_ID": "5lenr2q0232d0lu4r3aqi29v8o"
+      },
+      "android": {
+        "buildType": "app-bundle"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "../../../vumicentral-unified/gen-lang-client-0862207619-ea88b40636e6.json",
+        "track": "internal",
+        "releaseStatus": "completed"
+      }
+    }
   }
 }
