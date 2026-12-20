@@ -74,8 +74,8 @@ const config: ExpoConfig = {
   },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://joinjamii.com',
-    // Set by `eas init` (or EAS_PROJECT_ID). Push tokens need it.
-    ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
+    // @vumicentral/join-jamii on Expo. Not secret. EAS builds and push tokens need it.
+    eas: { projectId: 'b4ed7d61-23a7-4df2-a169-5378fb1608ef' },
   },
 };
 
