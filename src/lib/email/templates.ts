@@ -131,6 +131,8 @@ export interface DigestContent {
   jobs: DigestItem[];
   topics: DigestItem[];
   unsubscribeUrl: string;
+  /** Defaults to weekly wording. */
+  frequency?: 'daily' | 'weekly';
 }
 
 function section(title: string, colour: string, items: DigestItem[]): string {
@@ -150,7 +152,9 @@ function section(title: string, colour: string, items: DigestItem[]): string {
 
 export function digestEmail(d: DigestContent): { subject: string; html: string; text: string } {
   const name = safeName(d.firstName);
-  const subject = name ? `${name}, your week on Join Jamii` : 'Your week on Join Jamii';
+  const daily = d.frequency === 'daily';
+  const period = daily ? 'today' : 'your week';
+  const subject = name ? `${name}, ${period} on Join Jamii` : `${daily ? 'Today' : 'Your week'} on Join Jamii`;
   const base = appBase();
 
   const html = layout({
@@ -164,7 +168,7 @@ export function digestEmail(d: DigestContent): { subject: string; html: string; 
       ${section('Jobs for you', C.forest, d.jobs)}
       ${section('Conversations', C.stone, d.topics)}
       ${button(`${base}/dashboard`, 'Open Join Jamii')}`,
-    footer: `You get this weekly because you’re a Join Jamii member. <a href="${escapeHtml(d.unsubscribeUrl)}" style="color:${C.stone};">Unsubscribe</a>`,
+    footer: `You get this ${daily ? 'daily' : 'weekly'} because you’re a Join Jamii member. <a href="${escapeHtml(d.unsubscribeUrl)}" style="color:${C.stone};">Unsubscribe</a>`,
   });
 
   const list = (title: string, items: DigestItem[]) =>

@@ -12,7 +12,8 @@ export async function GET() {
 }
 
 const schema = z.object({
-  push: z.record(z.enum(NOTIFICATION_CATEGORIES), z.boolean()),
+  // Members send only the switches they've set; missing ones mean "on".
+  push: z.partialRecord(z.enum(NOTIFICATION_CATEGORIES), z.boolean()),
   digest_frequency: z.enum(['daily', 'weekly', 'off']),
 });
 
