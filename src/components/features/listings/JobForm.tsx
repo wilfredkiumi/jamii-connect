@@ -26,6 +26,7 @@ import {
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ListingWriter } from './ListingWriter'
 import Link from 'next/link'
 import type { Job } from '@/types/database'
 import { LISTING_COUNTRIES } from '@jamii/validation'
@@ -266,6 +267,15 @@ export function JobForm({ existing }: { existing?: Job }) {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {!editing && (
+              <ListingWriter
+                kind="job"
+                context={{ company: formData.company, location: formData.location, country: formData.country, job_type: formData.job_type, work_type: formData.work_type }}
+                onDraft={(d) =>
+                  setFormData((prev) => ({ ...prev, title: prev.title || d.title, description: d.description, requirements: d.requirements.length ? d.requirements : prev.requirements, benefits: d.benefits.length ? d.benefits : prev.benefits, skills: Array.from(new Set([...prev.skills, ...d.tags])) }))
+                }
+              />
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="title">Job Title *</Label>

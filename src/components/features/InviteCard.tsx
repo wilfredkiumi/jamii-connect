@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
-import { Copy, Share2, Users, MessageCircle, Check } from 'lucide-react'
+import { Copy, Share2, Users, MessageCircle, Check, Mail } from 'lucide-react'
 
 interface InviteData {
   invitations: { code: string; status: string; created_at: string }[]
@@ -18,6 +18,10 @@ export default function InviteCard() {
   const [creating, setCreating] = useState(false)
   const [copied, setCopied] = useState(false)
   const [origin, setOrigin] = useState('')
+  const [email, setEmail] = useState('')
+  const [note, setNote] = useState('')
+  const [sending, setSending] = useState(false)
+  const [showNote, setShowNote] = useState(false)
 
   useEffect(() => {
     setOrigin(window.location.origin)
@@ -78,6 +82,32 @@ export default function InviteCard() {
     window.open(url, '_blank')
   }
 
+  const sendEmailInvite = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email.trim() || sending) return
+    setSending(true)
+    try {
+      const res = await fetch('/api/invitations/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), note: note.trim() || undefined }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.error || 'Could not send the invite')
+      toast.success(`Invite sent to ${email.trim()}`)
+      setEmail('')
+      setNote('')
+      setShowNote(false)
+      setData((prev) =>
+        prev ? { ...prev, stats: { ...prev.stats, pending: prev.stats.pending + 1, total: prev.stats.total + 1 } } : prev
+      )
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not send the invite')
+    } finally {
+      setSending(false)
+    }
+  }
+
   if (loading) {
     return (
       <Card className="border-[var(--clay-200)]">
@@ -97,7 +127,7 @@ export default function InviteCard() {
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
           Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups —
-          anyone who joins through it is credited to you.
+          everyone who joins through it is credited to you.
         </p>
 
         {activeCode ? (
@@ -138,6 +168,50 @@ export default function InviteCard() {
                 Copy link
               </Button>
             </div>
+
+            <form onSubmit={sendEmailInvite} className="space-y-2 pt-2 border-t border-[var(--clay-200)]">
+              <label htmlFor="invite-email" className="text-sm font-medium text-[var(--clay-800)] flex items-center gap-2 pt-3">
+                <Mail className="h-4 w-4 text-[var(--terracotta)]" /> Or invite someone by email
+              </label>
+              <div className="flex gap-2">
+                <Input
+                  id="invite-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  placeholder="friend@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="border-[var(--clay-200)]"
+                />
+                <Button
+                  type="submit"
+                  disabled={sending || !email.trim()}
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                >
+                  {sending ? 'Sending…' : 'Send'}
+                </Button>
+              </div>
+              {showNote ? (
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value.slice(0, 300))}
+                  rows={2}
+                  maxLength={300}
+                  placeholder="Add a personal note (optional)"
+                  aria-label="Personal note"
+                  className="w-full rounded-md border border-[var(--clay-200)] bg-white px-3 py-2 text-sm"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowNote(true)}
+                  className="text-xs text-[var(--terracotta)] hover:underline"
+                >
+                  Add a personal note
+                </button>
+              )}
+            </form>
 
             {data?.stats && (
               <div className="flex gap-4 pt-2 text-xs text-muted-foreground">

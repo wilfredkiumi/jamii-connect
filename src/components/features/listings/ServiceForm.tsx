@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select'
 import { ArrowLeft, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { ListingWriter } from './ListingWriter'
 import type { Service } from '@/types/database'
 import { LISTING_COUNTRIES } from '@jamii/validation'
 
@@ -155,6 +156,15 @@ export function ServiceForm({ existing }: { existing?: Service }) {
             <CardTitle>Service details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {!editing && (
+              <ListingWriter
+                kind="service"
+                context={{ service_name: formData.service_name, category: formData.category, location: formData.location }}
+                onDraft={(d) =>
+                  setFormData((prev) => ({ ...prev, service_name: prev.service_name || d.title, description: d.description }))
+                }
+              />
+            )}
             <div className="space-y-2">
               <Label htmlFor="service_name">Service name *</Label>
               <Input

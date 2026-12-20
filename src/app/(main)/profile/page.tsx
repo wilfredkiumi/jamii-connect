@@ -1,5 +1,6 @@
 'use client'
 
+import BioHelper from '@/components/features/BioHelper'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
@@ -307,12 +308,23 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {editing ? (
+                <>
                 <Textarea
                   placeholder="Tell us about yourself..."
                   value={editedProfile.bio || ''}
                   onChange={(e) => setEditedProfile({ ...editedProfile, bio: e.target.value })}
                   rows={4}
                 />
+                <BioHelper
+                  onPickBio={(bio) => setEditedProfile((prev) => ({ ...prev, bio }))}
+                  onAddInterest={(i) =>
+                    setEditedProfile((prev) => ({ ...prev, interests: Array.from(new Set([...(prev.interests ?? []), i])) }))
+                  }
+                  onAddSkill={(sk) =>
+                    setEditedProfile((prev) => ({ ...prev, skills: Array.from(new Set([...(prev.skills ?? []), sk])) }))
+                  }
+                />
+                </>
               ) : (
                 <p className="text-[var(--clay-600)]">{profile.bio}</p>
               )}

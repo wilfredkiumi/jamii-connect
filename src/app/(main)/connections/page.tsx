@@ -23,7 +23,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { getUserProfile, listConnections, searchUsers, createConnection, respondToConnection, cancelConnection } from '@/lib/api/client'
+import { getUserProfile, listConnections, searchUsers, respondToConnection, cancelConnection } from '@/lib/api/client'
+import ConnectDialog from '@/components/features/ConnectDialog'
 import { getCountryFlag } from '@/lib/country-flag'
 import { CountryPicker } from '@/components/features/CountryPicker'
 import { CountriesPrompt } from '@/components/features/CountriesPrompt'
@@ -124,16 +125,9 @@ export default function ConnectionsPage() {
       .some((v) => v?.toLowerCase().includes(q))
   }
 
-  const handleConnect = async (profileId: string) => {
-    const { error } = await createConnection(profileId)
-    if (error) {
-      console.error('Error sending connection request:', error)
-      toast.error(error.message)
-      return
-    }
-    toast.success('Connection request sent!')
-    loadConnections()
-  }
+  // Opens the request dialog, where the member can add a note (or ask for a suggested one).
+  const [connectTarget, setConnectTarget] = useState<{ id: string; full_name: string | null } | null>(null)
+  const handleConnect = (person: { id: string; full_name: string | null }) => setConnectTarget(person)
 
   const handleRespond = async (connectionId: string, status: 'accepted' | 'declined') => {
     const { error } = await respondToConnection(connectionId, status)
@@ -243,7 +237,7 @@ export default function ConnectionsPage() {
                   <Button 
                     size="sm" 
                     className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
-                    onClick={() => handleConnect(user.id)}
+                    onClick={() => handleConnect(user)}
                   >
                     <UserPlus className="h-3 w-3 mr-1" />
                     Connect
@@ -310,6 +304,14 @@ export default function ConnectionsPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      {connectTarget && (
+        <ConnectDialog
+          person={connectTarget}
+          open
+          onOpenChange={(open) => !open && setConnectTarget(null)}
+          onSent={loadConnections}
+        />
+      )}
       {/* Header */}
       <div className="text-center space-y-4 mb-8">
         <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">

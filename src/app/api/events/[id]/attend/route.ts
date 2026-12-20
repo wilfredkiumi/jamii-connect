@@ -4,7 +4,7 @@ import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { setAttendance } from '@/lib/db/events';
-import { notifyMember } from '@/lib/push/send';
+import { notify } from '@/lib/notifications';
 
 const REFUSED = {
   not_found: { status: 404, error: 'Event not found' },
@@ -30,7 +30,10 @@ async function respond(params: Promise<{ id: string }>, attending: boolean) {
   if (result.newly_attending && result.event.created_by !== auth.profile.id) {
     const who = auth.profile.full_name || 'A Jamii member';
     after(() =>
-      notifyMember(result.event.created_by, {
+      notify(result.event.created_by, {
+        category: 'events',
+        type: 'event_rsvp',
+        actorId: auth.profile.id,
         title: `${who} is going`,
         body: `${result.event.title} · ${result.current_attendees} going`,
         url: `/events/${id}`,

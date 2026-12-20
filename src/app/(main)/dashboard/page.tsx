@@ -9,6 +9,7 @@ import PostCard from '@/components/features/PostCard'
 import JobCard from '@/components/features/JobCard'
 import EventCard from '@/components/features/EventCard'
 import InviteCard from '@/components/features/InviteCard'
+import RecommendationsCard from '@/components/features/RecommendationsCard'
 import {
   Select,
   SelectContent,
@@ -207,6 +208,9 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* AI-picked people, events, conversations and jobs */}
+      <RecommendationsCard />
 
       {/* Invite friends */}
       <InviteCard />

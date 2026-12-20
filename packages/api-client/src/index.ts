@@ -185,6 +185,42 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       uploadJpeg<{ avatar_url: string | null }>('/api/profile/photo', 'PUT', photo),
     removeProfilePhoto: () => request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' }),
 
+    // Invites
+    sendEmailInvite: (email: string, note?: string) =>
+      request<{ ok: true }>('/api/invitations/email', { method: 'POST', body: JSON.stringify({ email, note }) }),
+
+    // AI: recommendations and writing helpers. Drafts are never saved or sent
+    // until the member chooses to.
+    getRecommendations: <T>() => request<T>('/api/recommendations'),
+    suggestIcebreakers: (person_id: string) =>
+      request<{ messages: string[] }>('/api/ai/icebreakers', { method: 'POST', body: JSON.stringify({ person_id }) }),
+    draftBio: (notes: string) =>
+      request<{ bios: string[]; suggested_interests: string[]; suggested_skills: string[] }>('/api/ai/bio', {
+        method: 'POST',
+        body: JSON.stringify({ notes }),
+      }),
+    draftListing: (kind: 'job' | 'event' | 'service', notes: string, context?: Record<string, unknown>) =>
+      request<{ title: string; description: string; tags: string[]; requirements: string[]; benefits: string[] }>(
+        '/api/ai/listing',
+        { method: 'POST', body: JSON.stringify({ kind, notes, context }) }
+      ),
+
+    // In-app notifications and preferences
+    listNotifications: <T>(params: { limit?: number; before?: string } = {}) =>
+      request<{ items: T[]; unread: number }>(`/api/notifications${toQueryString(params)}`),
+    unreadNotificationCount: () => request<{ unread: number }>('/api/notifications?count_only=1'),
+    markNotificationsRead: (ids?: string[]) =>
+      request<{ unread: number }>('/api/notifications', { method: 'PATCH', body: JSON.stringify({ ids }) }),
+    getNotificationPreferences: () =>
+      request<{ push: Record<string, boolean>; digest_frequency: 'daily' | 'weekly' | 'off' }>(
+        '/api/notifications/preferences'
+      ),
+    saveNotificationPreferences: (prefs: { push: Record<string, boolean>; digest_frequency: 'daily' | 'weekly' | 'off' }) =>
+      request<{ push: Record<string, boolean>; digest_frequency: 'daily' | 'weekly' | 'off' }>(
+        '/api/notifications/preferences',
+        { method: 'PUT', body: JSON.stringify(prefs) }
+      ),
+
     // Push notifications (mobile app)
     registerDevice: (token: string, platform: 'ios' | 'android') =>
       request<{ registered: boolean }>('/api/devices', { method: 'POST', body: JSON.stringify({ token, platform }) }),
