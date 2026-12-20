@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({ getAuthenticatedUser: vi.fn() }));
 const db = vi.hoisted(() => ({ setAttendance: vi.fn() }));
-const push = vi.hoisted(() => ({ notifyMember: vi.fn() }));
+const push = vi.hoisted(() => ({ notify: vi.fn() }));
 vi.mock('@/lib/auth/verify-token', () => auth);
 vi.mock('@/lib/db/events', () => db);
-vi.mock('@/lib/push/send', () => push);
+vi.mock('@/lib/notifications', () => push);
 // Outside a real request, run after() work straight away.
 vi.mock('next/server', async (original) => ({ ...(await original<typeof import('next/server')>()), after: (fn: () => unknown) => fn() }));
 
@@ -34,7 +34,10 @@ describe('/api/events/[id]/attend', () => {
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ attending: true, current_attendees: 12 });
     expect(db.setAttendance).toHaveBeenCalledWith(ID, 'p1', true);
-    expect(push.notifyMember).toHaveBeenCalledWith('org1', {
+    expect(push.notify).toHaveBeenCalledWith('org1', {
+      category: 'events',
+      type: 'event_rsvp',
+      actorId: 'p1',
       title: 'Amara is going',
       body: 'Founders meetup · 12 going',
       url: `/events/${ID}`,
@@ -46,7 +49,7 @@ describe('/api/events/[id]/attend', () => {
     await call(POST);
     db.setAttendance.mockResolvedValue({ ok: true, attending: true, current_attendees: 13, newly_attending: true, event: { ...event, created_by: 'p1' } });
     await call(POST);
-    expect(push.notifyMember).not.toHaveBeenCalled();
+    expect(push.notify).not.toHaveBeenCalled();
   });
 
   it('cancels an RSVP', async () => {

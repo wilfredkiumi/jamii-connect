@@ -26,8 +26,10 @@ import {
   Home,
   BookOpen,
   LayoutList,
+  BellRing,
 } from 'lucide-react';
 import { signOutUser, getAuthenticatedUser } from '@/lib/amplify/auth';
+import NotificationBell from '@/components/features/notifications/NotificationBell';
 import { PROFILE_PHOTO_CHANGED, getUserProfile } from '@/lib/api/client';
 import type { Profile } from '@/types/database';
 import { toast } from 'sonner';
@@ -143,6 +145,7 @@ export function Header() {
             <div className="h-8 w-8 bg-[var(--clay-200)] animate-pulse rounded-full" />
           ) : user ? (
             <>
+              <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-8 w-8 rounded-full p-0">
@@ -168,6 +171,9 @@ export function Header() {
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/profile"><Settings className="mr-2 h-4 w-4" />Profile</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/notifications?tab=settings"><BellRing className="mr-2 h-4 w-4" />Notification settings</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="text-red-600">

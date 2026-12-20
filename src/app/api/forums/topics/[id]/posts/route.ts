@@ -1,7 +1,8 @@
 export const dynamic = 'force-dynamic';
 
 import { parseBody, forumReplyCreateSchema } from '@/lib/validation/schemas';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { notify } from '@/lib/notifications';
 import { createPost, getTopicById } from '@/lib/db/forums';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 
@@ -23,6 +24,21 @@ export async function POST(
     author_id: auth.profile.id,
     content: parsed.data.content,
   });
+
+  if (topic.author_id && topic.author_id !== auth.profile.id) {
+    const who = auth.profile.full_name || 'A Jamii member';
+    const authorId = topic.author_id;
+    after(() =>
+      notify(authorId, {
+        category: 'forums',
+        type: 'forum_reply',
+        actorId: auth.profile.id,
+        title: `${who} replied to “${topic.title.slice(0, 60)}”`,
+        body: parsed.data.content.slice(0, 120),
+        url: `/forums/${topic.category_slug}/${topic.forum_slug}/${topic.slug}`,
+      })
+    );
+  }
 
   return NextResponse.json(post, { status: 201 });
 }
