@@ -188,3 +188,72 @@ Unsubscribe: ${d.unsubscribeUrl}`;
 
   return { subject, html, text };
 }
+
+// ---------------------------------------------------------------- business accounts
+
+export function businessCodeEmail(opts: { code: string; companyName: string }): { subject: string; html: string; text: string } {
+  const subject = `${opts.code} is your Join Jamii business verification code`;
+  const html = layout({
+    title: subject,
+    preheader: `Confirm this address for ${opts.companyName} on Join Jamii.`,
+    body: `
+      <h1 style="margin:0 0 16px 0;font:700 24px/30px Georgia,serif;color:${C.clay};">Confirm your work email</h1>
+      <p style="margin:0 0 16px 0;font:15px/23px Arial,sans-serif;color:${C.clay};">Someone is setting up a business account for <strong>${escapeHtml(opts.companyName)}</strong> on Join Jamii with this address. Enter this code to confirm it:</p>
+      <p style="margin:0 0 16px 0;font:700 32px/40px Arial,sans-serif;letter-spacing:6px;color:${C.terracotta};">${escapeHtml(opts.code)}</p>
+      <p style="margin:0;font:13px/20px Arial,sans-serif;color:${C.stone};">It expires in 15 minutes. If this wasn’t you or a colleague, ignore this email.</p>`,
+    footer: 'You’re receiving this because this address was entered on a Join Jamii business application.',
+  });
+  const text = `Confirm your work email for ${opts.companyName} on Join Jamii.\n\nYour code: ${opts.code}\n\nIt expires in 15 minutes. If this wasn't you or a colleague, ignore this email.`;
+  return { subject, html, text };
+}
+
+export function businessLeadEmail(opts: {
+  companyName: string;
+  memberName: string;
+  message: string;
+  contactEmail: string;
+  contactPhone?: string | null;
+  leadsUrl: string;
+}): { subject: string; html: string; text: string } {
+  const who = safeName(opts.memberName) || 'A Join Jamii member';
+  const subject = `New enquiry for ${opts.companyName} from ${who}`;
+  const html = layout({
+    title: subject,
+    preheader: opts.message.slice(0, 120),
+    body: `
+      <h1 style="margin:0 0 16px 0;font:700 24px/30px Georgia,serif;color:${C.clay};">${escapeHtml(who)} asked for information</h1>
+      <p style="margin:0 0 16px 0;padding:16px 20px;background:${C.paper};border-left:3px solid ${C.gold};font:15px/23px Arial,sans-serif;color:${C.clay};white-space:pre-wrap;">${escapeHtml(opts.message)}</p>
+      <p style="margin:0 0 16px 0;font:15px/23px Arial,sans-serif;color:${C.clay};">Reply to: <strong>${escapeHtml(opts.contactEmail)}</strong>${opts.contactPhone ? `<br>Phone: <strong>${escapeHtml(opts.contactPhone)}</strong>` : ''}</p>
+      ${button(opts.leadsUrl, 'See all enquiries')}`,
+    footer: 'The member chose to share these details with you through Join Jamii. Please only use them to answer this enquiry.',
+  });
+  const text = `${who} asked ${opts.companyName} for information on Join Jamii:\n\n${opts.message}\n\nReply to: ${opts.contactEmail}${opts.contactPhone ? `\nPhone: ${opts.contactPhone}` : ''}\n\nAll enquiries: ${opts.leadsUrl}`;
+  return { subject, html, text };
+}
+
+export function sponsoredEmail(opts: {
+  companyName: string;
+  topicLabel: string;
+  subject: string;
+  body: string;
+  ctaUrl: string;
+  ctaLabel: string;
+  unsubscribeUrl: string;
+}): { subject: string; html: string; text: string } {
+  const paragraphs = opts.body
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 16px 0;font:15px/23px Arial,sans-serif;color:${C.clay};white-space:pre-wrap;">${escapeHtml(p.trim())}</p>`)
+    .join('');
+  const html = layout({
+    title: opts.subject,
+    preheader: `Sponsored by ${opts.companyName}`,
+    body: `
+      <p style="margin:0 0 12px 0;font:700 12px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:${C.stone};">Sponsored · ${escapeHtml(opts.companyName)}</p>
+      <h1 style="margin:0 0 16px 0;font:700 24px/30px Georgia,serif;color:${C.clay};">${escapeHtml(opts.subject)}</h1>
+      ${paragraphs}
+      ${button(opts.ctaUrl, opts.ctaLabel)}`,
+    footer: `You’re getting this because you opted in to sponsored emails about ${escapeHtml(opts.topicLabel)}. Join Jamii never shares your email with ${escapeHtml(opts.companyName)}. <a href="${escapeHtml(opts.unsubscribeUrl)}" style="color:${C.stone};">Stop sponsored emails</a>`,
+  });
+  const text = `Sponsored by ${opts.companyName}\n\n${opts.subject}\n\n${opts.body}\n\n${opts.ctaLabel}: ${opts.ctaUrl}\n\nYou're getting this because you opted in to sponsored emails about ${opts.topicLabel}. Join Jamii never shares your email with ${opts.companyName}. Stop sponsored emails: ${opts.unsubscribeUrl}`;
+  return { subject: `[Sponsored] ${opts.subject}`, html, text };
+}

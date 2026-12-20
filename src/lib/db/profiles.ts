@@ -151,7 +151,7 @@ const PUBLIC_PROFILE_COLUMNS = [
   'id', 'username', 'full_name', 'avatar_url', 'bio', 'location', 'country',
   'heritage_countries', 'gender', 'gender_description', 'profession', 'company', 'skills', 'languages',
   'interests', 'is_mentor', 'is_seeking_mentorship', 'is_verified',
-  'linkedin_url', 'website_url',
+  'linkedin_url', 'website_url', 'account_type',
 ].join(', ');
 
 /** Same columns, but gender is for signed-in members only. */
@@ -165,7 +165,7 @@ export type PublicProfile = Pick<
   | 'id' | 'username' | 'full_name' | 'avatar_url' | 'bio' | 'location' | 'country'
   | 'heritage_countries' | 'gender' | 'gender_description' | 'profession' | 'company' | 'skills' | 'languages'
   | 'interests' | 'is_mentor' | 'is_seeking_mentorship' | 'is_verified'
-  | 'linkedin_url' | 'website_url'
+  | 'linkedin_url' | 'website_url' | 'account_type'
 >;
 
 /**

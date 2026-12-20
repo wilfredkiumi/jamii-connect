@@ -39,6 +39,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Cannot connect to yourself' }, { status: 400 });
   }
 
+  // Businesses reach members through their page and "Request info", never by
+  // cold connection requests.
+  if (auth.profile.account_type === 'business') {
+    return NextResponse.json(
+      { error: 'Business accounts can’t send connection requests. Members can contact you from your business page.', code: 'business' },
+      { status: 403 }
+    );
+  }
+
   // New members can connect, but without a note (the spam channel) and only a
   // few a day, until they're trusted.
   const trust = await getTrustStatus(auth.profile);

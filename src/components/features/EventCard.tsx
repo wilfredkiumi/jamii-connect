@@ -28,6 +28,7 @@ import { TrendingUp } from 'lucide-react'
 import { isFeaturedNow } from '@/lib/promotions'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import type { EventWithOrganizer as Event } from '@/types/database'
+import BusinessBadge from '@/components/features/BusinessBadge'
 
 interface EventCardProps {
   event: Event
@@ -183,7 +184,7 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
                 </AvatarFallback>
               </Avatar>
               <span className="text-[var(--clay-600)] text-sm">
-                by {organizerName}
+                by {organizerName} <BusinessBadge accountType={event.organizer.account_type} />
                 {event.organizer.profession && ` • ${event.organizer.profession}`}
               </span>
             </div>

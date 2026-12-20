@@ -15,6 +15,7 @@ import {
 } from '@/lib/api/client'
 import type { Notification } from '@/lib/db/notifications'
 import { timeAgo } from '@/components/features/notifications/time-ago'
+import SponsoredTopicsCard from '@/components/features/SponsoredTopicsCard'
 
 type Frequency = 'daily' | 'weekly' | 'off'
 interface Prefs {
@@ -197,6 +198,8 @@ export default function NotificationsPage() {
                   ))}
                 </CardContent>
               </Card>
+
+              <SponsoredTopicsCard />
             </>
           )}
         </TabsContent>

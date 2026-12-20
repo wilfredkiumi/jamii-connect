@@ -124,6 +124,8 @@ export interface MemberProfile {
   is_public_profile: boolean;
   linkedin_url: string | null;
   website_url: string | null;
+  /** 'business' for approved business accounts. */
+  account_type?: AccountType;
   created_at: string;
   connection: { id: string; status: ConnectionStatus; sent_by_me: boolean } | null;
   photos: Photo[];
@@ -141,6 +143,8 @@ export interface AuthorSummary {
   bio: string | null;
   heritage_countries: string[];
   is_verified: boolean;
+  /** 'business' only for approved business accounts, shown with a Business label. */
+  account_type?: AccountType;
 }
 
 export interface PostWithAuthor extends Post {

@@ -23,6 +23,7 @@ import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import { PhotoGrid } from '@/components/features/PhotoGrid'
 import { likePost, unlikePost } from '@/lib/api/client'
 import type { PostWithAuthor as Post } from '@/types/database'
+import BusinessBadge from '@/components/features/BusinessBadge'
 
 interface PostCardProps {
   post: Post
@@ -128,7 +129,9 @@ export default function PostCard({ post, onLike, onBookmark, onShare }: PostCard
             </Link>
             <div>
               <Link href={`/profile/${post.author.id}`} className="hover:underline">
-                <h3 className="font-semibold text-[var(--clay)]">{authorName}</h3>
+                <h3 className="font-semibold text-[var(--clay)]">
+                  {authorName} <BusinessBadge accountType={post.author.account_type} className="ml-1" />
+                </h3>
               </Link>
               <div className="flex items-center space-x-2 text-sm text-[var(--clay-500)]">
                 <span>{getCountryFlag(post.author.country || '')}</span>

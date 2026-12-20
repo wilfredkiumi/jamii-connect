@@ -21,7 +21,8 @@ export async function getServiceWithProvider(id: string): Promise<ServiceWithPro
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS provider
      FROM services s
      JOIN profiles pr ON s.provider_id = pr.id
@@ -88,7 +89,8 @@ export async function listServices(options?: {
         'company', pr.company,
         'bio', pr.bio,
         'heritage_countries', pr.heritage_countries,
-        'is_verified', pr.is_verified
+        'is_verified', pr.is_verified,
+        'account_type', pr.account_type
       ) AS provider
      FROM services s
      JOIN profiles pr ON s.provider_id = pr.id

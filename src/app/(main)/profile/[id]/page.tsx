@@ -15,6 +15,8 @@ import { useViewerState } from '@/hooks/use-viewer'
 import { getMember, respondToConnection } from '@/lib/api/client'
 import ConnectDialog from '@/components/features/ConnectDialog'
 import VouchButton from '@/components/features/VouchButton'
+import BusinessPanel from '@/components/features/BusinessPanel'
+import BusinessBadge from '@/components/features/BusinessBadge'
 import { getCountryFlag } from '@/lib/country-flag'
 import { genderLabel } from '@/lib/gender'
 import type { MemberProfile } from '@/types/database'
@@ -170,6 +172,7 @@ export default function MemberProfilePage() {
                 {member.is_verified && (
                   <Shield aria-label="Verified" className="inline h-5 w-5 ml-2 text-[var(--terracotta)]" />
                 )}
+                <BusinessBadge accountType={member.account_type} className="ml-2" />
               </h1>
               <div className="mt-1 space-y-1 text-sm text-muted-foreground">
                 {work && <p><Briefcase className="inline h-4 w-4 mr-2" />{work}</p>}
@@ -206,6 +209,7 @@ export default function MemberProfilePage() {
               {member.is_seeking_mentorship && <Badge variant="outline">Seeking mentorship</Badge>}
             </div>
           )}
+          {member.account_type === 'business' && <BusinessPanel profileId={member.id} signedIn={Boolean(viewer)} isOwn={isOwn} />}
           {member.bio && <p className="mt-4 text-[var(--clay-700)] whitespace-pre-wrap break-words">{member.bio}</p>}
 
           <div className="flex flex-wrap items-center gap-4 mt-5">
@@ -222,7 +226,7 @@ export default function MemberProfilePage() {
                 <Button asChild variant="outline">
                   <Link href="/profile">Edit your profile</Link>
                 </Button>
-              ) : (
+              ) : member.account_type === 'business' ? null : (
                 <>
                   <ConnectButton member={member} onChanged={load} />
                   <VouchButton memberId={member.id} firstName={member.full_name?.split(' ')[0] || 'them'} />
