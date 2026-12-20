@@ -1,35 +1,59 @@
-import { AnthropicBedrockMantle } from '@anthropic-ai/bedrock-sdk';
+import { AnthropicBedrock, AnthropicBedrockMantle } from '@anthropic-ai/bedrock-sdk';
 import { awsCredentialsProvider } from '@vercel/functions/oidc';
 
 /**
  * Claude on Amazon Bedrock, in the London region so member data stays in the
  * UK. Vercel assumes the same kind of OIDC role as photo storage, so no AWS
- * keys live in Vercel. The role needs bedrock-mantle:CreateInference on the model.
+ * keys live in Vercel.
+ *
+ * Two Bedrock APIs are supported (BEDROCK_API):
+ * - "runtime" (default): bedrock-runtime InvokeModel. Works with the models
+ *   this AWS account has today (Claude Sonnet 4.6 / Opus 4.6 in eu-west-2).
+ *   IAM: bedrock:InvokeModel on the model / inference profile.
+ * - "mantle": the newer Bedrock Messages endpoint, needed for Claude 5.x
+ *   models once AWS enables them. IAM: bedrock-mantle:CreateInference.
  *
  * Every AI feature is optional: when Bedrock isn't configured or a call
  * fails, callers fall back to a non-AI result rather than erroring.
  */
 
-// Default model: Claude Opus 5.5. Set BEDROCK_MODEL_ID to change it
-// (e.g. anthropic.claude-haiku-5-5 for lower cost at high volume).
-const DEFAULT_MODEL = 'anthropic.claude-opus-5-5';
+// Default: Claude Sonnet 4.6, the best model enabled on the account today.
+// Set BEDROCK_MODEL_ID (and BEDROCK_API=mantle) to move to Claude Opus 5.5
+// (anthropic.claude-opus-5-5) once AWS enables it.
+const DEFAULT_MODEL = 'anthropic.claude-sonnet-4-6';
 
-let client: AnthropicBedrockMantle | null = null;
+// The runtime API carries the version in the request body. Claude 4.6 models
+// on bedrock-runtime take the Bedrock version string, not the SDK default.
+const RUNTIME_VERSION = 'bedrock-2023-05-31';
+
+type BedrockClient = AnthropicBedrock | AnthropicBedrockMantle;
+let client: BedrockClient | null = null;
 
 export function aiEnabled(): boolean {
   return process.env.AI_ENABLED === 'true' && Boolean(process.env.AI_ROLE_ARN || process.env.AWS_ROLE_ARN);
 }
 
-function bedrock(): AnthropicBedrockMantle {
+export function bedrockApi(): 'runtime' | 'mantle' {
+  return process.env.BEDROCK_API === 'mantle' ? 'mantle' : 'runtime';
+}
+
+function bedrock(): BedrockClient {
   if (client) return client;
   const roleArn = process.env.AI_ROLE_ARN || process.env.AWS_ROLE_ARN;
   if (!roleArn) throw new Error('AI is not configured');
-  client = new AnthropicBedrockMantle({
+  const common = {
     awsRegion: process.env.BEDROCK_REGION || 'eu-west-2',
     providerChainResolver: async () => awsCredentialsProvider({ roleArn }),
     timeout: 20_000,
     maxRetries: 1,
-  });
+  };
+  client =
+    bedrockApi() === 'mantle'
+      ? new AnthropicBedrockMantle(common)
+      : new AnthropicBedrock({
+          ...common,
+          defaultHeaders: { 'anthropic-version': process.env.BEDROCK_ANTHROPIC_VERSION || RUNTIME_VERSION },
+        });
   return client;
 }
 
