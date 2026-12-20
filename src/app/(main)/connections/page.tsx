@@ -362,7 +362,16 @@ export default function ConnectionsPage() {
                 <Globe className="h-5 w-5 text-purple-600" />
                 <div className="text-left">
                   <p className="text-2xl font-bold">
-                    {new Set([...connections.map((c) => c.profile), ...visibleMembers].map((p) => p.country).filter(Boolean)).size}
+                    {
+                      // Countries people live in and come from, so a member from
+                      // Burundi living in the UK counts both.
+                      new Set(
+                        [...connections.map((c) => c.profile), ...visibleMembers]
+                          .flatMap((p) => [p.country, ...(p.heritage_countries ?? [])])
+                          .filter((c): c is string => Boolean(c?.trim()))
+                          .map((c) => c.trim().toLowerCase())
+                      ).size
+                    }
                   </p>
                   <p className="text-xs text-muted-foreground">Countries</p>
                 </div>
