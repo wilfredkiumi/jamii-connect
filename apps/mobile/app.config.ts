@@ -6,6 +6,9 @@ const config: ExpoConfig = {
   // Published under the Vumi Central Expo account, alongside the Vumi Central apps.
   owner: process.env.EXPO_OWNER ?? 'vumicentral',
   version: '1.0.0',
+  // Over-the-air updates reach only installs with the same app version.
+  runtimeVersion: { policy: 'appVersion' },
+  updates: { url: 'https://u.expo.dev/b4ed7d61-23a7-4df2-a169-5378fb1608ef' },
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'jamiiapp',
