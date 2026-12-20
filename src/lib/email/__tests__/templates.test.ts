@@ -41,3 +41,17 @@ describe('unsubscribe tokens', () => {
     expect(verifyUnsubscribeToken('11111111-1111-1111-1111-111111111111', 'nope')).toBe(false);
   });
 });
+
+describe('digestEmail wording', () => {
+  const base = { firstName: 'Ada', intro: 'Hi', people: [], events: [], jobs: [], topics: [], unsubscribeUrl: 'https://joinjamii.com/u' };
+  it('says weekly by default', () => {
+    const m = digestEmail(base);
+    expect(m.subject).toBe('Ada, your week on Join Jamii');
+    expect(m.html).toContain('You get this weekly');
+  });
+  it('says daily for daily digests', () => {
+    const m = digestEmail({ ...base, frequency: 'daily' });
+    expect(m.subject).toBe('Ada, today on Join Jamii');
+    expect(m.html).toContain('You get this daily');
+  });
+});
