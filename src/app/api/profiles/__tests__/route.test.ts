@@ -51,6 +51,12 @@ describe('member directory and public profiles', () => {
     );
   });
 
+  it('includes the member in their own search results', async () => {
+    auth.getAuthenticatedUser.mockResolvedValue({ profile: { id: 'p1', country: null, heritage_countries: [] } });
+    const res = await list(req('/api/profiles?q=wilfred'));
+    expect(await res.json()).toEqual([{ id: 'p1' }, { id: 'p2' }]);
+  });
+
   it('shows a public profile to signed-out visitors, without the photo gallery', async () => {
     auth.getAuthenticatedUser.mockResolvedValue(null);
     const res = await one(req(`/api/profiles/${ID}`), params(ID));

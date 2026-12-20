@@ -34,6 +34,8 @@ import EventCard from '@/components/features/EventCard'
 import PostCard from '@/components/features/PostCard'
 import type { EventWithOrganizer, Job, PostWithAuthor, ServiceWithProvider } from '@/types/database'
 import type { PublicProfile } from '@/lib/db/profiles'
+import { useViewer } from '@/hooks/use-viewer'
+import { getCountryFlag } from '@/lib/country-flag'
 
 /** Where each result type is viewed. Services have no detail page yet. */
 function resultHref(result: SearchResult): string {
@@ -53,6 +55,8 @@ interface SearchResult {
   description?: string
   location?: string
   country?: string
+  /** People only: countries of origin, so the country filter matches them too. */
+  heritage?: string[]
   image?: string
   author?: {
     name: string
@@ -63,6 +67,7 @@ interface SearchResult {
     profession?: string
     company?: string
     verified?: boolean
+    isYou?: boolean
     salary?: string
     type?: string
     remote?: boolean
@@ -79,6 +84,20 @@ interface SearchResult {
   }
 }
 
+function personResult(p: PublicProfile): SearchResult {
+  return {
+    id: p.id,
+    type: 'user',
+    title: p.full_name || p.username || 'Member',
+    description: [p.profession, p.company].filter(Boolean).join(' at ') || p.bio || undefined,
+    location: p.location ?? p.country ?? undefined,
+    country: p.country ?? undefined,
+    heritage: p.heritage_countries ?? [],
+    image: p.avatar_url ?? undefined,
+    metadata: { verified: p.is_verified },
+  }
+}
+
 function SearchPageContent() {
   const searchParams = useSearchParams()
   const initialQuery = searchParams.get('q') || ''
@@ -89,9 +108,19 @@ function SearchPageContent() {
   const [selectedType, setSelectedType] = useState('all')
   const [selectedCountry, setSelectedCountry] = useState('all')
 
+  const viewer = useViewer()
+  // With no search yet, list the newest public members so the page is never empty.
+  const [members, setMembers] = useState<SearchResult[]>([])
+  const [searched, setSearched] = useState(false)
+
   useEffect(() => {
     if (initialQuery) {
       performSearch(initialQuery)
+    } else {
+      fetch('/api/profiles?limit=24')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((people: PublicProfile[]) => setMembers(people.map(personResult)))
+        .catch(() => setMembers([]))
     }
   }, [initialQuery])
 
@@ -99,6 +128,7 @@ function SearchPageContent() {
     if (!query.trim()) return
 
     try {
+      setSearched(true)
       setLoading(true)
       
       const q = encodeURIComponent(query.trim())
@@ -116,16 +146,7 @@ function SearchPageContent() {
       ])
 
       const mapped: SearchResult[] = [
-        ...people.map((p): SearchResult => ({
-          id: p.id,
-          type: 'user',
-          title: p.full_name || p.username || 'Member',
-          description: [p.profession, p.company].filter(Boolean).join(' at ') || p.bio || undefined,
-          location: p.location ?? undefined,
-          country: p.country ?? undefined,
-          image: p.avatar_url ?? undefined,
-          metadata: { verified: p.is_verified },
-        })),
+        ...people.map(personResult),
         ...jobs.map((j): SearchResult => ({
           id: j.id,
           type: 'job',
@@ -172,11 +193,18 @@ function SearchPageContent() {
     }
   }
 
-  const filteredResults = results.filter(result => {
+  const browsing = !searched && members.length > 0
+  const filteredResults = (browsing ? members : results).filter(result => {
     if (selectedType !== 'all' && result.type !== selectedType) return false
-    if (selectedCountry !== 'all' && result.country?.toLowerCase() !== selectedCountry) return false
+    if (
+      selectedCountry !== 'all' &&
+      result.country?.toLowerCase() !== selectedCountry &&
+      !result.heritage?.some((c) => c.toLowerCase() === selectedCountry)
+    ) return false
     return true
-  })
+  }).map((result) => (result.type === 'user' && result.id === viewer?.id
+    ? { ...result, metadata: { ...result.metadata, isYou: true } }
+    : result))
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -189,13 +217,6 @@ function SearchPageContent() {
     }
   }
 
-  const getCountryFlag = (country: string) => {
-    const countryFlags: { [key: string]: string } = {
-      'Kenya': '🇰🇪', 'Nigeria': '🇳🇬', 'United Kingdom': '🇬🇧', 'Canada': '🇨🇦',
-      'United States': '🇺🇸', 'Australia': '🇦🇺', 'Germany': '🇩🇪'
-    }
-    return countryFlags[country] || '🌍'
-  }
 
   const ResultCard = ({ result }: { result: SearchResult }) => (
     <Card className="hover:shadow-md transition-shadow">
@@ -228,7 +249,13 @@ function SearchPageContent() {
             
             <h3 className="font-semibold text-foreground mb-1 line-clamp-1">
               {result.title}
+              {result.metadata?.isYou && <span className="ml-2 text-xs font-normal text-muted-foreground">(you)</span>}
             </h3>
+            {result.heritage && result.heritage.length > 0 && (
+              <p className="text-xs text-muted-foreground mb-1">
+                From {result.heritage.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}
+              </p>
+            )}
             
             {result.description && (
               <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
@@ -275,7 +302,7 @@ function SearchPageContent() {
       {/* Header */}
       <div className="text-center space-y-4 mb-8">
         <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
-          Search Results
+          {initialQuery ? 'Search Results' : 'Search'}
         </h1>
         {initialQuery && (
           <p className="text-muted-foreground text-lg">
@@ -366,7 +393,7 @@ function SearchPageContent() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold text-foreground">
-            {filteredResults.length} Results Found
+            {browsing ? 'Members on Jamii' : `${filteredResults.length} Results Found`}
           </h2>
           <div className="text-sm text-muted-foreground">
             {loading && 'Searching...'}
@@ -396,6 +423,7 @@ function SearchPageContent() {
                   setSelectedType('all')
                   setSelectedCountry('all')
                   setResults([])
+                  setSearched(false)
                 }}
               >
                 Clear Search

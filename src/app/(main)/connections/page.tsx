@@ -38,10 +38,10 @@ const initials = (p: AuthorSummary) =>
 export default function ConnectionsPage() {
   const [user, setUser] = useState<Profile | null>(null)
   const [connections, setConnections] = useState<Connection[]>([])
-  const [suggestions, setSuggestions] = useState<AuthorSummary[]>([])
+  const [members, setMembers] = useState<AuthorSummary[]>([])
   const [pendingRequests, setPendingRequests] = useState<Connection[]>([])
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState('connections')
+  const [tab, setTab] = useState('members')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCountry, setSelectedCountry] = useState('')
   const [selectedHeritage, setSelectedHeritage] = useState('')
@@ -60,55 +60,59 @@ export default function ConnectionsPage() {
     }
   }
 
+  function memberParams() {
+    return {
+      limit: 50,
+      q: searchQuery.trim() || undefined,
+      country: selectedCountry || undefined,
+      heritage: selectedHeritage || undefined,
+    }
+  }
+
   const loadConnections = async () => {
     try {
       setLoading(true)
 
-      const [connectionsResult, suggestionsResult] = await Promise.all([
+      const [connectionsResult, membersResult] = await Promise.all([
         listConnections<Connection>(),
-        searchUsers<AuthorSummary>({ limit: 24 }),
+        searchUsers<AuthorSummary>(memberParams()),
       ])
 
       if (connectionsResult.error) throw connectionsResult.error
-      if (suggestionsResult.error) throw suggestionsResult.error
+      if (membersResult.error) throw membersResult.error
 
       const rows = connectionsResult.data ?? []
       // One request returns both lists; split by status rather than refetching.
       setConnections(rows.filter((c) => c.status === 'accepted'))
       setPendingRequests(rows.filter((c) => c.status === 'pending'))
-
-      const connectedIds = new Set(rows.map((c) => c.profile.id))
-      setSuggestions((suggestionsResult.data ?? []).filter((p) => !connectedIds.has(p.id)))
+      setMembers(membersResult.data ?? [])
     } catch (error) {
       console.error('Error loading connections:', error)
       toast.error('Failed to load connections')
       setConnections([])
       setPendingRequests([])
-      setSuggestions([])
+      setMembers([])
     } finally {
       setLoading(false)
     }
   }
 
-  // Suggestions come from the whole directory, so filters run on the server.
-  // Skip the first run: loadConnections already fetched the unfiltered list.
+  // All members come from the whole directory, so search and filters run on
+  // the server and narrow the list. Skip the first run: loadConnections already
+  // fetched it.
   const filtersKey = `${searchQuery.trim()}|${selectedCountry}|${selectedHeritage}`
-  const [lastFiltersKey, setLastFiltersKey] = useState('||')
+  const [lastFiltersKey, setLastFiltersKey] = useState(filtersKey)
   useEffect(() => {
     if (filtersKey === lastFiltersKey) return
     const timer = setTimeout(async () => {
       setLastFiltersKey(filtersKey)
-      const { data } = await searchUsers<AuthorSummary>({
-        limit: 24,
-        q: searchQuery.trim() || undefined,
-        country: selectedCountry || undefined,
-        heritage: selectedHeritage || undefined,
-      })
-      const known = new Set([...connections, ...pendingRequests].map((c) => c.profile.id))
-      setSuggestions((data ?? []).filter((p) => !known.has(p.id)))
+      const { data } = await searchUsers<AuthorSummary>(memberParams())
+      setMembers(data ?? [])
     }, 300)
     return () => clearTimeout(timer)
-  }, [filtersKey, lastFiltersKey, searchQuery, selectedCountry, selectedHeritage, connections, pendingRequests])
+    // memberParams reads the same three values as filtersKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtersKey, lastFiltersKey])
 
   // My connections and requests are already loaded, so filter them here.
   const matchesFilters = (p: AuthorSummary) => {
@@ -127,7 +131,6 @@ export default function ConnectionsPage() {
       toast.error(error.message)
       return
     }
-    setSuggestions((prev) => prev.filter((p) => p.id !== profileId))
     toast.success('Connection request sent!')
     loadConnections()
   }
@@ -157,16 +160,20 @@ export default function ConnectionsPage() {
   const incomingRequests = pendingRequests.filter((c) => user && c.addressee_id === user.id && matchesFilters(c.profile))
   const sentRequests = pendingRequests.filter((c) => user && c.requester_id === user.id && matchesFilters(c.profile))
   const visibleConnections = connections.filter((c) => matchesFilters(c.profile))
-  const visibleSuggestions = suggestions.filter((p) => p.id !== user?.id)
+  // Everyone but me; people I already know show where we stand instead of Connect.
+  const visibleMembers = members.filter((p) => p.id !== user?.id)
+  const rowWith = (profileId: string) =>
+    [...connections, ...pendingRequests].find((c) => c.profile.id === profileId)
 
   // Renders a person. Callers pass a profile directly (suggestions) or the
   // other party of a connection row (`connection.profile`).
-  const UserCard = ({ user, connectionId, showConnectButton = false, showAcceptButton = false, showCancelButton = false }: {
+  const UserCard = ({ user, connectionId, showConnectButton = false, showAcceptButton = false, showCancelButton = false, connected = false }: {
     user: AuthorSummary,
     connectionId?: string,
     showConnectButton?: boolean,
     showAcceptButton?: boolean,
-    showCancelButton?: boolean
+    showCancelButton?: boolean,
+    connected?: boolean
   }) => (
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-4">
@@ -226,6 +233,12 @@ export default function ConnectionsPage() {
             
             <div className="flex items-center justify-between mt-3">
               <div className="flex items-center space-x-2">
+                {connected && (
+                  <Badge variant="secondary">
+                    <UserCheck className="h-3 w-3 mr-1" />
+                    Connected
+                  </Badge>
+                )}
                 {showConnectButton && (
                   <Button 
                     size="sm" 
@@ -335,8 +348,8 @@ export default function ConnectionsPage() {
               <div className="flex items-center justify-center space-x-2">
                 <Star className="h-5 w-5 text-[var(--gold)]" />
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{visibleSuggestions.length}</p>
-                  <p className="text-xs text-muted-foreground">Suggestions</p>
+                  <p className="text-2xl font-bold">{visibleMembers.length}</p>
+                  <p className="text-xs text-muted-foreground">Members</p>
                 </div>
               </div>
             </CardContent>
@@ -347,7 +360,7 @@ export default function ConnectionsPage() {
                 <Globe className="h-5 w-5 text-purple-600" />
                 <div className="text-left">
                   <p className="text-2xl font-bold">
-                    {new Set([...connections.map((c) => c.profile), ...visibleSuggestions].map((p) => p.country).filter(Boolean)).size}
+                    {new Set([...connections.map((c) => c.profile), ...visibleMembers].map((p) => p.country).filter(Boolean)).size}
                   </p>
                   <p className="text-xs text-muted-foreground">Countries</p>
                 </div>
@@ -401,13 +414,13 @@ export default function ConnectionsPage() {
       {/* Tabs */}
       <Tabs value={tab} onValueChange={setTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="members" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
+            <Star className="hidden sm:block h-4 w-4" />
+            <span><span className="hidden sm:inline">All </span>Members ({visibleMembers.length})</span>
+          </TabsTrigger>
           <TabsTrigger value="connections" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
             <Users className="hidden sm:block h-4 w-4" />
             <span><span className="hidden sm:inline">My </span>Connections ({connections.length})</span>
-          </TabsTrigger>
-          <TabsTrigger value="suggestions" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
-            <Star className="hidden sm:block h-4 w-4" />
-            <span>Suggestions ({visibleSuggestions.length})</span>
           </TabsTrigger>
           <TabsTrigger value="requests" className="flex items-center gap-1.5 px-1 text-xs sm:text-sm">
             <UserPlus className="hidden sm:block h-4 w-4" />
@@ -436,7 +449,7 @@ export default function ConnectionsPage() {
                 </p>
                 <Button
                   className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
-                  onClick={() => setTab('suggestions')}
+                  onClick={() => setTab('members')}
                 >
                   Find People to Connect
                 </Button>
@@ -445,18 +458,33 @@ export default function ConnectionsPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="suggestions" className="space-y-6">
+        <TabsContent value="members" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleSuggestions.map((suggestion) => (
-              <UserCard key={suggestion.id} user={suggestion} showConnectButton />
-            ))}
+            {visibleMembers.map((member) => {
+              const row = rowWith(member.id)
+              const incoming = row?.status === 'pending' && row.addressee_id === user?.id
+              const sent = row?.status === 'pending' && row.requester_id === user?.id
+              return (
+                <UserCard
+                  key={member.id}
+                  user={member}
+                  connectionId={row?.id}
+                  showConnectButton={!row}
+                  showAcceptButton={incoming}
+                  showCancelButton={sent}
+                  connected={row?.status === 'accepted'}
+                />
+              )
+            })}
           </div>
-          {visibleSuggestions.length === 0 && (
+          {visibleMembers.length === 0 && (
             <Card className="text-center py-12">
               <CardContent>
                 <Star className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground">
-                  No suggestions right now. As more people join, they&apos;ll show up here.
+                  {searchQuery.trim() || selectedCountry || selectedHeritage
+                    ? 'No members match. Try another name or clear a filter.'
+                    : 'No other members yet. As more people join, they\'ll show up here.'}
                 </p>
               </CardContent>
             </Card>
