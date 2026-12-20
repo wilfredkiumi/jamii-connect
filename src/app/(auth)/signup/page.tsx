@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { safeCallbackUrl } from '@/lib/safe-redirect'
 import { rememberInvite, claimPendingInvitation } from '@/lib/invitations-client'
+import { applyPendingCountries, rememberSignupCountries, ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
+import { CountryPicker } from '@/components/features/CountryPicker'
 import { Loader2 } from 'lucide-react'
 
 function SignUpForm() {
@@ -21,6 +23,8 @@ function SignUpForm() {
   const [lastName, setLastName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [agreed, setAgreed] = useState(false)
+  const [country, setCountry] = useState('')
+  const [heritage, setHeritage] = useState('')
   const router = useRouter()
   const searchParams = useSearchParams()
   const refCode = searchParams.get('ref')
@@ -39,12 +43,14 @@ function SignUpForm() {
       return
     }
     setIsLoading(true)
+    // Saved onto the profile at first sign-in, once the account exists.
+    rememberSignupCountries({ country, heritage })
 
     try {
       const { userId, isSignUpComplete, nextStep } = await signUpUser(email, password, firstName, lastName)
 
       if (isSignUpComplete) {
-        await claimPendingInvitation()
+        await Promise.all([claimPendingInvitation(), applyPendingCountries()])
         toast.success('Account created successfully! Welcome to Join Jamii.')
         router.push(callbackUrl)
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {
@@ -141,6 +147,17 @@ function SignUpForm() {
                 className="border-[var(--clay-200)] focus:border-[var(--terracotta)] focus:ring-[var(--terracotta)]"
               />
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="country" className="text-[var(--clay-800)]">Where do you live?</Label>
+                <CountryPicker id="country" value={country} onChange={setCountry} countries={RESIDENCE_COUNTRIES} placeholder="Country you live in" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="heritage" className="text-[var(--clay-800)]">Where are you from?</Label>
+                <CountryPicker id="heritage" value={heritage} onChange={setHeritage} countries={ORIGIN_COUNTRIES} placeholder="Country of origin" />
+              </div>
+            </div>
+            <p className="text-xs text-[var(--clay-500)] -mt-3">Optional. We use these to find your people: Nigerians in Birmingham, Kenyans in Toronto.</p>
             <div className="space-y-2">
               <Label htmlFor="password" className="text-[var(--clay-800)]">Password</Label>
               <Input
