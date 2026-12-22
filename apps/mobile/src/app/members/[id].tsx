@@ -1,4 +1,5 @@
 import type { MemberProfile, ProfileWithStats } from '@jamii/types';
+import { genderLabel } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -11,12 +12,23 @@ import { place } from '@/lib/format';
 import { reportContent } from '@/lib/report';
 import { radius, space, type } from '@/lib/theme';
 
+const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || 'them';
+
 export default function Member() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['member', id], queryFn: () => unwrap(api.getMember<MemberProfile>(id)) });
   const me = useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.getUserProfile<ProfileWithStats>()) });
   const isMe = me.data?.id === id;
+  const vouchStatus = useQuery({ queryKey: ['vouch', id], enabled: Boolean(me.data) && !isMe, queryFn: () => unwrap(api.getVouchStatus(id)) });
+  const vouch = useMutation({
+    mutationFn: () => unwrap(api.vouchFor(id)),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['vouch', id] });
+      Alert.alert('Thanks for vouching', 'Their account is now unlocked.');
+    },
+    onError: (error) => Alert.alert('Vouch not saved', error.message),
+  });
   const connect = useMutation({
     mutationFn: () => unwrap(api.createConnection(id)),
     onSuccess: () => {
@@ -40,6 +52,7 @@ export default function Member() {
               <Text style={type.title}>{m.full_name ?? 'Jamii member'}</Text>
               <Text style={type.small}>{[m.profession, m.company].filter(Boolean).join(' at ')}</Text>
               <Text style={type.small}>{place(m.location, m.country)}</Text>
+              {genderLabel(m.gender, m.gender_description) ? <Text style={type.small}>{genderLabel(m.gender, m.gender_description)}</Text> : null}
               <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
                 {m.heritage_countries.map((c) => (
                   <Chip key={c} label={c} tone="gold" />
@@ -52,6 +65,25 @@ export default function Member() {
             ) : (
               <Button title={label} disabled={Boolean(status)} loading={connect.isPending} onPress={() => connect.mutate()} />
             )}
+            {vouchStatus.data?.vouched_by_me ? (
+              <Text style={[type.small, { textAlign: 'center', color: '#15803D' }]}>You vouched for {firstName(m.full_name)}</Text>
+            ) : vouchStatus.data?.member_limited && vouchStatus.data.can_vouch ? (
+              <Button
+                title={`I know ${firstName(m.full_name)}, vouch`}
+                variant="secondary"
+                loading={vouch.isPending}
+                onPress={() =>
+                  Alert.alert(
+                    `Vouch for ${firstName(m.full_name)}?`,
+                    'New members can’t post until someone who knows them vouches. Only vouch for people you know are part of the diaspora community.',
+                    [
+                      { text: 'Cancel', style: 'cancel' },
+                      { text: 'Vouch', onPress: () => vouch.mutate() },
+                    ]
+                  )
+                }
+              />
+            ) : null}
             {m.bio ? (
               <Section title="About">
                 <Body>{m.bio}</Body>

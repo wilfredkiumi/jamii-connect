@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, Share, Text, View } from 'react-native';
 
 import { QueryList } from '@/components/list-screen';
+import { TrustCard } from '@/components/trust-card';
 import { Avatar, Card } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { API_URL } from '@/lib/config';
@@ -116,6 +117,7 @@ export default function Home() {
       <QueryList
         queryKey={['posts']}
         queryFn={() => unwrap(api.listPosts<PostWithAuthor>())}
+        header={<TrustCard />}
         renderItem={(post) => <PostCard post={post} mine={post.user_id === me.data?.id} />}
         empty={{ title: 'No posts yet', body: 'Say hello to the community. Your post could be the first.' }}
       />

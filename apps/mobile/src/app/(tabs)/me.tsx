@@ -1,11 +1,12 @@
 import type { Event, Job, MemberProfile, ProfileWithStats, Service } from '@jamii/types';
-import { getCountryFlag } from '@jamii/validation';
+import { genderLabel, getCountryFlag } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 
+import { TrustCard } from '@/components/trust-card';
 import { Avatar, Button, Card, CenteredMessage, Loading } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -116,7 +117,7 @@ export default function Me() {
     <ScrollView
       style={{ backgroundColor: colours.paper }}
       contentContainerStyle={{ padding: space.lg, gap: space.lg }}
-      refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => { profile.refetch(); listings.refetch(); gallery.refetch(); }} tintColor={colours.terracotta} />}>
+      refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => { profile.refetch(); listings.refetch(); gallery.refetch(); queryClient.invalidateQueries({ queryKey: ['trust'] }); }} tintColor={colours.terracotta} />}>
       <Card style={{ alignItems: 'center', gap: space.sm }}>
         <Pressable onPress={photo.choose} accessibilityRole="button" accessibilityLabel="Change profile photo">
           <Avatar uri={me.avatar_url} name={me.full_name} size={96} />
@@ -129,6 +130,7 @@ export default function Me() {
         {me.heritage_countries?.length ? (
           <Text style={type.small}>From {me.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}</Text>
         ) : null}
+        {genderLabel(me.gender, me.gender_description) ? <Text style={type.small}>{genderLabel(me.gender, me.gender_description)}</Text> : null}
         {me.bio ? <Text style={[type.body, { textAlign: 'center' }]}>{me.bio}</Text> : null}
         <View style={{ flexDirection: 'row', marginTop: space.md, alignSelf: 'stretch' }}>
           <Stat value={me.connection_count} label="Connections" />
@@ -137,6 +139,8 @@ export default function Me() {
         </View>
         <Button title="Edit profile" variant="secondary" onPress={() => router.push('/profile/edit')} style={{ alignSelf: 'stretch', marginTop: space.md }} />
       </Card>
+
+      <TrustCard />
 
       <Card style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
