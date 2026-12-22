@@ -1,5 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -53,15 +54,30 @@ export function Button({
   );
 }
 
-export function TextField({ label, error, ...props }: TextInputProps & { label: string; error?: string | null }) {
+/** Password fields (secureTextEntry) get a button that shows or hides what was typed. */
+export function TextField({ label, error, secureTextEntry, style, ...props }: TextInputProps & { label: string; error?: string | null }) {
+  const [visible, setVisible] = useState(false);
   return (
     <View style={{ gap: space.xs }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={colours.clay400}
-        {...props}
-        style={[styles.input, error ? { borderColor: colours.terracotta } : null, props.style]}
-      />
+      <View>
+        <TextInput
+          placeholderTextColor={colours.clay400}
+          {...(secureTextEntry ? { autoCapitalize: 'none' as const, autoCorrect: false } : null)}
+          {...props}
+          secureTextEntry={secureTextEntry && !visible}
+          style={[styles.input, secureTextEntry && { paddingRight: 48 }, error ? { borderColor: colours.terracotta } : null, style]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+            onPress={() => setVisible((v) => !v)}
+            style={styles.reveal}>
+            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={colours.clay500} />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
@@ -199,6 +215,7 @@ const styles = StyleSheet.create({
     color: colours.clay,
     backgroundColor: colours.white,
   },
+  reveal: { position: 'absolute', top: 0, right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   error: { fontSize: 13, color: colours.terracotta },
   formError: { backgroundColor: '#FBE6DC', borderRadius: radius.md, padding: space.md },
   card: {
