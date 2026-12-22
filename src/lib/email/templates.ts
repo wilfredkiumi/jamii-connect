@@ -114,6 +114,78 @@ You're receiving this because ${who} entered your address on Join Jamii. We won'
   return { subject, html, text };
 }
 
+// ---------------------------------------------------------------- unconfirmed sign-ups
+
+/**
+ * A personal note from the founder to someone who signed up but never entered
+ * their code. Deliberately plain, with no branded layout, so it reads like the
+ * one-to-one email it is and replies feel natural.
+ */
+export function signupReminderEmail(opts: { firstName: string; last: boolean }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const name = safeName(opts.firstName);
+  const verifyUrl = `${appBase()}/verify-email`;
+  const subject = opts.last
+    ? `${name ? `${name}, do` : 'Do'} you still want to join Jamii?`
+    : `${name ? `${name}, you’re` : 'You’re'} one step from joining Jamii`;
+
+  const intro = opts.last
+    ? 'It’s Wilfred from Join Jamii again. Your account is still waiting for you to confirm your email address, so I’ve had one more code sent to you just now.'
+    : 'I’m Wilfred, founder of Join Jamii. Thank you for signing up. Your email address still needs confirming, so I’ve had a fresh code sent to you just now.';
+  const steps = [
+    'Look for an email from no-reply@verificationemail.com. Please check your junk folder too.',
+    `Go to ${verifyUrl} and enter your email address and the 6-digit code.`,
+    'Log in with the password you chose when you signed up.',
+  ];
+  const expiry = 'The code lasts 24 hours. If it runs out, you can request a new one on the same page.';
+  const close = opts.last
+    ? 'This is the last reminder I’ll send. If something got in your way, just reply and tell me. It comes straight to me.'
+    : 'You’d be one of our very first members, so if anything gets in your way, just reply to me here.';
+  const notYou = 'If you didn’t sign up, you can ignore this email.';
+
+  const p = (s: string) => `<p style="margin:0 0 16px 0;">${s}</p>`;
+  const link = `<a href="${escapeHtml(verifyUrl)}" style="color:${C.terracotta};">${escapeHtml(verifyUrl)}</a>`;
+  const html = `<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:24px 16px;background:#ffffff;">
+<div style="max-width:560px;font:16px/25px Arial,sans-serif;color:${C.clay};">
+${p(name ? `Hi ${escapeHtml(name)},` : 'Hi,')}
+${p(escapeHtml(intro))}
+${p('To finish joining:')}
+<ol style="margin:0 0 16px 0;padding-left:24px;">${steps
+    .map((s) => `<li style="margin:0 0 8px 0;">${escapeHtml(s).replace(escapeHtml(verifyUrl), link)}</li>`)
+    .join('')}</ol>
+${p(escapeHtml(expiry))}
+${p(escapeHtml(close))}
+${p('Wilfred<br>Founder, Join Jamii')}
+<p style="margin:0;font-size:13px;line-height:20px;color:${C.stone};">${escapeHtml(notYou)}</p>
+</div>
+</body></html>`;
+
+  const text = `${name ? `Hi ${name},` : 'Hi,'}
+
+${intro}
+
+To finish joining:
+
+${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+
+${expiry}
+
+${close}
+
+Wilfred
+Founder, Join Jamii
+
+${notYou}`;
+
+  return { subject, html, text };
+}
+
 // ---------------------------------------------------------------- digest
 
 export interface DigestItem {

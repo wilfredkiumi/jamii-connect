@@ -58,7 +58,31 @@ You can narrow `Resource` to the model ARNs once they're enabled.
 | `CRON_SECRET` | `openssl rand -hex 32` |
 | `DIGEST_ENABLED` | `true` |
 
+## 4. Sign-up reminders
+
+1. Run `database/migrations/015_signup_reminders.sql`.
+2. Add this statement to the `EMAIL_ROLE_ARN` role:
+
+```json
+{
+  "Sid": "ListUnconfirmedSignups",
+  "Effect": "Allow",
+  "Action": ["cognito-idp:ListUsers"],
+  "Resource": "arn:aws:cognito-idp:eu-west-1:156916772975:userpool/eu-west-1_RpvflTstI"
+}
+```
+
+3. Check wilfred@joinjamii.com receives mail, because replies go there.
+4. Set `SIGNUP_REMINDERS_ENABLED=true` in Vercel **Production** only and redeploy.
+   `FOUNDER_FROM_EMAIL` is optional.
+
 ## What each piece does
+
+- **Sign-up reminders**: Vercel Cron hits `/api/cron/signup-reminders` at 08:30
+  UTC. People still unconfirmed in Cognito get a fresh code plus a personal
+  note the morning after signing up, and a last one three days later. Timing
+  and limits are at the top of `src/lib/signup-reminders.ts`. The note names
+  Cognito's sender address, so update it if codes move to our own domain.
 
 - **Invites**: share links are reusable (each sign-up gets its own claimed row);
   email invites are single-use, max 20 a day per member, no links in notes.
