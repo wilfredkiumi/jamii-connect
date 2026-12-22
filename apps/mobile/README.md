@@ -56,6 +56,7 @@ handy for layout checks.
 
 ## Error reporting (Sentry)
 
-Off until `EXPO_PUBLIC_SENTRY_DSN` is set for the build, and always off in
-development. It needs a new native build. To get readable stack traces, add
+Release builds report to the `jamii-mobile` Sentry project; development never
+does. Set `EXPO_PUBLIC_SENTRY_DSN` to blank to turn it off. It needs a new
+native build. To get readable stack traces, add
 `SENTRY_AUTH_TOKEN` as an EAS secret; without it, the build skips the upload.
