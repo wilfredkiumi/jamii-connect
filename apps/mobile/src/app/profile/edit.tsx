@@ -1,5 +1,5 @@
 import type { ProfileWithStats } from '@jamii/types';
-import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES, profileUpdateSchema } from '@jamii/validation';
+import { GENDER_OPTIONS, ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES, profileUpdateSchema } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -22,11 +22,16 @@ type TextKey =
   | 'linkedin_url'
   | 'website_url'
   | 'twitter_url'
-  | 'whatsapp_number';
+  | 'whatsapp_number'
+  | 'gender_description';
+
+type GenderChoice = (typeof GENDER_OPTIONS)[number]['value'] | 'none';
+const GENDER_CHOICES: { value: GenderChoice; label: string }[] = [...GENDER_OPTIONS, { value: 'none', label: 'Prefer not to say' }];
 
 interface Form extends Record<TextKey, string> {
   country: string;
   heritage: string;
+  gender: GenderChoice | '';
   skills: string[];
   languages: string[];
   interests: string[];
@@ -70,6 +75,8 @@ export default function EditProfile() {
         whatsapp_number: p.whatsapp_number ?? '',
         country: p.country ?? '',
         heritage: p.heritage_countries?.[0] ?? '',
+        gender: p.gender ?? '',
+        gender_description: p.gender_description ?? '',
         skills: p.skills ?? [],
         languages: p.languages ?? [],
         interests: p.interests ?? [],
@@ -96,13 +103,15 @@ export default function EditProfile() {
   );
 
   const submit = () => {
-    const { heritage, ...rest } = form;
+    const { heritage, gender, ...rest } = form;
     // The first heritage country is the primary country of origin; keep any others.
     const others = (profile.data.heritage_countries ?? []).slice(1).filter((c) => c !== heritage);
     const values = {
       ...rest,
       ...Object.fromEntries((Object.keys(rest) as (keyof typeof rest)[]).filter((k) => typeof rest[k] === 'string').map((k) => [k, (rest[k] as string).trim() || null])),
       heritage_countries: heritage ? [heritage, ...others] : others,
+      gender: gender && gender !== 'none' ? gender : null,
+      gender_description: gender === 'self_described' ? rest.gender_description.trim() || null : null,
     };
     const result = validate(profileUpdateSchema, values);
     if ('errors' in result) {
@@ -132,6 +141,8 @@ export default function EditProfile() {
       {text('profession', 'Profession')}
       {text('company', 'Company')}
       {text('education', 'Education', { placeholder: 'University, college or school' })}
+      <OptionPicker label="Gender (optional)" options={GENDER_CHOICES} value={form.gender} onChange={(v) => set('gender', v)} />
+      {form.gender === 'self_described' ? text('gender_description', 'Describe your gender', { maxLength: 40 }) : null}
       {text('bio', 'About you', {
         multiline: true,
         style: { height: 120, paddingTop: space.md, textAlignVertical: 'top' },

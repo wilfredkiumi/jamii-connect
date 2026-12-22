@@ -48,6 +48,7 @@ function RootStack() {
         <Stack.Screen name="profile/edit" options={{ title: 'Edit profile', presentation: 'modal' }} />
         <Stack.Screen name="posts/new" options={{ title: 'New post', presentation: 'modal' }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
+        <Stack.Screen name="verify-phone" options={{ title: 'Verify your number', presentation: 'modal' }} />
         <Stack.Screen name="listings/index" options={{ title: 'My listings' }} />
         <Stack.Screen name="listings/job" options={{ title: 'Post a job', presentation: 'modal' }} />
         <Stack.Screen name="listings/event" options={{ title: 'Create an event', presentation: 'modal' }} />
