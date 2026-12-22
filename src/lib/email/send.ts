@@ -28,6 +28,8 @@ export interface OutgoingEmail {
   subject: string;
   html: string;
   text: string;
+  /** Defaults to FROM_EMAIL. Must be on joinjamii.com. */
+  from?: string;
   replyTo?: string;
   /** Adds List-Unsubscribe headers (for digests and other bulk mail). */
   unsubscribeUrl?: string;
@@ -38,7 +40,7 @@ export async function sendEmail(mail: OutgoingEmail): Promise<boolean> {
   try {
     await ses().send(
       new SendEmailCommand({
-        FromEmailAddress: process.env.FROM_EMAIL,
+        FromEmailAddress: mail.from ?? process.env.FROM_EMAIL,
         ReplyToAddresses: mail.replyTo ? [mail.replyTo] : undefined,
         Destination: { ToAddresses: [mail.to] },
         Content: {
