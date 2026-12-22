@@ -34,5 +34,7 @@ export default withSentryConfig(nextConfig, {
   org: "vumi-hw",
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
+  // By default only page files get source maps, so errors in shared code stay minified.
+  widenClientFileUpload: true,
   silent: !process.env.CI,
 });
