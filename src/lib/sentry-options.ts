@@ -1,4 +1,4 @@
-import type { BrowserOptions, ExhaustiveDataCollection } from "@sentry/nextjs";
+import type { Breadcrumb, BrowserOptions, ExhaustiveDataCollection } from "@sentry/nextjs";
 
 type Span = Parameters<NonNullable<BrowserOptions["beforeSendSpan"]>>[0];
 
@@ -36,6 +36,11 @@ export function stripSpanQueries(span: Span): Span {
   return span;
 }
 
+/** Drops console output from the trail attached to each error: some log lines hold member IDs. */
+export function dropConsoleBreadcrumbs(breadcrumb: Breadcrumb): Breadcrumb | null {
+  return breadcrumb.category === "console" ? null : breadcrumb;
+}
+
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 /** Shared by the browser, server and edge Sentry.init calls. */
@@ -45,5 +50,6 @@ export const sentryOptions = {
   enabled: Boolean(dsn),
   tracesSampleRate: process.env.NODE_ENV === "development" ? 1.0 : 0.1,
   dataCollection,
+  beforeBreadcrumb: dropConsoleBreadcrumbs,
   beforeSendSpan: stripSpanQueries,
 };

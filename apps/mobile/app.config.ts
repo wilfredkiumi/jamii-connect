@@ -70,6 +70,15 @@ const config: ExpoConfig = {
         imageWidth: 120,
       },
     ],
+    [
+      '@sentry/react-native',
+      {
+        organization: 'vumi-hw',
+        project: 'jamii-mobile',
+        // Without the token the upload would fail the build, so skip it.
+        disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,
