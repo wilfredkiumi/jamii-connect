@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { signInUser, resendVerificationCode } from '@/lib/amplify/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
@@ -131,9 +132,9 @@ function LoginForm() {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

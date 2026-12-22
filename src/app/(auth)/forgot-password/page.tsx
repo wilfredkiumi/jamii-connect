@@ -10,6 +10,7 @@ import {
 } from '@/lib/amplify/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
@@ -133,9 +134,8 @@ function ForgotPasswordForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="new-password">New password</Label>
-              <Input
+              <PasswordInput
                 id="new-password"
-                type="password"
                 autoComplete="new-password"
                 minLength={8}
                 value={newPassword}
