@@ -136,8 +136,8 @@ export function signupReminderEmail(opts: { firstName: string; last: boolean }):
     ? 'It’s Wilfred from Join Jamii again. Your account is still waiting for you to confirm your email address, so I’ve had one more code sent to you just now.'
     : 'I’m Wilfred, founder of Join Jamii. Thank you for signing up. Your email address still needs confirming, so I’ve had a fresh code sent to you just now.';
   const steps = [
-    'Look for an email from no-reply@verificationemail.com. Please check your junk folder too.',
-    `Go to ${verifyUrl} and enter your email address and the 6-digit code.`,
+    'Look for a separate email with your 6-digit code. Please check your junk folder too.',
+    `Go to ${verifyUrl} and enter your email address and the code.`,
     'Log in with the password you chose when you signed up.',
   ];
   const expiry = 'The code lasts 24 hours. If it runs out, you can request a new one on the same page.';

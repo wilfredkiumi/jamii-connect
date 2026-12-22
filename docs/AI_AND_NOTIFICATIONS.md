@@ -81,8 +81,7 @@ You can narrow `Resource` to the model ARNs once they're enabled.
 - **Sign-up reminders**: Vercel Cron hits `/api/cron/signup-reminders` at 08:30
   UTC. People still unconfirmed in Cognito get a fresh code plus a personal
   note the morning after signing up, and a last one three days later. Timing
-  and limits are at the top of `src/lib/signup-reminders.ts`. The note names
-  Cognito's sender address, so update it if codes move to our own domain.
+  and limits are at the top of `src/lib/signup-reminders.ts`.
 
 - **Invites**: share links are reusable (each sign-up gets its own claimed row);
   email invites are single-use, max 20 a day per member, no links in notes.
