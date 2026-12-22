@@ -41,6 +41,9 @@
         "serviceAccountKeyPath": "../../../vumicentral-unified/gen-lang-client-0862207619-ea88b40636e6.json",
         "track": "internal",
         "releaseStatus": "completed"
+      },
+      "ios": {
+        "ascAppId": "6849843389"
       }
     }
   }
