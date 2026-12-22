@@ -53,3 +53,10 @@ handy for layout checks.
 - `eas build --profile preview` makes an internal build for testers.
 - `eas build --profile production` then `eas submit` sends it to TestFlight and Google Play.
 - `eas update --channel production` ships JavaScript-only fixes without store review.
+
+## Error reporting (Sentry)
+
+Release builds report to the `jamii-mobile` Sentry project; development never
+does. Set `EXPO_PUBLIC_SENTRY_DSN` to blank to turn it off. It needs a new
+native build. To get readable stack traces, add
+`SENTRY_AUTH_TOKEN` as an EAS secret; without it, the build skips the upload.

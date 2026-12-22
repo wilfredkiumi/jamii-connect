@@ -8,8 +8,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { configureAmplify } from '@/lib/amplify';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { registerForPush, useNotificationTaps } from '@/lib/push';
+import { initSentry } from '@/lib/sentry';
 import { colours } from '@/lib/theme';
 
+initSentry();
 configureAmplify();
 SplashScreen.preventAutoHideAsync();
 
