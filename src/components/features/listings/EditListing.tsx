@@ -48,7 +48,7 @@ export function EditListing<T extends Record<string, unknown>>({ kind, id, child
   if (!record || !owns) {
     return (
       <div className="container mx-auto px-4 py-16 max-w-xl text-center space-y-4">
-        <h1 className="text-display text-2xl text-[var(--clay)]">
+        <h1 className="text-display text-2xl font-bold text-[var(--clay)]">
           {record ? 'You can only edit your own listings' : 'Listing not found'}
         </h1>
         <Button asChild>

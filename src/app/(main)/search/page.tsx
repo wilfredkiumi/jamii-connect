@@ -35,7 +35,7 @@ import PostCard from '@/components/features/PostCard'
 import type { EventWithOrganizer, Job, PostWithAuthor, ServiceWithProvider } from '@/types/database'
 import type { PublicProfile } from '@/lib/db/profiles'
 import { useViewer } from '@/hooks/use-viewer'
-import { CountryFlag, CountryList } from '@/components/ui/country-flag'
+import { getCountryFlag } from '@/lib/country-flag'
 
 /** Where each result type is viewed. Services have no detail page yet. */
 function resultHref(result: SearchResult): string {
@@ -219,7 +219,7 @@ function SearchPageContent() {
 
 
   const ResultCard = ({ result }: { result: SearchResult }) => (
-    <Card className="transition-colors hover:border-[var(--clay-300)]">
+    <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-4">
         <div className="flex items-start space-x-3">
           {result.image ? (
@@ -253,7 +253,7 @@ function SearchPageContent() {
             </h3>
             {result.heritage && result.heritage.length > 0 && (
               <p className="text-xs text-muted-foreground mb-1">
-                From <CountryList countries={result.heritage} />
+                From {result.heritage.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}
               </p>
             )}
             
@@ -267,7 +267,7 @@ function SearchPageContent() {
               <div className="flex items-center space-x-4 text-xs text-muted-foreground">
                 {result.location && (
                   <div className="flex items-center space-x-1">
-                    <CountryFlag country={result.country} />
+                    <span>{getCountryFlag(result.country || '')}</span>
                     <MapPin className="h-3 w-3" />
                     <span>{result.location}</span>
                   </div>
@@ -286,7 +286,7 @@ function SearchPageContent() {
               </div>
               
               <Link href={resultHref(result)}>
-                <Button size="sm" variant="ghost" className="text-[var(--terracotta)] hover:text-[var(--terracotta-dark)]">
+                <Button size="sm" variant="ghost" className="text-[var(--terracotta)] hover:text-[var(--terracotta-light)]">
                   View
                 </Button>
               </Link>
@@ -298,10 +298,10 @@ function SearchPageContent() {
   )
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="text-center space-y-4 mb-8">
-        <h1 className="text-display text-3xl md:text-4xl text-foreground">
+        <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
           {initialQuery ? 'Search Results' : 'Search'}
         </h1>
         {initialQuery && (
@@ -329,7 +329,7 @@ function SearchPageContent() {
         </div>
         <Button 
           onClick={() => performSearch(searchQuery)}
-          className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)]"
+          className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
           disabled={loading}
         >
           {loading ? 'Searching...' : 'Search'}
@@ -341,10 +341,10 @@ function SearchPageContent() {
         <Select value={selectedType} onValueChange={setSelectedType}>
           <SelectTrigger className="w-full md:w-48">
             <Filter className="h-4 w-4 mr-2" />
-            <SelectValue placeholder="All types" />
+            <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All types</SelectItem>
+            <SelectItem value="all">All Types</SelectItem>
             <SelectItem value="user">People</SelectItem>
             <SelectItem value="job">Jobs</SelectItem>
             <SelectItem value="event">Events</SelectItem>
@@ -356,22 +356,22 @@ function SearchPageContent() {
         <Select value={selectedCountry} onValueChange={setSelectedCountry}>
           <SelectTrigger className="w-full md:w-48">
             <MapPin className="h-4 w-4 mr-2" />
-            <SelectValue placeholder="All countries" />
+            <SelectValue placeholder="All Countries" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All countries</SelectItem>
-            <SelectItem value="united kingdom"><CountryFlag country="United Kingdom" /> United Kingdom</SelectItem>
-            <SelectItem value="united states"><CountryFlag country="United States" /> United States</SelectItem>
-            <SelectItem value="ireland"><CountryFlag country="Ireland" /> Ireland</SelectItem>
-            <SelectItem value="canada"><CountryFlag country="Canada" /> Canada</SelectItem>
-            <SelectItem value="nigeria"><CountryFlag country="Nigeria" /> Nigeria</SelectItem>
-            <SelectItem value="ghana"><CountryFlag country="Ghana" /> Ghana</SelectItem>
-            <SelectItem value="kenya"><CountryFlag country="Kenya" /> Kenya</SelectItem>
-            <SelectItem value="uganda"><CountryFlag country="Uganda" /> Uganda</SelectItem>
-            <SelectItem value="tanzania"><CountryFlag country="Tanzania" /> Tanzania</SelectItem>
-            <SelectItem value="jamaica"><CountryFlag country="Jamaica" /> Jamaica</SelectItem>
-            <SelectItem value="trinidad and tobago"><CountryFlag country="Trinidad and Tobago" /> Trinidad & Tobago</SelectItem>
-            <SelectItem value="barbados"><CountryFlag country="Barbados" /> Barbados</SelectItem>
+            <SelectItem value="all">All Countries</SelectItem>
+            <SelectItem value="united kingdom">🇬🇧 United Kingdom</SelectItem>
+            <SelectItem value="united states">🇺🇸 United States</SelectItem>
+            <SelectItem value="ireland">🇮🇪 Ireland</SelectItem>
+            <SelectItem value="canada">🇨🇦 Canada</SelectItem>
+            <SelectItem value="nigeria">🇳🇬 Nigeria</SelectItem>
+            <SelectItem value="ghana">🇬🇭 Ghana</SelectItem>
+            <SelectItem value="kenya">🇰🇪 Kenya</SelectItem>
+            <SelectItem value="uganda">🇺🇬 Uganda</SelectItem>
+            <SelectItem value="tanzania">🇹🇿 Tanzania</SelectItem>
+            <SelectItem value="jamaica">🇯🇲 Jamaica</SelectItem>
+            <SelectItem value="trinidad and tobago">🇹🇹 Trinidad & Tobago</SelectItem>
+            <SelectItem value="barbados">🇧🇧 Barbados</SelectItem>
           </SelectContent>
         </Select>
 
@@ -384,7 +384,7 @@ function SearchPageContent() {
             }}
           >
             <X className="h-4 w-4 mr-2" />
-            Clear filters
+            Clear Filters
           </Button>
         )}
       </div>

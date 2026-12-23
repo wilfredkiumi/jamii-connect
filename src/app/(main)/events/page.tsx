@@ -21,13 +21,16 @@ import {
   Plus,
   SlidersHorizontal,
   Video,
-  
+  Users,
+  Clock,
+  Sparkles,
+  Ticket,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { getUserProfile, listEvents, searchEvents } from '@/lib/api/client'
+import { Badge } from '@/components/ui/badge'
 import type { EventWithOrganizer as Event, Profile } from '@/types/database'
-import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function EventsPage() {
   const [events, setEvents] = useState<Event[]>([])
@@ -125,10 +128,10 @@ export default function EventsPage() {
   ]
 
   const timeframes = [
-    { value: 'upcoming', label: 'Upcoming events' },
+    { value: 'upcoming', label: 'Upcoming Events' },
     { value: 'this-week', label: 'This Week' },
     { value: 'this-month', label: 'This Month' },
-    { value: 'past', label: 'Past events' },
+    { value: 'past', label: 'Past Events' },
   ]
 
   const filteredEvents = events.filter(event => {
@@ -161,7 +164,7 @@ export default function EventsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-[var(--clay-200)] rounded w-1/3"></div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -178,26 +181,73 @@ export default function EventsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <PageHeader
-        tone="gold"
-        title="Events"
-        description="Food nights, watch parties, workshops and meetups from the African and Caribbean diaspora."
-        facts={
-          events.length > 0
-            ? [
-                `${events.length} listed`,
-                `${events.filter((e) => e.is_free).length} free`,
-                `${events.filter((e) => e.is_virtual).length} online`,
-              ]
-            : []
-        }
-      />
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="text-center space-y-4 mb-8">
+        <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
+          Diaspora Events
+        </h1>
+        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          Discover and attend events that celebrate our heritage, build connections, and create opportunities across the African & Caribbean diaspora community.
+        </p>
+        
+        {/* Stats: hidden until there are events, so the page doesn't open on a row of zeros */}
+        {events.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4">
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Calendar className="h-5 w-5 text-[var(--terracotta)]" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{events.length}</p>
+                  <p className="text-xs text-muted-foreground">Total Events</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Users className="h-5 w-5 text-[var(--gold)]" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">
+                    {events.reduce((acc, e) => acc + (e.current_attendees || 0), 0)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Attendees</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Video className="h-5 w-5 text-[var(--terracotta)]" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{events.filter(e => e.is_virtual).length}</p>
+                  <p className="text-xs text-muted-foreground">Virtual Events</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Sparkles className="h-5 w-5 text-purple-600" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{events.filter(e => e.is_free).length}</p>
+                  <p className="text-xs text-muted-foreground">Free Events</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filters Sidebar */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-24 border-transparent bg-[var(--sand)] [&_[data-slot=input]]:bg-white [&_[data-slot=select-trigger]]:bg-white">
+          <Card className="sticky top-24">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">Filters</CardTitle>
@@ -218,7 +268,7 @@ export default function EventsPage() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
-                    placeholder="Event name or description"
+                    placeholder="Event name or description..."
                     className="pl-10"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -230,13 +280,13 @@ export default function EventsPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Location</label>
                 <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger>
                     <MapPin className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All locations" />
+                    <SelectValue placeholder="All Locations" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All locations</SelectItem>
-                    <SelectItem value="virtual">Virtual only</SelectItem>
+                    <SelectItem value="all">All Locations</SelectItem>
+                    <SelectItem value="virtual">Virtual Only</SelectItem>
                     {countries.map((country) => (
                       <SelectItem key={country} value={country.toLowerCase()}>
                         {country}
@@ -246,16 +296,16 @@ export default function EventsPage() {
                 </Select>
               </div>
 
-              {/* Event type */}
+              {/* Event Type */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Event type</label>
+                <label className="text-sm font-medium">Event Type</label>
                 <Select value={selectedEventType} onValueChange={setSelectedEventType}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger>
                     <Calendar className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All types" />
+                    <SelectValue placeholder="All Types" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All types</SelectItem>
+                    <SelectItem value="all">All Types</SelectItem>
                     {eventTypes.map((type) => (
                       <SelectItem key={type.value} value={type.value}>
                         {type.label}
@@ -269,7 +319,7 @@ export default function EventsPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Timeframe</label>
                 <Select value={selectedTimeframe} onValueChange={setSelectedTimeframe}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger>
                     <SelectValue placeholder="Select timeframe" />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,7 +332,7 @@ export default function EventsPage() {
                 </Select>
               </div>
 
-              {/* Virtual only */}
+              {/* Virtual Only */}
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="virtual-only"
@@ -291,11 +341,11 @@ export default function EventsPage() {
                 />
                 <label htmlFor="virtual-only" className="text-sm font-medium flex items-center">
                   <Video className="h-4 w-4 mr-1" />
-                  Virtual events only
+                  Virtual Events Only
                 </label>
               </div>
 
-              {/* Free only */}
+              {/* Free Only */}
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="free-only"
@@ -303,15 +353,15 @@ export default function EventsPage() {
                   onCheckedChange={(checked) => setFreeOnly(checked === true)}
                 />
                 <label htmlFor="free-only" className="text-sm font-medium">
-                  Free events only
+                  Free Events Only
                 </label>
               </div>
 
-              {/* Create event Button */}
-              <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+              {/* Create Event Button */}
+              <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
                 <Link href="/events/create">
                   <Plus className="h-4 w-4 mr-2" />
-                  Create event
+                  Create Event
                 </Link>
               </Button>
               {user && (
@@ -327,18 +377,18 @@ export default function EventsPage() {
         <div className="lg:col-span-3">
           <Tabs value={selectedTimeframe} onValueChange={setSelectedTimeframe} className="space-y-6">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="upcoming">Upcoming events</TabsTrigger>
-              <TabsTrigger value="past">Past events</TabsTrigger>
+              <TabsTrigger value="upcoming">Upcoming Events</TabsTrigger>
+              <TabsTrigger value="past">Past Events</TabsTrigger>
             </TabsList>
 
             <TabsContent value="upcoming" className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
-                    {upcomingEvents.length} upcoming
+                    {upcomingEvents.length} Upcoming Events
                   </h2>
                   <p className="text-muted-foreground text-sm">
-                    Soonest first
+                    Don&apos;t miss out on these amazing opportunities
                   </p>
                 </div>
               </div>
@@ -346,7 +396,30 @@ export default function EventsPage() {
               <div className="space-y-6">
                 {upcomingEvents.length > 0 ? (
                   upcomingEvents.map((event) => (
-                    <EventCard key={event.id} event={event} />
+                    <div key={event.id} className="relative">
+                      <EventCard event={event} />
+                      <div className="flex items-center gap-2 mt-2 ml-4">
+                        {event.is_virtual && (
+                          <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-200">
+                            <Video className="h-3 w-3 mr-1" />
+                            Virtual Event
+                          </Badge>
+                        )}
+                        {event.is_free && (
+                          <Badge variant="secondary" className="bg-[var(--terracotta)]/10 text-[var(--terracotta)] border-[var(--terracotta)]/20">
+                            <Ticket className="h-3 w-3 mr-1" />
+                            Free Entry
+                          </Badge>
+                        )}
+                        {event.current_attendees && event.max_attendees && 
+                         event.current_attendees >= event.max_attendees * 0.8 && (
+                          <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">
+                            <Clock className="h-3 w-3 mr-1" />
+                            Almost Full
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
                   ))
                 ) : (
                   <Card className="text-center py-12">
@@ -365,7 +438,7 @@ export default function EventsPage() {
                         setVirtualOnly(false)
                         setFreeOnly(false)
                       }}>
-                        Clear filters
+                        Clear Filters
                       </Button>
                     </CardContent>
                   </Card>
@@ -377,7 +450,7 @@ export default function EventsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-semibold text-foreground">
-                    {pastEvents.length} past
+                    {pastEvents.length} Past Events
                   </h2>
                   <p className="text-muted-foreground text-sm">
                     See what you missed and get inspired for future events

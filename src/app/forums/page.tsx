@@ -1,4 +1,3 @@
-import { PageHeader } from '@/components/layout/PageHeader'
 import React from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,8 +14,8 @@ export default async function ForumsPage() {
     stats.find((s) => s.category_slug === c && s.forum_slug === f);
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <PageHeader title="Forums" tone="sand" />
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-8">Community Forums</h1>
 
       {forumCategories.map((category) => (
         <div key={category.id} className="mb-10">
@@ -25,10 +24,10 @@ export default async function ForumsPage() {
           
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {category.forums.map((forum) => (
-              <Card key={forum.id} className="transition-colors hover:border-[var(--clay-300)]">
+              <Card key={forum.id} className="hover:shadow-lg transition-shadow duration-200 ease-in-out">
                 <CardHeader>
                   <CardTitle>
-                    <Link href={`/forums/${category.slug}/${forum.slug}`} className="text-[var(--terracotta)] hover:text-[var(--terracotta-dark)] dark:text-[var(--terracotta-light)] dark:hover:text-[var(--clay-200)]">
+                    <Link href={`/forums/${category.slug}/${forum.slug}`} className="text-[var(--terracotta)] hover:text-[var(--terracotta-light)] dark:text-[var(--terracotta-light)] dark:hover:text-[var(--clay-200)]">
                       {forum.name}
                     </Link>
                   </CardTitle>

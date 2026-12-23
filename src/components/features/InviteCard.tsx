@@ -117,7 +117,7 @@ export default function InviteCard() {
   }
 
   return (
-    <Card className="border-transparent bg-[var(--sand)] [&_[data-slot=input]]:bg-white">
+    <Card className="border-[var(--clay-200)] bg-gradient-to-br from-[var(--clay-50)] to-white">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-[var(--clay)]">
           <Users className="h-5 w-5 text-[var(--terracotta)]" />
@@ -125,9 +125,9 @@ export default function InviteCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-[var(--clay-700)]">
-          Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups.
-          Everyone who joins through it is credited to you.
+        <p className="text-sm text-muted-foreground">
+          Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups —
+          everyone who joins through it is credited to you.
         </p>
 
         {activeCode ? (
@@ -187,7 +187,7 @@ export default function InviteCard() {
                 <Button
                   type="submit"
                   disabled={sending || !email.trim()}
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
                 >
                   {sending ? 'Sending…' : 'Send'}
                 </Button>
@@ -214,14 +214,14 @@ export default function InviteCard() {
             </form>
 
             {data?.stats && (
-              <div className="flex gap-4 pt-2 text-xs text-[var(--clay-700)]">
+              <div className="flex gap-4 pt-2 text-xs text-muted-foreground">
                 <span><strong className="text-[var(--clay)]">{data.stats.claimed}</strong> joined</span>
                 <span><strong className="text-[var(--clay)]">{data.stats.pending}</strong> pending</span>
               </div>
             )}
           </>
         ) : (
-          <Button onClick={ensureInvite} disabled={creating} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+          <Button onClick={ensureInvite} disabled={creating} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
             {creating ? 'Creating…' : 'Create my invite link'}
           </Button>
         )}

@@ -25,12 +25,11 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import { getUserProfile, listConnections, searchUsers, respondToConnection, cancelConnection } from '@/lib/api/client'
 import ConnectDialog from '@/components/features/ConnectDialog'
+import { getCountryFlag } from '@/lib/country-flag'
 import { CountryPicker } from '@/components/features/CountryPicker'
 import { CountriesPrompt } from '@/components/features/CountriesPrompt'
 import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import type { AuthorSummary, ConnectionWithProfile as Connection, Profile } from '@/types/database'
-import { CountryFlag, CountryList } from '@/components/ui/country-flag'
-import { PageHeader } from '@/components/layout/PageHeader'
 
 // full_name is nullable in the profiles table; every display path needs a fallback.
 const displayName = (p: AuthorSummary) => p.full_name ?? 'Community member'
@@ -170,7 +169,7 @@ export default function ConnectionsPage() {
     showCancelButton?: boolean,
     connected?: boolean
   }) => (
-    <Card className="transition-colors hover:border-[var(--clay-300)]">
+    <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-4">
         <div className="flex items-start space-x-3">
           <div className="relative">
@@ -209,7 +208,7 @@ export default function ConnectionsPage() {
 
             {(user.location || user.country) && (
               <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
-                <CountryFlag country={user.country} />
+                <span>{getCountryFlag(user.country ?? '')}</span>
                 <MapPin className="h-3 w-3" />
                 <span>{[user.location, user.country].filter(Boolean).join(', ')}</span>
               </div>
@@ -218,7 +217,7 @@ export default function ConnectionsPage() {
             {user.heritage_countries?.length > 0 && (
               <div className="flex items-center space-x-1 text-sm text-muted-foreground mt-1">
                 <Globe className="h-3 w-3" />
-                <span>From <CountryList countries={user.heritage_countries} /></span>
+                <span>From {user.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}</span>
               </div>
             )}
 
@@ -237,7 +236,7 @@ export default function ConnectionsPage() {
                 {showConnectButton && (
                   <Button 
                     size="sm" 
-                    className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)]"
+                    className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
                     onClick={() => handleConnect(user)}
                   >
                     <UserPlus className="h-3 w-3 mr-1" />
@@ -249,7 +248,7 @@ export default function ConnectionsPage() {
                   <>
                     <Button
                       size="sm"
-                      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)]"
+                      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
                       onClick={() => connectionId && handleRespond(connectionId, 'accepted')}
                     >
                       <UserCheck className="h-3 w-3 mr-1" />
@@ -288,18 +287,9 @@ export default function ConnectionsPage() {
     </Card>
   )
 
-  // Countries people live in and come from, so a member from Burundi living
-  // in the UK counts both.
-  const countryCount = new Set(
-    [...connections.map((c) => c.profile), ...visibleMembers]
-      .flatMap((p) => [p.country, ...(p.heritage_countries ?? [])])
-      .filter((c): c is string => Boolean(c?.trim()))
-      .map((c) => c.trim().toLowerCase())
-  ).size
-
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-muted rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -313,7 +303,7 @@ export default function ConnectionsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="container mx-auto px-4 py-8">
       {connectTarget && (
         <ConnectDialog
           person={connectTarget}
@@ -322,11 +312,74 @@ export default function ConnectionsPage() {
           onSent={loadConnections}
         />
       )}
-      <PageHeader
-        title="Your network"
-        description="Find people by name, job, city, or where they're from."
-        facts={countryCount > 0 ? [`${countryCount} countries represented`] : []}
-      />
+      {/* Header */}
+      <div className="text-center space-y-4 mb-8">
+        <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
+          Your Network
+        </h1>
+        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          Connect with the African & Caribbean diaspora around the world. Build relationships, share experiences, and grow together.
+        </p>
+        
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4">
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Users className="h-5 w-5 text-[var(--terracotta)]" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{connections.length}</p>
+                  <p className="text-xs text-muted-foreground">Connections</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <UserPlus className="h-5 w-5 text-[var(--terracotta)]" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{pendingRequests.length}</p>
+                  <p className="text-xs text-muted-foreground">Pending</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Star className="h-5 w-5 text-[var(--gold)]" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{visibleMembers.length}</p>
+                  <p className="text-xs text-muted-foreground">Members</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-2">
+                <Globe className="h-5 w-5 text-purple-600" />
+                <div className="text-left">
+                  <p className="text-2xl font-bold">
+                    {
+                      // Countries people live in and come from, so a member from
+                      // Burundi living in the UK counts both.
+                      new Set(
+                        [...connections.map((c) => c.profile), ...visibleMembers]
+                          .flatMap((p) => [p.country, ...(p.heritage_countries ?? [])])
+                          .filter((c): c is string => Boolean(c?.trim()))
+                          .map((c) => c.trim().toLowerCase())
+                      ).size
+                    }
+                  </p>
+                  <p className="text-xs text-muted-foreground">Countries</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
 
       {user && (
         <CountriesPrompt
@@ -406,10 +459,10 @@ export default function ConnectionsPage() {
                   Start building your network by connecting with the diaspora
                 </p>
                 <Button
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)]"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
                   onClick={() => setTab('members')}
                 >
-                  Find people
+                  Find People to Connect
                 </Button>
               </CardContent>
             </Card>
@@ -471,7 +524,7 @@ export default function ConnectionsPage() {
 
           {sentRequests.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-medium text-muted-foreground">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                 Sent ({sentRequests.length})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

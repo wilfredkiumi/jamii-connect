@@ -1,9 +1,8 @@
 'use client'
 
-import { surfaces } from '@/lib/surfaces'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import PostCard from '@/components/features/PostCard'
@@ -20,8 +19,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  Users,
   Briefcase,
   Calendar,
+  TrendingUp,
   MapPin,
   Search,
   Filter,
@@ -132,7 +133,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-muted rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -147,37 +148,67 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8 space-y-8">
-      <PageHeader title={user?.isNew && user.firstName ? `Karibu, ${user.firstName}` : 'Your community'}>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            {
-              label: 'Members',
-              value: stats.totalMembers,
-              note: stats.countries > 1 ? `In ${stats.countries} countries` : null,
-              href: '/connections',
-              surface: surfaces.sand,
-            },
-            { label: 'Open jobs', value: stats.activeJobs, note: null, href: '/jobs', surface: surfaces.terracotta },
-            { label: 'Upcoming events', value: stats.upcomingEvents, note: null, href: '/events', surface: surfaces.gold },
-            {
-              label: 'Your connections',
-              value: stats.connections,
-              note: stats.connections === 0 ? 'Find people' : null,
-              href: '/connections',
-              surface: surfaces.forest,
-            },
-          ].map((s) => (
-            <Link key={s.label} href={s.href} className={`group rounded-xl p-5 ${s.surface}`}>
-              <p className="text-sm underline-offset-4 group-hover:underline">{s.label}</p>
-              <p className="mt-2 text-3xl font-medium tabular-nums">
-                {s.value.toLocaleString('en-GB')}
-              </p>
-              {s.note && <p className="mt-1 text-sm">{s.note}</p>}
-            </Link>
-          ))}
-        </div>
-      </PageHeader>
+    <div className="container mx-auto px-4 py-8 space-y-8">
+      {/* Welcome Header */}
+      <div className="text-center space-y-4">
+        <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
+          {user?.isNew ? 'Karibu' : 'Welcome back'}{user?.firstName ? `, ${user.firstName}` : ''}! 🌍
+        </h1>
+        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          Stay connected with the African diaspora community. Share your journey, find opportunities, and build lasting connections across the globe.
+        </p>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card className="border-l-4 border-l-[var(--terracotta)]">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Community Members</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-[var(--terracotta)]">{stats.totalMembers.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.countries > 1 ? `Across ${stats.countries} countries` : 'And growing'}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-blue-500">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Jobs</CardTitle>
+            <Briefcase className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-[var(--terracotta)]">{stats.activeJobs.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">Open now</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-purple-500">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-purple-600">{stats.upcomingEvents}</div>
+            <p className="text-xs text-muted-foreground">Coming up</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-l-4 border-l-[var(--gold)]">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Your Connections</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-[var(--gold)]">{stats.connections}</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.connections === 0 ? <Link href="/connections" className="underline">Find people</Link> : 'Accepted'}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* New members: what unlocks posting and listings */}
       <TrustCard />
@@ -188,29 +219,49 @@ export default function DashboardPage() {
       {/* Invite friends */}
       <InviteCard />
 
-      {/* Quick actions */}
-      <div className="flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link href="/posts/new"><Plus />Share your story</Link>
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Button asChild className="h-20 bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]">
+          <Link href="/posts/new">
+            <div className="flex flex-col items-center space-y-2">
+              <Plus className="h-5 w-5" />
+              <span>Share Your Story</span>
+            </div>
+          </Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/jobs"><Briefcase />Find a job</Link>
+        <Button asChild variant="outline" className="h-20">
+          <Link href="/jobs">
+            <div className="flex flex-col items-center space-y-2">
+              <Briefcase className="h-5 w-5" />
+              <span>Find Opportunities</span>
+            </div>
+          </Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/events"><Calendar />Find an event</Link>
+        <Button asChild variant="outline" className="h-20">
+          <Link href="/events">
+            <div className="flex flex-col items-center space-y-2">
+              <Calendar className="h-5 w-5" />
+              <span>Join Events</span>
+            </div>
+          </Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/my-listings"><LayoutList />My listings</Link>
+        <Button asChild variant="outline" className="h-20">
+          <Link href="/my-listings">
+            <div className="flex flex-col items-center space-y-2">
+              <LayoutList className="h-5 w-5" />
+              <span>My Listings</span>
+            </div>
+          </Link>
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="flex flex-col md:flex-row gap-4 flex-1">
-          <div className="relative flex-1 md:max-w-md">
+          <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
-              placeholder="Search"
+              placeholder="Search posts, jobs, events..."
               className="pl-10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -220,10 +271,10 @@ export default function DashboardPage() {
           <Select value={selectedCountry} onValueChange={setSelectedCountry}>
             <SelectTrigger className="w-full md:w-48">
               <MapPin className="h-4 w-4 mr-2" />
-              <SelectValue placeholder="All countries" />
+              <SelectValue placeholder="All Countries" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All countries</SelectItem>
+              <SelectItem value="all">All Countries</SelectItem>
               {countries.map((country) => (
                 <SelectItem key={country} value={country.toLowerCase()}>
                   {country}
@@ -235,10 +286,10 @@ export default function DashboardPage() {
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-full md:w-48">
               <Filter className="h-4 w-4 mr-2" />
-              <SelectValue placeholder="All categories" />
+              <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {categories.map((category) => (
                 <SelectItem key={category} value={category.toLowerCase()}>
                   {category}
@@ -254,15 +305,15 @@ export default function DashboardPage() {
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="feed" className="flex items-center space-x-2">
             <MessageCircle className="h-4 w-4" />
-            <span>Feed</span>
+            <span>Community Feed</span>
           </TabsTrigger>
           <TabsTrigger value="jobs" className="flex items-center space-x-2">
             <Briefcase className="h-4 w-4" />
-            <span>Jobs</span>
+            <span>Featured Jobs</span>
           </TabsTrigger>
           <TabsTrigger value="events" className="flex items-center space-x-2">
             <Calendar className="h-4 w-4" />
-            <span>Events</span>
+            <span>Upcoming Events</span>
           </TabsTrigger>
         </TabsList>
 
@@ -274,7 +325,7 @@ export default function DashboardPage() {
           </div>
           <div className="text-center">
             <Button variant="outline" asChild>
-              <Link href="/posts">View all posts</Link>
+              <Link href="/posts">View All Posts</Link>
             </Button>
           </div>
         </TabsContent>
@@ -287,7 +338,7 @@ export default function DashboardPage() {
           </div>
           <div className="text-center">
             <Button variant="outline" asChild>
-              <Link href="/jobs">Browse all jobs</Link>
+              <Link href="/jobs">Browse All Jobs</Link>
             </Button>
           </div>
         </TabsContent>
@@ -300,7 +351,7 @@ export default function DashboardPage() {
           </div>
           <div className="text-center">
             <Button variant="outline" asChild>
-              <Link href="/events">View all events</Link>
+              <Link href="/events">View All Events</Link>
             </Button>
           </div>
         </TabsContent>

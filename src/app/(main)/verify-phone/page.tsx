@@ -100,7 +100,7 @@ export default function VerifyPhonePage() {
               <Button
                 type="submit"
                 disabled={busy || code.length !== 6}
-                className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+                className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
               >
                 {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
                 Verify

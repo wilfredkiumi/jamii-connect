@@ -50,7 +50,7 @@ export default function PostDetailPage() {
   if (notFound || !post) {
     return (
       <div className="container mx-auto px-4 py-20 max-w-2xl text-center">
-        <h1 className="text-display text-2xl text-[var(--clay)] mb-2">Post not found</h1>
+        <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-2">Post not found</h1>
         <p className="text-[var(--clay-600)] mb-6">This post may have been removed.</p>
         <Button asChild variant="outline">
           <Link href="/posts">Back to feed</Link>

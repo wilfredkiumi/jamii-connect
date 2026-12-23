@@ -14,7 +14,7 @@ import {
 import {
   MapPin,
   Clock,
-  Banknote,
+  DollarSign,
   Building2,
   Bookmark,
   ExternalLink,
@@ -23,9 +23,6 @@ import {
 import { toast } from 'sonner'
 import { useSaved } from '@/lib/saved-items'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
-import { CountryFlag } from '@/components/ui/country-flag'
-import { sentenceCase } from '@/lib/utils'
-import { isFeaturedNow } from '@/lib/promotions'
 
 interface JobCardProps {
   job: Job
@@ -74,23 +71,60 @@ export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
     }
   }
 
+  const getJobTypeColor = (type: string) => {
+    const colors = {
+      'full-time': 'bg-[var(--forest)]/10 text-[var(--forest)]',
+      'part-time': 'bg-[var(--indigo)]/10 text-[var(--indigo)]',
+      'contract': 'bg-[var(--terracotta)]/10 text-[var(--terracotta)]',
+      'freelance': 'bg-[var(--gold)]/10 text-[var(--gold)]',
+      'internship': 'bg-[var(--gold-light)]/10 text-[var(--gold)]',
+    }
+    return colors[type as keyof typeof colors] || 'bg-[var(--clay-100)] text-[var(--clay-600)]'
+  }
 
+  const getWorkTypeColor = (type: string) => {
+    const colors = {
+      'remote': 'bg-[var(--forest-light)]/10 text-[var(--forest)]',
+      'hybrid': 'bg-[var(--indigo)]/10 text-[var(--indigo)]',
+      'on-site': 'bg-[var(--clay-100)] text-[var(--clay-600)]',
+    }
+    return colors[type as keyof typeof colors] || 'bg-[var(--clay-100)] text-[var(--clay-600)]'
+  }
 
   const getExperienceLevel = (level: string) => {
     const levels = {
-      'entry': 'Entry level',
-      'mid': 'Mid level',
-      'senior': 'Senior level',
+      'entry': 'Entry Level',
+      'mid': 'Mid Level',
+      'senior': 'Senior Level',
       'executive': 'Executive',
     }
     return levels[level as keyof typeof levels] || level
   }
 
+  const getCountryFlag = (country: string) => {
+    const countryFlags: { [key: string]: string } = {
+      'Nigeria': '🇳🇬',
+      'Ghana': '🇬🇭',
+      'Kenya': '🇰🇪',
+      'South Africa': '🇿🇦',
+      'Ethiopia': '🇪🇹',
+      'Jamaica': '🇯🇲',
+      'Trinidad and Tobago': '🇹🇹',
+      'Barbados': '🇧🇧',
+      'Haiti': '🇭🇹',
+      'United States': '🇺🇸',
+      'United Kingdom': '🇬🇧',
+      'Canada': '🇨🇦',
+      'France': '🇫🇷',
+      'Germany': '🇩🇪',
+    }
+    return countryFlags[country] || '🌍'
+  }
 
   if (removed) return null
 
   return (
-    <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-colors">
+    <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-all hover:shadow-md">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-start space-x-3 flex-1">
@@ -117,7 +151,7 @@ export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
                 )}
               </div>
               <div className="flex items-center space-x-2 mt-1">
-                <CountryFlag country={job.country} />
+                <span>{getCountryFlag(job.country)}</span>
                 <MapPin className="h-4 w-4 text-[var(--clay-500)]" />
                 <span className="text-[var(--clay-500)] text-sm">{job.location}, {job.country}</span>
               </div>
@@ -125,11 +159,16 @@ export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
           </div>
           
           <div className="flex items-center space-x-2">
+            {job.is_diaspora_friendly && (
+              <Badge variant="secondary" className="bg-[var(--terracotta)]/10 text-[var(--terracotta)] border-[var(--terracotta)]/20">
+                Diaspora Friendly
+              </Badge>
+            )}
             <ContentActionsMenu type="job" id={job.id} ownerId={job.posted_by} onDeleted={() => setRemoved(true)}>
                 <DropdownMenuItem asChild>
                   <Link href={`/jobs/${job.id}`}>
                     <ExternalLink className="h-4 w-4 mr-2" />
-                    View details
+                    View Details
                   </Link>
                 </DropdownMenuItem>
             </ContentActionsMenu>
@@ -140,14 +179,11 @@ export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
       <CardContent className="pb-3">
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
-            {job.tier === 'featured' && isFeaturedNow(job.featured_until) && <Badge>Featured</Badge>}
-            {job.is_diaspora_friendly && <Badge variant="outline">Diaspora friendly</Badge>}
-            {job.visa_sponsorship && <Badge variant="outline">Visa sponsorship</Badge>}
-            <Badge variant="secondary">
-              {sentenceCase(job.job_type)}
+            <Badge className={getJobTypeColor(job.job_type)}>
+              {job.job_type.replace('-', ' ').toUpperCase()}
             </Badge>
-            <Badge variant="secondary">
-              {sentenceCase(job.work_type)}
+            <Badge className={getWorkTypeColor(job.work_type)}>
+              {job.work_type.replace('-', ' ').toUpperCase()}
             </Badge>
             <Badge variant="outline">
               {getExperienceLevel(job.experience_level)}
@@ -174,17 +210,17 @@ export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 whitespace-nowrap text-sm text-[var(--clay-500)]">
+          <div className="flex items-center justify-between text-sm text-[var(--clay-500)]">
             <div className="flex items-center space-x-4">
               {formatSalary() && (
                 <div className="flex items-center space-x-1">
-                  <Banknote className="h-4 w-4" />
+                  <DollarSign className="h-4 w-4" />
                   <span>{formatSalary()}</span>
                 </div>
               )}
               <div className="flex items-center space-x-1">
                 <Users className="h-4 w-4" />
-                <span>{job.applications_count} {job.applications_count === 1 ? 'applicant' : 'applicants'}</span>
+                <span>{job.applications_count} applicants</span>
               </div>
             </div>
             <div className="flex items-center space-x-1">
@@ -211,14 +247,14 @@ export default function JobCard({ job, onBookmark, onApply }: JobCardProps) {
 
           <div className="flex items-center space-x-2">
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/jobs/${job.id}`}>View details</Link>
+              <Link href={`/jobs/${job.id}`}>View Details</Link>
             </Button>
             <Button
               size="sm"
-              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
               onClick={handleApply}
             >
-              Apply now
+              Apply Now
             </Button>
           </div>
         </div>

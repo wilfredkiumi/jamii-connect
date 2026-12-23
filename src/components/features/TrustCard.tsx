@@ -36,7 +36,7 @@ export default function TrustCard() {
           <p className="text-sm text-muted-foreground">
             To post jobs, services or events, verify the mobile number you use in the country you live in now.
           </p>
-          <Button asChild size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+          <Button asChild size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
             <Link href="/verify-phone">Verify my number</Link>
           </Button>
         </CardContent>
@@ -106,7 +106,7 @@ export default function TrustCard() {
         </p>
         <div className="flex flex-wrap gap-2">
           {trust.phone_required && !trust.phone_verified && trust.phone_available && (
-            <Button asChild size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+            <Button asChild size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
               <Link href="/verify-phone">Verify my number</Link>
             </Button>
           )}

@@ -122,7 +122,7 @@ export function ServiceForm({ existing }: { existing?: Service }) {
         throw new Error(body?.error || 'Failed to save service')
       }
       const saved = await res.json()
-      toast.success(editing ? 'Changes saved' : 'Your service is listed')
+      toast.success(editing ? 'Changes saved' : 'Your service is listed!')
       router.push(editing ? '/my-listings?tab=services' : `/services/${saved.id}`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save service')
@@ -141,7 +141,7 @@ export function ServiceForm({ existing }: { existing?: Service }) {
         {editing ? 'Back to my listings' : 'Back to services'}
       </Link>
 
-      <h1 className="text-display text-3xl text-[var(--clay)] mb-2">
+      <h1 className="text-display text-3xl font-bold text-[var(--clay)] mb-2">
         {editing ? 'Edit your service' : 'List your service'}
       </h1>
       <p className="text-[var(--clay-600)] mb-8">
@@ -385,7 +385,7 @@ export function ServiceForm({ existing }: { existing?: Service }) {
           <Button
             type="submit"
             disabled={loading}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
           >
             {loading ? 'Saving...' : editing ? 'Save changes' : 'List service'}
           </Button>

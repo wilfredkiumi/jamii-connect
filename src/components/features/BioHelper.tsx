@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { Loader2, Plus, PenLine } from 'lucide-react'
+import { Loader2, Plus, Sparkles } from 'lucide-react'
 import { draftBio } from '@/lib/api/client'
 
 /**
@@ -45,7 +45,7 @@ export default function BioHelper({
   if (!open) {
     return (
       <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <PenLine className="h-4 w-4 mr-2" /> Help me write this
+        <Sparkles className="h-4 w-4 mr-2 text-[var(--gold)]" /> Help me write this
       </Button>
     )
   }
@@ -67,9 +67,9 @@ export default function BioHelper({
           size="sm"
           onClick={write}
           disabled={busy || notes.trim().length < 10}
-          className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+          className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
         >
-          {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PenLine className="h-4 w-4 mr-2" />}
+          {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
           {bios.length ? 'Try again' : 'Write my bio'}
         </Button>
       </div>

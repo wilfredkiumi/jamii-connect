@@ -8,7 +8,7 @@ const lastUpdated = '17 December 2026'
 export default function TermsPage() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-3xl prose prose-clay">
-      <h1 className="text-display text-3xl text-[var(--clay)] mb-2">Terms of Service</h1>
+      <h1 className="text-display text-3xl font-bold text-[var(--clay)] mb-2">Terms of Service</h1>
       <p className="text-sm text-[var(--clay-500)] mb-8">Last updated: {lastUpdated}</p>
 
       <div className="space-y-6 text-[var(--clay-700)]">

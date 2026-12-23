@@ -83,7 +83,7 @@ export default function NewPostPage() {
       toast.error(error?.message ?? 'Failed to create post')
       return
     }
-    toast.success('Posted')
+    toast.success('Posted!')
     router.push(`/posts/${data.id}`)
   }
 
@@ -97,7 +97,7 @@ export default function NewPostPage() {
         Back to feed
       </Link>
 
-      <h1 className="text-display text-3xl text-[var(--clay)] mb-2">New post</h1>
+      <h1 className="text-display text-3xl font-bold text-[var(--clay)] mb-2">New post</h1>
       <p className="text-[var(--clay-600)] mb-8">Share an update, question, or story with the community.</p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -214,7 +214,7 @@ export default function NewPostPage() {
           <Button
             type="submit"
             disabled={loading || preparing}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
           >
             {loading ? 'Posting...' : 'Post'}
           </Button>

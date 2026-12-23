@@ -128,7 +128,7 @@ export default function BusinessPage() {
   }
 
   if (business === undefined) {
-    return <div className="mx-auto max-w-7xl px-6 py-10 text-sm text-muted-foreground">Loading…</div>
+    return <div className="container mx-auto px-4 py-10 text-sm text-muted-foreground">Loading…</div>
   }
 
   const editable = !business || business.status === 'draft' || business.status === 'rejected'
@@ -138,7 +138,7 @@ export default function BusinessPage() {
   return (
     <div className="container mx-auto px-4 py-10 max-w-2xl space-y-6">
       <div>
-        <h1 className="text-display text-3xl text-[var(--clay)] flex items-center gap-2">
+        <h1 className="text-display text-3xl font-bold text-[var(--clay)] flex items-center gap-2">
           <Building2 className="h-7 w-7 text-[var(--gold)]" /> Join Jamii for business
         </h1>
         <p className="text-muted-foreground mt-2">
@@ -322,7 +322,7 @@ export default function BusinessPage() {
             <CardDescription>Our team checks your company and website before you go live.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button onClick={submit} disabled={busy} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+            <Button onClick={submit} disabled={busy} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
               Submit {business.company_name}
             </Button>
           </CardContent>

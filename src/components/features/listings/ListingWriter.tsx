@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { Loader2, PenLine } from 'lucide-react'
+import { Loader2, Sparkles } from 'lucide-react'
 import { draftListing } from '@/lib/api/client'
 
 export interface ListingDraft {
@@ -55,7 +55,7 @@ export function ListingWriter({
   if (!open) {
     return (
       <Button type="button" variant="outline" onClick={() => setOpen(true)} className="w-full border-dashed border-[var(--gold)]">
-        <PenLine className="h-4 w-4 mr-2" />
+        <Sparkles className="h-4 w-4 mr-2 text-[var(--gold)]" />
         Write it for me from a few notes
       </Button>
     )
@@ -64,7 +64,7 @@ export function ListingWriter({
   return (
     <div className="rounded-lg border border-[var(--gold)] bg-[var(--clay-50)] p-4 space-y-3">
       <p className="text-sm font-medium flex items-center gap-2">
-        <PenLine className="h-4 w-4" /> Jot down the details in any order
+        <Sparkles className="h-4 w-4 text-[var(--gold)]" /> Jot down the details in any order
       </p>
       <Textarea
         value={notes}
@@ -79,9 +79,9 @@ export function ListingWriter({
           type="button"
           onClick={write}
           disabled={busy || notes.trim().length < 15}
-          className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+          className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
         >
-          {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PenLine className="h-4 w-4 mr-2" />}
+          {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
           Write draft
         </Button>
       </div>

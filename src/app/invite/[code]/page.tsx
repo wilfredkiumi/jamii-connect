@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { HometownStrands } from '@/components/brand/Strands';
+import { ArrowRight, Users, Calendar, Handshake } from 'lucide-react';
 import { getInvitationByCode } from '@/lib/db/invitations';
 
 export default async function InviteLandingPage({ params }: { params: Promise<{ code: string }> }) {
@@ -11,12 +11,13 @@ export default async function InviteLandingPage({ params }: { params: Promise<{ 
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--clay-50)] px-4">
         <div className="max-w-md text-center space-y-4">
+          <div className="text-5xl">🌍</div>
           <h1 className="text-display text-2xl text-[var(--clay)]">This invite link isn&apos;t valid</h1>
           <p className="text-[var(--clay-600)]">
-            It may have expired or already been used. You can still sign up directly.
+            It may have expired or already been used. You can still join Join Jamii directly.
           </p>
-          <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
-            <Link href="/signup">Create your profile</Link>
+          <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+            <Link href="/signup">Join Join Jamii <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </Button>
         </div>
       </div>
@@ -27,27 +28,58 @@ export default async function InviteLandingPage({ params }: { params: Promise<{ 
   const signupHref = `/signup?ref=${encodeURIComponent(invitation.code)}`;
 
   return (
-    <div className="bg-[var(--clay)] text-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-12 sm:py-16 lg:min-h-[min(calc(100svh-56px),800px)] lg:grid-cols-[5fr_6fr] lg:gap-16">
-        <div>
-          <h1 className="text-display text-4xl sm:text-6xl">{inviterName} invites you to Join Jamii</h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--clay-300)]">
-            The home for African and Caribbean diaspora communities. Find your people, events near
-            you, services from people who get it, and your next job.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button className="h-12 rounded-lg px-6 text-base" asChild>
-              <Link href={signupHref}>Accept invitation</Link>
-            </Button>
-            <Button
-              className="h-12 rounded-lg border border-white/15 bg-white/5 px-6 text-base text-white hover:bg-white/10"
-              asChild
-            >
-              <Link href="/events">Browse what&rsquo;s happening</Link>
-            </Button>
+    <div className="min-h-screen bg-[var(--clay)] text-white pattern-kente">
+      <div className="mx-auto max-w-2xl px-6 py-20 lg:py-28 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/jamii-icon-512.png" alt="Join Jamii" className="w-16 h-16 rounded-2xl mx-auto mb-8" />
+
+        <p className="text-[var(--gold-light)] font-medium text-sm uppercase tracking-widest mb-4">
+          You&apos;ve been invited
+        </p>
+        <h1 className="text-display text-4xl sm:text-5xl mb-6">
+          {inviterName} invites you to
+          <br />
+          <span className="text-[var(--terracotta-light)]">Join Jamii</span>
+        </h1>
+        <p className="text-lg text-[var(--clay-300)] max-w-lg mx-auto mb-10 leading-relaxed">
+          The home for African &amp; Caribbean diaspora communities. Find your people, your events,
+          your services, and your next opportunity — all in one place.
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <Button
+            size="lg"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white px-8 h-12 text-base font-semibold"
+            asChild
+          >
+            <Link href={signupHref}>
+              Accept invitation <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            className="bg-transparent border border-[var(--clay-500)] text-white hover:bg-[var(--clay-700)] h-12 text-base shadow-none"
+            asChild
+          >
+            <Link href="/events">Browse what&apos;s happening</Link>
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="bg-[var(--clay-800)]/60 rounded-xl p-4">
+            <Users className="h-6 w-6 text-[var(--gold-light)] mx-auto mb-2" />
+            <p className="text-sm text-[var(--clay-200)]">Find your people</p>
+          </div>
+          <div className="bg-[var(--clay-800)]/60 rounded-xl p-4">
+            <Calendar className="h-6 w-6 text-[var(--gold-light)] mx-auto mb-2" />
+            <p className="text-sm text-[var(--clay-200)]">Events near you</p>
+          </div>
+          <div className="bg-[var(--clay-800)]/60 rounded-xl p-4">
+            <Handshake className="h-6 w-6 text-[var(--gold-light)] mx-auto mb-2" />
+            <p className="text-sm text-[var(--clay-200)]">Trusted services</p>
           </div>
         </div>
-        <HometownStrands />
       </div>
     </div>
   );

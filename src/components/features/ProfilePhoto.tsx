@@ -63,7 +63,7 @@ export function ProfilePhoto({
           disabled={busy}
           aria-label={url ? 'Change photo' : 'Add a photo'}
           onClick={() => input.current?.click()}
-          className="absolute -bottom-2 -right-2 rounded-full h-9 w-9 p-0 bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)]"
+          className="absolute -bottom-2 -right-2 rounded-full h-9 w-9 p-0 bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)]"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
         </Button>

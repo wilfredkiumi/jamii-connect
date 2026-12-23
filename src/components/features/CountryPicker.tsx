@@ -1,7 +1,7 @@
 'use client'
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CountryFlag } from '@/components/ui/country-flag'
+import { getCountryFlag } from '@/lib/country-flag'
 
 /**
  * A country dropdown. Keeps a value that isn't in the list (older profiles
@@ -33,7 +33,7 @@ export function CountryPicker({
         {allowClear && <SelectItem value="__none">{placeholder}</SelectItem>}
         {options.map((country) => (
           <SelectItem key={country} value={country}>
-            <CountryFlag country={country} /> {country}
+            {getCountryFlag(country)} {country}
           </SelectItem>
         ))}
       </SelectContent>

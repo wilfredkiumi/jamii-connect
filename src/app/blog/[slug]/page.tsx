@@ -23,12 +23,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <div className="mb-6">
         <Link href="/blog" passHref>
           <Button variant="outline" className="mb-4">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to blog
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
           </Button>
         </Link>
       </div>
 
-      <h1 className="text-display text-4xl text-[var(--clay)] dark:text-[var(--clay-50)] mb-4">{post.title}</h1>
+      <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-4">{post.title}</h1>
       <p className="text-[var(--clay-600)] dark:text-[var(--clay-400)] text-sm mb-6">
         By {post.author} · {formatBlogDate(post.date)} · {post.category}
       </p>

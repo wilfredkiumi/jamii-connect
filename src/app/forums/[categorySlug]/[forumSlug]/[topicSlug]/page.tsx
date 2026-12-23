@@ -32,7 +32,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
     const posts = await listPostsByTopic(dbTopic.id);
 
     return (
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="mb-6">
           <Link href={`/forums/${categorySlug}/${forumSlug}`} passHref>
             <Button variant="outline" className="mb-4">
@@ -40,7 +40,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
             </Button>
           </Link>
           <div className="flex items-start justify-between gap-4">
-            <h1 className="text-display text-4xl text-[var(--clay)] dark:text-[var(--clay-50)] mb-2">{dbTopic.title}</h1>
+            <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-2">{dbTopic.title}</h1>
             <ContentActionsMenu
               type="forum_topic"
               id={dbTopic.id}

@@ -29,8 +29,6 @@ import { isFeaturedNow } from '@/lib/promotions'
 import { ContentActionsMenu } from '@/components/features/ContentActionsMenu'
 import type { EventWithOrganizer as Event } from '@/types/database'
 import BusinessBadge from '@/components/features/BusinessBadge'
-import { CountryFlag } from '@/components/ui/country-flag'
-import { sentenceCase } from '@/lib/utils'
 
 interface EventCardProps {
   event: Event
@@ -87,6 +85,17 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
     }
   }
 
+  const getEventTypeColor = (type: string) => {
+    const colors = {
+      'conference': 'bg-[var(--indigo)]/10 text-[var(--indigo)]',
+      'workshop': 'bg-[var(--forest)]/10 text-[var(--forest)]',
+      'networking': 'bg-[var(--terracotta)]/10 text-[var(--terracotta)]',
+      'cultural': 'bg-[var(--gold)]/10 text-[var(--gold)]',
+      'business': 'bg-[var(--clay-800)]/10 text-[var(--clay-800)]',
+      'social': 'bg-[var(--terracotta-light)]/10 text-[var(--terracotta)]',
+    }
+    return colors[type as keyof typeof colors] || 'bg-[var(--clay-100)] text-[var(--clay-600)]'
+  }
 
   const formatPrice = () => {
     if (event.is_free) return 'Free'
@@ -106,14 +115,33 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
     const endDate = event.end_date ? new Date(event.end_date) : startDate
 
     if (isBefore(now, startDate)) {
-      return { status: 'upcoming', color: 'bg-white text-[var(--forest)]' }
+      return { status: 'upcoming', color: 'bg-[var(--forest)]/10 text-[var(--forest)]' }
     } else if (isAfter(now, endDate)) {
       return { status: 'past', color: 'bg-[var(--clay-100)] text-[var(--clay-600)]' }
     } else {
-      return { status: 'ongoing', color: 'bg-white text-[var(--terracotta)]' }
+      return { status: 'ongoing', color: 'bg-[var(--terracotta)]/10 text-[var(--terracotta)]' }
     }
   }
 
+  const getCountryFlag = (country: string) => {
+    const countryFlags: { [key: string]: string } = {
+      'Nigeria': '🇳🇬',
+      'Ghana': '🇬🇭',
+      'Kenya': '🇰🇪',
+      'South Africa': '🇿🇦',
+      'Ethiopia': '🇪🇹',
+      'Jamaica': '🇯🇲',
+      'Trinidad and Tobago': '🇹🇹',
+      'Barbados': '🇧🇧',
+      'Haiti': '🇭🇹',
+      'United States': '🇺🇸',
+      'United Kingdom': '🇬🇧',
+      'Canada': '🇨🇦',
+      'France': '🇫🇷',
+      'Germany': '🇩🇪',
+    }
+    return countryFlags[country] || '🌍'
+  }
 
   const eventStatus = getEventStatus()
   const isEventFull = event.max_attendees && attendeesCount >= event.max_attendees
@@ -122,7 +150,7 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
   if (removed) return null
 
   return (
-    <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-colors">
+    <Card className="w-full border border-[var(--clay-200)] hover:border-[var(--clay-300)] transition-all hover:shadow-md">
       {event.image_url && (
         <div className="relative w-full h-48 overflow-hidden rounded-t-lg">
           <RemoteImage
@@ -131,11 +159,11 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
           />
           <div className="absolute top-3 left-3">
             <Badge className={eventStatus.color}>
-              {sentenceCase(eventStatus.status)}
+              {eventStatus.status.toUpperCase()}
             </Badge>
           </div>
           <div className="absolute top-3 right-3">
-            <Badge className={'bg-white text-[var(--clay)]'}>
+            <Badge className={event.is_free ? 'bg-[var(--forest)]/10 text-[var(--forest)]' : 'bg-[var(--indigo)]/10 text-[var(--indigo)]'}>
               {formatPrice()}
             </Badge>
           </div>
@@ -166,12 +194,12 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
               <DropdownMenuItem asChild>
                 <Link href={`/events/${event.id}`}>
                   <ExternalLink className="h-4 w-4 mr-2" />
-                  View details
+                  View Details
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleShare}>
                 <Share2 className="h-4 w-4 mr-2" />
-                Share event
+                Share Event
               </DropdownMenuItem>
           </ContentActionsMenu>
         </div>
@@ -186,10 +214,9 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
                 Featured
               </Badge>
             )}
-            <Badge variant="secondary">
-              {sentenceCase(event.event_type)}
+            <Badge className={getEventTypeColor(event.event_type)}>
+              {event.event_type.toUpperCase()}
             </Badge>
-            {!event.image_url && <Badge variant="outline">{formatPrice()}</Badge>}
             {event.is_virtual && (
               <Badge variant="outline" className="flex items-center gap-1">
                 <Video className="h-3 w-3" />
@@ -218,7 +245,7 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
 
             {!event.is_virtual && event.location && (
               <div className="flex items-center space-x-2">
-                {event.country && <CountryFlag country={event.country} />}
+                {event.country && <span>{getCountryFlag(event.country)}</span>}
                 <MapPin className="h-4 w-4" />
                 <span>{event.location}{event.country && `, ${event.country}`}</span>
               </div>
@@ -270,14 +297,14 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
 
           <div className="flex items-center space-x-2">
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/events/${event.id}`}>View details</Link>
+              <Link href={`/events/${event.id}`}>View Details</Link>
             </Button>
 
             {canRSVP ? (
               event.is_free ? (
                 <Button
                   size="sm"
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
                   onClick={handleRSVP}
                 >
                   {isAttending ? 'Going' : 'RSVP'}
@@ -285,10 +312,10 @@ export default function EventCard({ event, onBookmark, onRSVP, onShare }: EventC
               ) : (
                 <Button
                   size="sm"
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
                   asChild
                 >
-                  <Link href={`/events/${event.id}?buy=1`}>Buy tickets</Link>
+                  <Link href={`/events/${event.id}?buy=1`}>Buy Tickets</Link>
                 </Button>
               )
             ) : (

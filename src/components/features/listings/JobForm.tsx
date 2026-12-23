@@ -22,7 +22,7 @@ import {
   Plus,
   X,
   Building2,
-  Banknote,
+  DollarSign,
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -224,7 +224,7 @@ export function JobForm({ existing }: { existing?: Job }) {
       }
 
       const saved = await res.json()
-      toast.success(editing ? 'Changes saved' : 'Job posted')
+      toast.success(editing ? 'Changes saved' : 'Job posted!')
       router.push(editing ? '/my-listings?tab=jobs' : `/jobs/${saved.id}`)
 
     } catch (error) {
@@ -246,7 +246,7 @@ export function JobForm({ existing }: { existing?: Job }) {
               {editing ? 'Back to my listings' : 'Back to Jobs'}
             </Link>
           </Button>
-          <h1 className="text-display text-3xl text-[var(--clay)]">
+          <h1 className="text-display text-3xl font-bold text-[var(--clay)]">
             {editing ? 'Edit your job' : 'Post a Job'}
           </h1>
           <p className="text-[var(--clay-600)] mt-2">
@@ -392,14 +392,14 @@ export function JobForm({ existing }: { existing?: Job }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Banknote className="h-5 w-5 mr-2" />
+              <DollarSign className="h-5 w-5 mr-2" />
               Salary Information
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="salary_min">Minimum salary</Label>
+                <Label htmlFor="salary_min">Minimum Salary</Label>
                 <Input
                   id="salary_min"
                   type="number"
@@ -409,7 +409,7 @@ export function JobForm({ existing }: { existing?: Job }) {
                 />
               </div>
               <div>
-                <Label htmlFor="salary_max">Maximum salary</Label>
+                <Label htmlFor="salary_max">Maximum Salary</Label>
                 <Input
                   id="salary_max"
                   type="number"
@@ -491,7 +491,7 @@ export function JobForm({ existing }: { existing?: Job }) {
         {/* Skills */}
         <Card>
           <CardHeader>
-            <CardTitle>Required skills</CardTitle>
+            <CardTitle>Required Skills</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex space-x-2">
@@ -569,7 +569,7 @@ export function JobForm({ existing }: { existing?: Job }) {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="company_size">Company size</Label>
+                <Label htmlFor="company_size">Company Size</Label>
                 <Select value={formData.company_size} onValueChange={(value) => handleInputChange('company_size', value)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select company size" />
@@ -602,15 +602,15 @@ export function JobForm({ existing }: { existing?: Job }) {
           </CardContent>
         </Card>
 
-        {/* Application information */}
+        {/* Application Information */}
         <Card>
           <CardHeader>
-            <CardTitle>Application information</CardTitle>
+            <CardTitle>Application Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="application_email">Application email</Label>
+                <Label htmlFor="application_email">Application Email</Label>
                 <Input
                   id="application_email"
                   type="email"
@@ -631,7 +631,7 @@ export function JobForm({ existing }: { existing?: Job }) {
               </div>
             </div>
             <div>
-              <Label htmlFor="expires_at">Application deadline</Label>
+              <Label htmlFor="expires_at">Application Deadline</Label>
               <Input
                 id="expires_at"
                 type="date"
@@ -650,7 +650,7 @@ export function JobForm({ existing }: { existing?: Job }) {
           <Button 
             type="submit" 
             disabled={loading}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
           >
             {loading ? 'Saving...' : editing ? 'Save changes' : 'Post Job'}
           </Button>

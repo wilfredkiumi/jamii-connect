@@ -1,8 +1,16 @@
-import { surfaces } from '@/lib/surfaces'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { PageHeader, onDarkButton } from '@/components/layout/PageHeader'
-import { StrandBand } from '@/components/brand/Strands'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Users,
+  Briefcase,
+  Calendar,
+  Sparkles,
+  Heart,
+  Globe,
+  Shield,
+  Zap,
+} from 'lucide-react'
 
 export const metadata = {
   title: 'About — Join Jamii',
@@ -12,18 +20,22 @@ export const metadata = {
 
 const features = [
   {
+    icon: Users,
     title: 'Find your people',
     body: 'Join country and heritage communities, make connections, and meet diaspora members near you.',
   },
   {
-    title: 'Work and hire',
+    icon: Briefcase,
+    title: 'Work & hire',
     body: 'Post diaspora-friendly jobs, find roles with sponsors who understand your background, and list professional services.',
   },
   {
+    icon: Calendar,
     title: 'Gather together',
-    body: 'Discover and host cultural events, networking nights, galas and workshops, in person or online.',
+    body: 'Discover and host cultural events, networking nights, galas, and workshops — in person or virtual.',
   },
   {
+    icon: Sparkles,
     title: 'Lift each other up',
     body: 'Share stories, ask questions in the forums, and invite friends and family into the community.',
   },
@@ -31,127 +43,155 @@ const features = [
 
 const values = [
   {
+    icon: Globe,
     title: 'Pan-diaspora',
-    surface: surfaces.terracotta,
-    body: 'We represent the full African and Caribbean diaspora, not one country and not one city. Everyone belongs.',
+    body: 'We represent the full African & Caribbean diaspora — not one country, not one city. Everyone belongs.',
   },
   {
+    icon: Heart,
     title: 'Built by diaspora',
-    surface: surfaces.gold,
-    body: 'Every feature is designed by people who have lived the diaspora experience: the moves, the paperwork, the longing for home.',
+    body: 'Every feature is designed by people who have lived the diaspora experience — the moves, the paperwork, the longing for home.',
   },
   {
-    title: 'Safe and verified',
-    surface: surfaces.forest,
-    body: 'Verified profiles, community moderation and invite-based growth keep the space trustworthy.',
+    icon: Shield,
+    title: 'Safe & verified',
+    body: 'Verified profiles, community moderation, and invite-based growth keep the space trustworthy.',
   },
   {
+    icon: Zap,
     title: 'Built for action',
-    surface: surfaces.brown,
-    body: 'We focus on the things that move lives forward: jobs, housing, services, events and real connections.',
+    body: 'We focus on the things that move lives forward: jobs, housing, services, events, and real connections.',
   },
 ]
-
-const steps = [
-  {
-    title: 'Create your profile',
-    body: 'Sign up, then add your heritage, location, profession and what you’re looking for: connections, a job, a service or your community.',
-  },
-  {
-    title: 'Join your communities',
-    body: 'Follow your country and heritage communities to see relevant posts, events, jobs and services in your feed.',
-  },
-  {
-    title: 'Connect and post',
-    body: 'Make connections, share posts, list services, post jobs, host events, and invite friends and family on WhatsApp.',
-  },
-]
-
-function Points({ items }: { items: { title: string; body: string; surface?: string }[] }) {
-  return (
-    <dl className="grid gap-4 sm:grid-cols-2">
-      {items.map((i) => (
-        <div key={i.title} className={`rounded-xl p-6 ${i.surface ?? surfaces.sand}`}>
-          <dt className="text-lg font-medium">{i.title}</dt>
-          <dd className="mt-2 leading-relaxed">{i.body}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-const row = 'grid gap-6 py-12 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-16'
-const heading = 'text-display text-2xl text-[var(--clay)] sm:text-3xl'
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
-      <PageHeader
-        title="For the diaspora, by the diaspora"
-        description="Join Jamii is the home for the African and Caribbean diaspora: a place to find your people, grow your career, share your culture and build a home away from home, wherever you are in the world."
-      >
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg">
+    <div className="container mx-auto px-4 py-12 max-w-5xl">
+      <section className="text-center mb-16">
+        <h1 className="text-display text-4xl md:text-5xl font-bold text-[var(--clay)] mb-4">
+          For the diaspora, by the diaspora
+        </h1>
+        <p className="text-lg text-[var(--clay-600)] max-w-2xl mx-auto">
+          Join Jamii is the home for the African & Caribbean diaspora — a place to find
+          your people, grow your career, share your culture, and build a home away from home,
+          wherever you are in the world.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 mt-8">
+          <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
             <Link href="/signup">Create your profile</Link>
           </Button>
-          <Button asChild size="lg" className={onDarkButton}>
+          <Button asChild variant="outline">
             <Link href="/communities">Explore communities</Link>
           </Button>
         </div>
-      </PageHeader>
+      </section>
 
-      <section className={`${row} rounded-2xl bg-[var(--sand)] px-6 sm:px-10`}>
-        <h2 className={heading}>What &ldquo;jamii&rdquo; means</h2>
-        <div className="max-w-2xl">
-          <p className="text-xl leading-relaxed text-[var(--clay)]">
-            Jamii (jah-mee-ee) is Swahili for family and community: the people you belong to.
-          </p>
-          <p className="mt-4 text-lg leading-relaxed text-[var(--clay-700)]">
-            Across East Africa it means the aunties, uncles, neighbours and friends who show up for
-            you, not only the people you&rsquo;re related to. We chose it because that&rsquo;s what
-            so many of us miss when we move abroad, and what we want every member to find here,
-            whether their roots are in Lagos, Nairobi, Accra, Harare or Kingston. Family, away from
-            home.
-          </p>
+      <section className="mb-16 rounded-2xl bg-[var(--clay-50)] border border-[var(--clay-200)] px-6 py-10 text-center">
+        <h2 className="text-display text-2xl font-bold text-[var(--clay)] mb-4">What does &ldquo;Jamii&rdquo; mean?</h2>
+        <p className="text-lg text-[var(--clay-700)] max-w-2xl mx-auto">
+          <span className="font-semibold">Jamii</span> (jah&middot;mee&middot;ee) is Swahili for family and
+          community: the people you belong to.
+        </p>
+        <p className="mt-4 text-[var(--clay-600)] max-w-2xl mx-auto leading-relaxed">
+          Across East Africa it means the aunties, uncles, neighbours and friends who show up for you,
+          not only the people you&rsquo;re related to. We chose it because that&rsquo;s what so many of
+          us miss when we move abroad, and what we want every member to find here, whether their roots
+          are in Lagos, Nairobi, Accra, Harare or Kingston. Family, away from home.
+        </p>
+      </section>
+
+      <section className="mb-16">
+        <h2 className="text-display text-2xl font-bold text-[var(--clay)] mb-8 text-center">
+          What you can do here
+        </h2>
+        <div className="grid gap-6 md:grid-cols-2">
+          {features.map((f) => (
+            <Card key={f.title}>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <f.icon className="h-5 w-5 mr-3 text-[var(--terracotta)]" />
+                  {f.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-[var(--clay-600)]">{f.body}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </section>
 
-      <section className={row}>
-        <h2 className={heading}>What you can do here</h2>
-        <Points items={features} />
-      </section>
-
-      <section className={row}>
-        <h2 className={heading}>What we stand for</h2>
-        <Points items={values} />
-      </section>
-
-      <section className={row}>
-        <h2 className={heading}>How it works</h2>
-        <ol>
-          {steps.map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[2rem_1fr] border-t border-[var(--clay-200)] py-6">
-              <span className="text-lg tabular-nums text-[var(--terracotta)]">{i + 1}</span>
-              <div>
-                <h3 className="text-lg font-medium text-[var(--clay)]">{s.title}</h3>
-                <p className="mt-2 max-w-2xl leading-relaxed text-[var(--clay-600)]">{s.body}</p>
-              </div>
-            </li>
+      <section className="mb-16">
+        <h2 className="text-display text-2xl font-bold text-[var(--clay)] mb-8 text-center">
+          What we stand for
+        </h2>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {values.map((v) => (
+            <Card key={v.title}>
+              <CardContent className="pt-6">
+                <v.icon className="h-8 w-8 text-[var(--terracotta)] mb-3" />
+                <h3 className="font-semibold text-[var(--clay)] mb-2">{v.title}</h3>
+                <p className="text-sm text-[var(--clay-600)]">{v.body}</p>
+              </CardContent>
+            </Card>
           ))}
+        </div>
+      </section>
+
+      <section className="mb-16">
+        <h2 className="text-display text-2xl font-bold text-[var(--clay)] mb-8 text-center">
+          How it works
+        </h2>
+        <ol className="space-y-6 max-w-3xl mx-auto">
+          <li className="flex gap-4">
+            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[var(--terracotta)] text-white flex items-center justify-center font-bold">
+              1
+            </span>
+            <div>
+              <h3 className="font-semibold text-[var(--clay)] mb-1">Create your profile</h3>
+              <p className="text-[var(--clay-600)]">
+                Sign up, add your heritage, location, profession, and what you're looking
+                for — connections, a job, a service, or your community.
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-4">
+            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[var(--terracotta)] text-white flex items-center justify-center font-bold">
+              2
+            </span>
+            <div>
+              <h3 className="font-semibold text-[var(--clay)] mb-1">Join your communities</h3>
+              <p className="text-[var(--clay-600)]">
+                Follow your country and heritage communities to see relevant posts, events, jobs,
+                and services in your feed.
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-4">
+            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[var(--terracotta)] text-white flex items-center justify-center font-bold">
+              3
+            </span>
+            <div>
+              <h3 className="font-semibold text-[var(--clay)] mb-1">Connect, post, and grow</h3>
+              <p className="text-[var(--clay-600)]">
+                Make connections, share posts, list services, post jobs, host events, and invite
+                friends and family via WhatsApp.
+              </p>
+            </div>
+          </li>
         </ol>
       </section>
 
-      <section className="overflow-hidden rounded-2xl bg-[var(--clay)] text-white">
-        <div className="flex flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-          <div>
-            <h2 className="text-display text-2xl sm:text-3xl">Bring a friend, bring your whole community</h2>
-            <p className="mt-2 text-lg text-[var(--clay-300)]">It&rsquo;s free to join.</p>
-          </div>
-          <Button asChild size="lg">
-            <Link href="/signup">Join Jamii</Link>
-          </Button>
-        </div>
-        <StrandBand />
+      <section className="text-center bg-[var(--clay-50)] rounded-2xl p-10">
+        <h2 className="text-display text-2xl font-bold text-[var(--clay)] mb-3">
+          Ready to join the community?
+        </h2>
+        <p className="text-[var(--clay-600)] mb-6 max-w-xl mx-auto">
+          It's free to join. Bring a friend, bring your whole community.
+        </p>
+        <Button asChild size="lg" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+          <Link href="/signup">Get started</Link>
+        </Button>
       </section>
     </div>
   )

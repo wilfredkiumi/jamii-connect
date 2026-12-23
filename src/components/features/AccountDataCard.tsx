@@ -60,7 +60,7 @@ export function AccountDataCard() {
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <ShieldCheck className="h-5 w-5" />
-          <span>Your data</span>
+          <span>Your Data</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">

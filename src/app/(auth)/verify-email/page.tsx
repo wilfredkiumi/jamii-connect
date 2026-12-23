@@ -78,7 +78,7 @@ function VerifyEmailForm() {
     <div className="min-h-screen flex items-center justify-center bg-[var(--clay-50)] p-6">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-display text-3xl text-[var(--clay)]">Check your email</h1>
+          <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Check your email</h1>
           <p className="text-[var(--clay-600)]">
             We sent a 6-digit code to verify your email address. Enter it below to finish
             creating your account.
@@ -111,7 +111,7 @@ function VerifyEmailForm() {
           </div>
           <Button
             type="submit"
-            className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+            className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
             disabled={isLoading}
           >
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

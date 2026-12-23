@@ -130,11 +130,11 @@ export default function AdminBusinessesPage() {
     load()
   }
 
-  if (forbidden) return <div className="mx-auto max-w-7xl px-6 py-10">Admins only.</div>
+  if (forbidden) return <div className="container mx-auto px-4 py-10">Admins only.</div>
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl space-y-4">
-      <h1 className="text-2xl font-semibold flex items-center gap-2"><Building2 className="h-6 w-6" /> Business accounts</h1>
+      <h1 className="text-2xl font-bold flex items-center gap-2"><Building2 className="h-6 w-6" /> Business accounts</h1>
       <div className="flex gap-2">
         {(['pending', 'approved', 'rejected', 'suspended'] as Status[]).map((s) => (
           <Button key={s} size="sm" variant={status === s ? 'default' : 'outline'} onClick={() => setStatus(s)}>

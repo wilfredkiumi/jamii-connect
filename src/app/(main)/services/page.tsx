@@ -36,8 +36,6 @@ import { getUserProfile, listServices, searchServices } from '@/lib/api/client'
 import { PromoteButton } from '@/components/features/listings/PromoteButton'
 import { isFeaturedNow } from '@/lib/promotions'
 import type { ServiceWithProvider as Service, Profile } from '@/types/database'
-import { CountryFlag } from '@/components/ui/country-flag'
-import { PageHeader } from '@/components/layout/PageHeader'
 
 // full_name is nullable in the profiles table.
 const providerName = (service: Service) => service.provider.full_name ?? 'Community member'
@@ -159,13 +157,22 @@ export default function ServicesPage() {
     return true
   })
 
+  const getCountryFlag = (country: string) => {
+    const countryFlags: { [key: string]: string } = {
+      'Nigeria': '🇳🇬', 'Ghana': '🇬🇭', 'Kenya': '🇰🇪', 'South Africa': '🇿🇦',
+      'Ethiopia': '🇪🇹', 'Jamaica': '🇯🇲', 'Trinidad and Tobago': '🇹🇹',
+      'Barbados': '🇧🇧', 'Haiti': '🇭🇹', 'United States': '🇺🇸',
+      'United Kingdom': '🇬🇧', 'Canada': '🇨🇦', 'France': '🇫🇷', 'Germany': '🇩🇪',
+    }
+    return countryFlags[country] || '🌍'
+  }
 
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }, (_, i) => (
       <Star
         key={i}
         className={`h-4 w-4 ${
-          i < Math.floor(rating) ? 'text-[var(--gold)] fill-current' : 'text-[var(--clay-300)]'
+          i < Math.floor(rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'
         }`}
       />
     ))
@@ -176,7 +183,7 @@ export default function ServicesPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-[var(--clay-200)] rounded w-1/3"></div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -193,17 +200,21 @@ export default function ServicesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <PageHeader
-        tone="forest"
-        title="Services"
-        description="Lawyers, accountants, hairdressers, tutors and more, offered by members of the diaspora."
-      />
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="text-center space-y-4 mb-8">
+        <h1 className="text-display text-3xl md:text-4xl font-bold text-[var(--clay)]">
+          Diaspora Services Directory
+        </h1>
+        <p className="text-[var(--clay-600)] text-lg max-w-2xl mx-auto">
+          Discover professional services offered by talented members of the African and Caribbean diaspora community worldwide.
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filters Sidebar */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-24 border-transparent bg-[var(--sand)] [&_[data-slot=input]]:bg-white [&_[data-slot=select-trigger]]:bg-white">
+          <Card className="sticky top-24">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">Filters</CardTitle>
@@ -224,7 +235,7 @@ export default function ServicesPage() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[var(--clay-500)] h-4 w-4" />
                   <Input
-                    placeholder="Service name or description"
+                    placeholder="Service name or description..."
                     className="pl-10"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -236,12 +247,12 @@ export default function ServicesPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Category</label>
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger>
                     <Briefcase className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All categories" />
+                    <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All categories</SelectItem>
+                    <SelectItem value="all">All Categories</SelectItem>
                     {categories.map((category) => (
                       <SelectItem key={category} value={category}>
                         {category}
@@ -255,15 +266,15 @@ export default function ServicesPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Location</label>
                 <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger>
                     <MapPin className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All countries" />
+                    <SelectValue placeholder="All Countries" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All countries</SelectItem>
+                    <SelectItem value="all">All Countries</SelectItem>
                     {countries.map((country) => (
                       <SelectItem key={country} value={country.toLowerCase()}>
-                        <CountryFlag country={country} /> {country}
+                        {getCountryFlag(country)} {country}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -281,15 +292,15 @@ export default function ServicesPage() {
                 />
                 <label htmlFor="verified-only" className="text-sm font-medium flex items-center">
                   <Verified className="h-4 w-4 mr-1 text-[var(--terracotta)]" />
-                  Verified services only
+                  Verified Services Only
                 </label>
               </div>
 
               {/* Add Service Button */}
-              <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+              <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
                 <Link href="/services/add">
                   <Plus className="h-4 w-4 mr-2" />
-                  List your service
+                  List Your Service
                 </Link>
               </Button>
               {user && (
@@ -306,19 +317,22 @@ export default function ServicesPage() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-xl font-semibold text-[var(--clay)]">
-                {filteredServices.length} {filteredServices.length === 1 ? 'service' : 'services'}
+                {filteredServices.length} Services Found
               </h2>
+              <p className="text-[var(--clay-500)] text-sm">
+                Professional services by diaspora community members
+              </p>
             </div>
           </div>
 
           <div className="space-y-6">
             {filteredServices.length > 0 ? (
               filteredServices.map((service) => (
-                <Card key={service.id} className="transition-colors hover:border-[var(--clay-300)]">
+                <Card key={service.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start space-x-4 flex-1">
-                        <Avatar className="h-12 w-12 border border-[var(--clay-200)]">
+                        <Avatar className="h-12 w-12 border-2 border-[var(--clay-200)]">
                           <AvatarImage src={service.provider.avatar_url ?? undefined} alt={providerName(service)} />
                           <AvatarFallback className="bg-[var(--clay-100)] text-[var(--clay)]">
                             {providerName(service).split(' ').map((n: string) => n[0]).join('')}
@@ -355,7 +369,7 @@ export default function ServicesPage() {
                             <Badge variant="secondary">{service.category}</Badge>
                             {service.country && (
                               <div className="flex items-center space-x-1 text-[var(--clay-500)] text-sm">
-                                <CountryFlag country={service.country} />
+                                <span>{getCountryFlag(service.country)}</span>
                                 <MapPin className="h-4 w-4" />
                                 <span>{service.location}, {service.country}</span>
                               </div>
@@ -383,7 +397,7 @@ export default function ServicesPage() {
                               <span className="text-xs text-[var(--clay-500)]">Heritage:</span>
                               {service.provider.heritage_countries.map((country: string, index: number) => (
                                 <span key={index} className="text-xs">
-                                  <CountryFlag country={country} /> {country}
+                                  {getCountryFlag(country)} {country}
                                 </span>
                               ))}
                             </div>
@@ -456,7 +470,7 @@ export default function ServicesPage() {
                     setSelectedCountry('all')
                     setVerifiedOnly(false)
                   }}>
-                    Clear filters
+                    Clear Filters
                   </Button>
                 </CardContent>
               </Card>

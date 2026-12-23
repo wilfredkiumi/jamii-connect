@@ -81,7 +81,7 @@ export default function BusinessPanel({ profileId, signedIn, isOwn }: { profileI
       {business.description && <p className="text-sm whitespace-pre-wrap">{business.description}</p>}
       {!isOwn &&
         (signedIn ? (
-          <Button size="sm" onClick={() => setOpen(true)} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+          <Button size="sm" onClick={() => setOpen(true)} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
             <Send className="h-4 w-4 mr-2" /> Request info
           </Button>
         ) : (
@@ -111,7 +111,7 @@ export default function BusinessPanel({ profileId, signedIn, isOwn }: { profileI
           </label>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={send} disabled={sending || message.trim().length < 10} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+            <Button onClick={send} disabled={sending || message.trim().length < 10} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
               {sending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
               Send enquiry
             </Button>

@@ -49,7 +49,7 @@ export default function VouchButton({ memberId, firstName }: { memberId: string;
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span>Only vouch for people you know are part of the diaspora community.</span>
-        <Button size="sm" onClick={vouch} disabled={busy} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+        <Button size="sm" onClick={vouch} disabled={busy} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
           {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <BadgeCheck className="h-4 w-4 mr-2" />}
           Vouch for {firstName}
         </Button>

@@ -136,7 +136,7 @@ export function EventForm({ existing }: { existing?: Event }) {
         throw new Error(body?.error || 'Failed to save event')
       }
       const event = await res.json()
-      toast.success(editing ? 'Changes saved' : 'Event created')
+      toast.success(editing ? 'Changes saved' : 'Event created!')
       router.push(`/events/${event.id}`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save event')
@@ -155,7 +155,7 @@ export function EventForm({ existing }: { existing?: Event }) {
         {editing ? 'Back to my listings' : 'Back to events'}
       </Link>
 
-      <h1 className="text-display text-3xl text-[var(--clay)] mb-2">
+      <h1 className="text-display text-3xl font-bold text-[var(--clay)] mb-2">
         {editing ? 'Edit your event' : 'Create an event'}
       </h1>
       <p className="text-[var(--clay-600)] mb-8">
@@ -438,7 +438,7 @@ export function EventForm({ existing }: { existing?: Event }) {
           <Button
             type="submit"
             disabled={loading}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
           >
             {loading ? 'Saving...' : editing ? 'Save changes' : 'Create event'}
           </Button>

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { Loader2, PenLine, UserPlus } from 'lucide-react'
+import { Loader2, Sparkles, UserPlus } from 'lucide-react'
 import { createConnection, suggestIcebreakers } from '@/lib/api/client'
 import { useTrust } from '@/hooks/use-trust'
 
@@ -83,7 +83,7 @@ export default function ConnectDialog({ person, open, onOpenChange, onSent }: Co
 
           <div className="space-y-2">
             <Button type="button" variant="outline" size="sm" onClick={suggest} disabled={suggesting}>
-              {suggesting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PenLine className="h-4 w-4 mr-2" />}
+              {suggesting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2 text-[var(--gold)]" />}
               {ideas.length ? 'More ideas' : 'Suggest a message'}
             </Button>
             {ideas.map((idea) => (
@@ -102,7 +102,7 @@ export default function ConnectDialog({ person, open, onOpenChange, onSent }: Co
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={send} disabled={sending} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+          <Button onClick={send} disabled={sending} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
             {sending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <UserPlus className="h-4 w-4 mr-2" />}
             Send request
           </Button>

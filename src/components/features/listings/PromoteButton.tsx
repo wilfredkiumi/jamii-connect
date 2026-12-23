@@ -79,7 +79,7 @@ export function PromoteButton({
         className={
           featured
             ? className
-            : `bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white ${className ?? ''}`
+            : `bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white ${className ?? ''}`
         }
         disabled={Boolean(blockedReason)}
         title={blockedReason ?? undefined}
@@ -98,7 +98,7 @@ export function PromoteButton({
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border border-[var(--clay-200)] bg-[var(--clay-50)] p-4 space-y-1">
-            <p className="text-2xl font-semibold text-[var(--clay)]">{price}</p>
+            <p className="text-2xl font-bold text-[var(--clay)]">{price}</p>
             <p className="text-sm text-[var(--clay-600)]">
               {promo.days} days, one-off payment. No subscription.
             </p>
@@ -117,7 +117,7 @@ export function PromoteButton({
             <Button
               onClick={checkout}
               disabled={busy}
-              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
+              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
             >
               {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
               Pay {price} with Stripe
