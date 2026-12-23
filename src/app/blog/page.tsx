@@ -5,7 +5,7 @@ import { blogExcerpt, blogPosts, formatBlogDate } from '@/lib/blog-posts';
 export default function BlogPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
-      <h1 className="text-display mb-10 text-4xl text-[var(--clay)] sm:text-5xl">Stories from the diaspora</h1>
+      <h1 className="text-display mb-10 text-4xl text-[var(--clay)] sm:text-5xl">Blog</h1>
 
       <ul>
         {blogPosts.map((post) => (
