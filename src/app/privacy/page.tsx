@@ -95,7 +95,7 @@ export default function PrivacyPage() {
             We share data with trusted service providers who help us operate the platform:
             AWS (authentication and photo storage), Stripe (payments), Neon (database hosting),
             Vercel (web hosting), Sentry (error and performance monitoring) and, only if you accept
-            analytics cookies, Google (Google Analytics). These providers process data on our behalf and under
+            analytics, Google (Google Analytics). These providers process data on our behalf and under
             appropriate data processing agreements. We do not sell your personal data.
           </p>
         </section>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
         </section>
 
         <section id="cookies" className="scroll-mt-24">
-          <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">9. Cookies</h2>
+          <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">9. Cookies and app analytics</h2>
           <p>
             Essential cookies sign you in and keep your session secure. These do not need consent.
           </p>
@@ -154,7 +154,13 @@ export default function PrivacyPage() {
             loads unless you accept, and we ask again after six months.
           </p>
           <p className="mt-2">
-            We do not use advertising cookies. You can change your mind at any time.{' '}
+            Our iOS and Android apps ask the same question. If you allow it, Google Analytics
+            receives the screens you open, a random ID for the app on your phone, your approximate
+            location, and your device type. It does not receive your name, or which member or
+            listing you looked at. You can turn this off in the app under Me.
+          </p>
+          <p className="mt-2">
+            We do not use advertising cookies or advertising IDs. You can change your mind at any time.{' '}
             <CookieSettingsButton className="text-[var(--terracotta)] hover:underline" />
           </p>
         </section>

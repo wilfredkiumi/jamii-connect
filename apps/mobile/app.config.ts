@@ -15,6 +15,7 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: 'com.joinjamii.app',
+    googleServicesFile: './GoogleService-Info.plist',
     supportsTablet: false,
     associatedDomains: ['applinks:joinjamii.com'],
     infoPlist: {
@@ -39,6 +40,12 @@ const config: ExpoConfig = {
         data: [{ scheme: 'https', host: 'joinjamii.com', pathPrefix: '/events' }],
         category: ['BROWSABLE', 'DEFAULT'],
       },
+    ],
+    // Google Analytics asks for these by default. The app has no ads, so it never needs them.
+    blockedPermissions: [
+      'com.google.android.gms.permission.AD_ID',
+      'android.permission.ACCESS_ADSERVICES_AD_ID',
+      'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
     ],
     predictiveBackGestureEnabled: false,
   },
@@ -72,6 +79,12 @@ const config: ExpoConfig = {
         imageWidth: 120,
       },
     ],
+    // Firebase's iOS SDK has to be linked as dynamic frameworks.
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    '@react-native-firebase/app',
+    './plugins/with-firebase-start',
+    // Leaves out the iOS advertising identifier (IDFA) code.
+    ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }],
     [
       '@sentry/react-native',
       {

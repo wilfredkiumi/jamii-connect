@@ -5,7 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AnalyticsPrompt } from '@/components/analytics-prompt';
 import { configureAmplify } from '@/lib/amplify';
+import { useScreenTracking } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { registerForPush, useNotificationTaps } from '@/lib/push';
 import { initSentry } from '@/lib/sentry';
@@ -23,40 +25,44 @@ function RootStack() {
     if (status === 'signedIn') registerForPush();
   }, [status]);
   useNotificationTaps(status === 'signedIn');
+  useScreenTracking(status !== 'loading');
 
   if (status === 'loading') return null;
   const signedIn = status === 'signedIn';
 
   return (
-    <Stack
-      screenOptions={{
-        headerTintColor: colours.clay,
-        headerStyle: { backgroundColor: colours.white },
-        headerTitleStyle: { fontWeight: '600' },
-        headerBackButtonDisplayMode: 'minimal',
-        // Read by VoiceOver; otherwise it reads the route group name, "(tabs)".
-        headerBackTitle: 'Back',
-        contentStyle: { backgroundColor: colours.paper },
-      }}>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
-        <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
-        <Stack.Screen name="services/[id]" options={{ title: 'Service' }} />
-        <Stack.Screen name="members/[id]" options={{ title: 'Member' }} />
-        <Stack.Screen name="profile/edit" options={{ title: 'Edit profile', presentation: 'modal' }} />
-        <Stack.Screen name="posts/new" options={{ title: 'New post', presentation: 'modal' }} />
-        <Stack.Screen name="search" options={{ title: 'Search' }} />
-        <Stack.Screen name="verify-phone" options={{ title: 'Verify your number', presentation: 'modal' }} />
-        <Stack.Screen name="listings/index" options={{ title: 'My listings' }} />
-        <Stack.Screen name="listings/job" options={{ title: 'Post a job', presentation: 'modal' }} />
-        <Stack.Screen name="listings/event" options={{ title: 'Create an event', presentation: 'modal' }} />
-        <Stack.Screen name="listings/service" options={{ title: 'List a service', presentation: 'modal' }} />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <Stack
+        screenOptions={{
+          headerTintColor: colours.clay,
+          headerStyle: { backgroundColor: colours.white },
+          headerTitleStyle: { fontWeight: '600' },
+          headerBackButtonDisplayMode: 'minimal',
+          // Read by VoiceOver; otherwise it reads the route group name, "(tabs)".
+          headerBackTitle: 'Back',
+          contentStyle: { backgroundColor: colours.paper },
+        }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
+          <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
+          <Stack.Screen name="services/[id]" options={{ title: 'Service' }} />
+          <Stack.Screen name="members/[id]" options={{ title: 'Member' }} />
+          <Stack.Screen name="profile/edit" options={{ title: 'Edit profile', presentation: 'modal' }} />
+          <Stack.Screen name="posts/new" options={{ title: 'New post', presentation: 'modal' }} />
+          <Stack.Screen name="search" options={{ title: 'Search' }} />
+          <Stack.Screen name="verify-phone" options={{ title: 'Verify your number', presentation: 'modal' }} />
+          <Stack.Screen name="listings/index" options={{ title: 'My listings' }} />
+          <Stack.Screen name="listings/job" options={{ title: 'Post a job', presentation: 'modal' }} />
+          <Stack.Screen name="listings/event" options={{ title: 'Create an event', presentation: 'modal' }} />
+          <Stack.Screen name="listings/service" options={{ title: 'List a service', presentation: 'modal' }} />
+        </Stack.Protected>
+      </Stack>
+      <AnalyticsPrompt />
+    </>
   );
 }
 

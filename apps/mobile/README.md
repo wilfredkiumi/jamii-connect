@@ -60,3 +60,20 @@ Release builds report to the `jamii-mobile` Sentry project; development never
 does. Set `EXPO_PUBLIC_SENTRY_DSN` to blank to turn it off. It needs a new
 native build. To get readable stack traces, add
 `SENTRY_AUTH_TOKEN` as an EAS secret; without it, the build skips the upload.
+
+## Usage analytics (Google Analytics)
+
+The app reports screen views to the same GA4 property as joinjamii.com, through
+the `join-jamii` Firebase project. `google-services.json` and
+`GoogleService-Info.plist` are public client config, so they're committed.
+
+- Nothing is collected until a member taps **Allow**. Collection and storage are
+  off by default in `firebase.json`, and the choice can be changed under **Me**.
+- Screens are named by route (`members/[id]`), never by the member or listing.
+- Advertising IDs are left out on both platforms.
+- Development builds never report.
+- `@react-native-firebase` is a native module and needs a new build on iOS and
+  Android. Don't send an `eas update` to builds that lack it.
+- It stays on v26 for now: v27 needs Kotlin 2.4, and React Native 0.88 ships 2.2.
+  `plugins/with-firebase-start.js` fills a gap in v26 with Expo SDK 58, so ignore the
+  "Skipping Firebase addition" warning during prebuild.
