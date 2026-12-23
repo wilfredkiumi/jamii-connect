@@ -53,15 +53,21 @@
 
   /* Core palette — warm earth tones */
   --clay: #1C1917;
-  --clay-800: #292524;
-  --clay-700: #44403C;
-  --clay-600: #57534E;
-  --clay-500: #78716C;
-  --clay-400: #A8A29E;
-  --clay-300: #D6D3D1;
-  --clay-200: #E7E5E4;
-  --clay-100: #F5F5F4;
-  --clay-50: #FAFAF9;
+  --clay-800: #2F221A;
+  --clay-700: #47362B;
+  --clay-600: #594A3F;
+  --clay-500: #6F5F54;
+  --clay-400: #A99888;
+  --clay-300: #D9CAB8;
+  --clay-200: #E8DBC8;
+  --clay-100: #F4EBDD;
+  --clay-50: #FBF7F0;
+
+  /* Coloured surfaces: brown carries headers and feature panels, sand the quieter ones */
+  --brown: #45291A;
+  --sand: #EBD9BD;
+  --gold-bright: #E8A317; /* the logo gold; --gold is the darker one for text */
+  --forest-dark: #14532D;
 
   /* Accents */
   --terracotta: #C2410C;

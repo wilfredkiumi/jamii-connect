@@ -195,6 +195,7 @@ export default function ServicesPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <PageHeader
+        tone="forest"
         title="Services"
         description="Lawyers, accountants, hairdressers, tutors and more, offered by members of the diaspora."
       />
@@ -202,7 +203,7 @@ export default function ServicesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filters Sidebar */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-24">
+          <Card className="sticky top-24 border-transparent bg-[var(--sand)] [&_[data-slot=input]]:bg-white [&_[data-slot=select-trigger]]:bg-white">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">Filters</CardTitle>

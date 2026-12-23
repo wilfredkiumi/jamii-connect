@@ -1,5 +1,7 @@
 'use client'
 
+import { surfaces } from '@/lib/surfaces'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -48,51 +50,50 @@ export default function ContactPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
-      <section className="mb-12">
-        <h1 className="text-display text-4xl text-[var(--clay)] mb-4">Get in touch</h1>
-        <p className="text-lg text-[var(--clay-600)] max-w-2xl">
-          Questions, feedback, partnership ideas, or press enquiries: we'd love to hear from you.
-        </p>
-      </section>
+      <PageHeader
+        tone="terracotta"
+        title="Get in touch"
+        description="Questions, feedback, partnership ideas, or press enquiries: we'd love to hear from you."
+      />
 
       <div className="grid gap-8 md:grid-cols-3">
-        <Card>
+        <Card className={`border-transparent ${surfaces.brown}`}>
           <CardHeader>
             <CardTitle className="flex items-center text-base">
-              <Mail className="h-5 w-5 mr-3 text-[var(--terracotta)]" />
+              <Mail className="h-5 w-5 mr-3" />
               Email
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-[var(--clay-600)]">
+            <p className="text-sm">
               <a href="mailto:hello@joinjamii.com" className="hover:underline">
                 hello@joinjamii.com
               </a>
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={`border-transparent ${surfaces.gold}`}>
           <CardHeader>
             <CardTitle className="flex items-center text-base">
-              <MessageCircle className="h-5 w-5 mr-3 text-[var(--terracotta)]" />
+              <MessageCircle className="h-5 w-5 mr-3" />
               Community
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-[var(--clay-600)]">
+            <p className="text-sm">
               Join the conversation in our forums or reach out to a community lead.
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={`border-transparent ${surfaces.forest}`}>
           <CardHeader>
             <CardTitle className="flex items-center text-base">
-              <MapPin className="h-5 w-5 mr-3 text-[var(--terracotta)]" />
+              <MapPin className="h-5 w-5 mr-3" />
               Based in
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-[var(--clay-600)]">
+            <p className="text-sm">
               London, UK — serving the diaspora worldwide.
             </p>
           </CardContent>

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { communities } from '@/lib/communities-data'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { CountryFlag } from '@/components/ui/country-flag'
 
 export const metadata = {
@@ -11,27 +12,29 @@ export const metadata = {
 export default function CommunitiesPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
-      <header className="mb-10">
-        <h1 className="text-display text-4xl text-[var(--clay)] sm:text-5xl">Diaspora communities</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--clay-600)]">
-          Each community has its own page with members, events, jobs and services. Don&rsquo;t see
-          yours?{' '}
-          <Link href="/contact" className="text-[var(--terracotta)] underline underline-offset-4">
-            Let us know
-          </Link>
-          .
-        </p>
-      </header>
+      <PageHeader
+        title="Diaspora communities"
+        description={
+          <>
+            Each community has its own page with members, events, jobs and services. Don&rsquo;t see
+            yours?{' '}
+            <Link href="/contact" className="text-white underline underline-offset-4">
+              Let us know
+            </Link>
+            .
+          </>
+        }
+      />
 
-      <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {communities.map((c) => (
-          <li key={c.slug} className="border-t border-[var(--clay-200)]">
-            <Link href={`/communities/${c.slug}`} className="group block py-6">
-              <h2 className="text-display flex items-center gap-3 text-2xl text-[var(--clay)] transition-colors group-hover:text-[var(--terracotta)]">
+          <li key={c.slug}>
+            <Link href={`/communities/${c.slug}`} className="group block h-full rounded-xl bg-[var(--sand)] p-6 transition-colors hover:bg-[var(--brown)]">
+              <h2 className="text-display flex items-center gap-3 text-2xl text-[var(--clay)] transition-colors group-hover:text-white">
                 <CountryFlag country={c.heritage[0]} className="h-4 w-6 rounded-[3px]" />
                 {c.name}
               </h2>
-              <p className="mt-2 leading-relaxed text-[var(--clay-600)]">{c.blurb}</p>
+              <p className="mt-2 leading-relaxed text-[var(--clay-700)] transition-colors group-hover:text-[var(--clay-200)]">{c.blurb}</p>
             </Link>
           </li>
         ))}

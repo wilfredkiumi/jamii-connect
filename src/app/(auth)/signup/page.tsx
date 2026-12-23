@@ -78,17 +78,17 @@ function SignUpForm() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left panel - Branding */}
-      <div className="hidden bg-[var(--clay)] text-white lg:flex lg:w-1/2 lg:flex-col">
+      <div className="hidden bg-[var(--forest)] text-white lg:flex lg:w-1/2 lg:flex-col">
         <div className="flex flex-1 flex-col justify-center p-12 xl:p-20">
           <div className="max-w-md">
             <h1 className="text-display text-5xl text-white">Karibu, join the community</h1>
-            <p className="mt-6 text-lg leading-relaxed text-[var(--clay-300)]">
+            <p className="mt-6 text-lg leading-relaxed text-[var(--clay-100)]">
               Find events, meet people in your field and stay rooted in your heritage, with African and Caribbean communities across the diaspora.
             </p>
           </div>
         </div>
         <StrandBand />
-        <p className="p-12 text-[var(--clay-300)] xl:px-20">
+        <p className="p-12 text-[var(--clay-100)] xl:px-20">
           <span className="font-medium text-white">Mtu ni watu</span>
           <br />
           A person is people

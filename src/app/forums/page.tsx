@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/layout/PageHeader'
 import React from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +16,7 @@ export default async function ForumsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
-      <h1 className="text-display text-4xl text-[var(--clay)] dark:text-[var(--clay-50)] mb-8">Forums</h1>
+      <PageHeader title="Forums" tone="sand" />
 
       {forumCategories.map((category) => (
         <div key={category.id} className="mb-10">

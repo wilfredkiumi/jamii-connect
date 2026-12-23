@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/layout/PageHeader'
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +8,7 @@ import { FileText, Download, ExternalLink, Lock } from 'lucide-react';
 export default function ResourcesPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
-      <h1 className="text-display text-4xl text-[var(--clay)] dark:text-[var(--clay-50)] mb-8">Settling in the UK: official guides</h1>
+      <PageHeader title="Settling in the UK: official guides" tone="forest" />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {resources.map((resource) => (

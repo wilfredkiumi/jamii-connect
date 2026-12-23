@@ -6,12 +6,12 @@ import { CountryFlag } from '@/components/ui/country-flag'
 export default function CommunityStrip() {
   const ordered = [...communities].sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
       {ordered.map((c) => (
-        <li key={c.slug} className="border-t border-[var(--clay-200)]">
+        <li key={c.slug}>
           <Link
             href={`/communities/${c.slug}`}
-            className="flex h-14 items-center gap-3 text-[var(--clay)] transition-colors hover:text-[var(--terracotta)] sm:text-lg"
+            className="flex h-16 items-center gap-3 rounded-xl bg-[var(--sand)] px-4 font-medium text-[var(--clay)] transition-colors hover:bg-[var(--brown)] hover:text-white sm:text-lg"
           >
             <CountryFlag country={c.heritage[0]} className="h-4 w-6 rounded-[3px]" />
             {c.name}

@@ -1,5 +1,7 @@
 'use client'
 
+import { surfaces } from '@/lib/surfaces'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -146,37 +148,36 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8 space-y-8">
-      <header>
-        <h1 className="text-display text-3xl text-foreground md:text-4xl">
-          {user?.isNew && user.firstName ? `Karibu, ${user.firstName}` : 'Your community'}
-        </h1>
-        <div className="mt-6 grid grid-cols-2 border-y border-[var(--clay-200)] md:grid-cols-4">
+      <PageHeader title={user?.isNew && user.firstName ? `Karibu, ${user.firstName}` : 'Your community'}>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             {
               label: 'Members',
               value: stats.totalMembers,
               note: stats.countries > 1 ? `In ${stats.countries} countries` : null,
               href: '/connections',
+              surface: surfaces.sand,
             },
-            { label: 'Open jobs', value: stats.activeJobs, note: null, href: '/jobs' },
-            { label: 'Upcoming events', value: stats.upcomingEvents, note: null, href: '/events' },
+            { label: 'Open jobs', value: stats.activeJobs, note: null, href: '/jobs', surface: surfaces.terracotta },
+            { label: 'Upcoming events', value: stats.upcomingEvents, note: null, href: '/events', surface: surfaces.gold },
             {
               label: 'Your connections',
               value: stats.connections,
               note: stats.connections === 0 ? 'Find people' : null,
               href: '/connections',
+              surface: surfaces.forest,
             },
           ].map((s) => (
-            <Link key={s.label} href={s.href} className="group py-5 pr-4">
-              <p className="text-sm text-[var(--clay-600)]">{s.label}</p>
-              <p className="mt-2 text-3xl font-medium tabular-nums text-[var(--clay)] transition-colors group-hover:text-[var(--terracotta)]">
+            <Link key={s.label} href={s.href} className={`group rounded-xl p-5 ${s.surface}`}>
+              <p className="text-sm underline-offset-4 group-hover:underline">{s.label}</p>
+              <p className="mt-2 text-3xl font-medium tabular-nums">
                 {s.value.toLocaleString('en-GB')}
               </p>
-              {s.note && <p className="mt-1 text-sm text-[var(--clay-500)]">{s.note}</p>}
+              {s.note && <p className="mt-1 text-sm">{s.note}</p>}
             </Link>
           ))}
         </div>
-      </header>
+      </PageHeader>
 
       {/* New members: what unlocks posting and listings */}
       <TrustCard />

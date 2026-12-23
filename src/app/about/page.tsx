@@ -1,5 +1,8 @@
+import { surfaces } from '@/lib/surfaces'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { PageHeader, onDarkButton } from '@/components/layout/PageHeader'
+import { StrandBand } from '@/components/brand/Strands'
 
 export const metadata = {
   title: 'About — Join Jamii',
@@ -29,18 +32,22 @@ const features = [
 const values = [
   {
     title: 'Pan-diaspora',
+    surface: surfaces.terracotta,
     body: 'We represent the full African and Caribbean diaspora, not one country and not one city. Everyone belongs.',
   },
   {
     title: 'Built by diaspora',
+    surface: surfaces.gold,
     body: 'Every feature is designed by people who have lived the diaspora experience: the moves, the paperwork, the longing for home.',
   },
   {
     title: 'Safe and verified',
+    surface: surfaces.forest,
     body: 'Verified profiles, community moderation and invite-based growth keep the space trustworthy.',
   },
   {
     title: 'Built for action',
+    surface: surfaces.brown,
     body: 'We focus on the things that move lives forward: jobs, housing, services, events and real connections.',
   },
 ]
@@ -60,13 +67,13 @@ const steps = [
   },
 ]
 
-function Points({ items }: { items: { title: string; body: string }[] }) {
+function Points({ items }: { items: { title: string; body: string; surface?: string }[] }) {
   return (
-    <dl className="grid gap-x-8 sm:grid-cols-2">
+    <dl className="grid gap-4 sm:grid-cols-2">
       {items.map((i) => (
-        <div key={i.title} className="border-t border-[var(--clay-200)] py-6">
-          <dt className="text-lg font-medium text-[var(--clay)]">{i.title}</dt>
-          <dd className="mt-2 leading-relaxed text-[var(--clay-600)]">{i.body}</dd>
+        <div key={i.title} className={`rounded-xl p-6 ${i.surface ?? surfaces.sand}`}>
+          <dt className="text-lg font-medium">{i.title}</dt>
+          <dd className="mt-2 leading-relaxed">{i.body}</dd>
         </div>
       ))}
     </dl>
@@ -79,32 +86,27 @@ const heading = 'text-display text-2xl text-[var(--clay)] sm:text-3xl'
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
-      <section className="max-w-3xl pb-4">
-        <h1 className="text-display text-4xl text-[var(--clay)] sm:text-6xl">
-          For the diaspora, by the diaspora
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--clay-600)]">
-          Join Jamii is the home for the African and Caribbean diaspora: a place to find your
-          people, grow your career, share your culture and build a home away from home, wherever you
-          are in the world.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+      <PageHeader
+        title="For the diaspora, by the diaspora"
+        description="Join Jamii is the home for the African and Caribbean diaspora: a place to find your people, grow your career, share your culture and build a home away from home, wherever you are in the world."
+      >
+        <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href="/signup">Create your profile</Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
+          <Button asChild size="lg" className={onDarkButton}>
             <Link href="/communities">Explore communities</Link>
           </Button>
         </div>
-      </section>
+      </PageHeader>
 
-      <section className={row}>
+      <section className={`${row} rounded-2xl bg-[var(--sand)] px-6 sm:px-10`}>
         <h2 className={heading}>What &ldquo;jamii&rdquo; means</h2>
         <div className="max-w-2xl">
           <p className="text-xl leading-relaxed text-[var(--clay)]">
             Jamii (jah-mee-ee) is Swahili for family and community: the people you belong to.
           </p>
-          <p className="mt-4 text-lg leading-relaxed text-[var(--clay-600)]">
+          <p className="mt-4 text-lg leading-relaxed text-[var(--clay-700)]">
             Across East Africa it means the aunties, uncles, neighbours and friends who show up for
             you, not only the people you&rsquo;re related to. We chose it because that&rsquo;s what
             so many of us miss when we move abroad, and what we want every member to find here,
@@ -139,14 +141,17 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <section className="flex flex-col gap-6 border-t border-[var(--clay-200)] pt-12 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className={heading}>Bring a friend, bring your whole community</h2>
-          <p className="mt-2 text-lg text-[var(--clay-600)]">It&rsquo;s free to join.</p>
+      <section className="overflow-hidden rounded-2xl bg-[var(--clay)] text-white">
+        <div className="flex flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+          <div>
+            <h2 className="text-display text-2xl sm:text-3xl">Bring a friend, bring your whole community</h2>
+            <p className="mt-2 text-lg text-[var(--clay-300)]">It&rsquo;s free to join.</p>
+          </div>
+          <Button asChild size="lg">
+            <Link href="/signup">Join Jamii</Link>
+          </Button>
         </div>
-        <Button asChild size="lg">
-          <Link href="/signup">Join Jamii</Link>
-        </Button>
+        <StrandBand />
       </section>
     </div>
   )

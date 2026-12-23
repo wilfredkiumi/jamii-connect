@@ -117,7 +117,7 @@ export default function InviteCard() {
   }
 
   return (
-    <Card className="border-[var(--clay-200)]">
+    <Card className="border-transparent bg-[var(--sand)] [&_[data-slot=input]]:bg-white">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-[var(--clay)]">
           <Users className="h-5 w-5 text-[var(--terracotta)]" />
@@ -125,7 +125,7 @@ export default function InviteCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-[var(--clay-700)]">
           Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups.
           Everyone who joins through it is credited to you.
         </p>
@@ -214,7 +214,7 @@ export default function InviteCard() {
             </form>
 
             {data?.stats && (
-              <div className="flex gap-4 pt-2 text-xs text-muted-foreground">
+              <div className="flex gap-4 pt-2 text-xs text-[var(--clay-700)]">
                 <span><strong className="text-[var(--clay)]">{data.stats.claimed}</strong> joined</span>
                 <span><strong className="text-[var(--clay)]">{data.stats.pending}</strong> pending</span>
               </div>

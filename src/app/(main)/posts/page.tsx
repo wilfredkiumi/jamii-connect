@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -35,18 +36,14 @@ export default function PostsPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-display text-3xl text-[var(--clay)]">Community feed</h1>
-          <p className="text-[var(--clay-600)]">Updates, questions, and stories from the diaspora.</p>
-        </div>
-        <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
+      <PageHeader title="Community feed" description="Updates, questions and stories from the diaspora.">
+        <Button asChild>
           <Link href="/posts/new">
             <Plus className="h-4 w-4 mr-2" />
             New post
           </Link>
         </Button>
-      </div>
+      </PageHeader>
 
       {loading ? (
         <div className="flex justify-center py-20">

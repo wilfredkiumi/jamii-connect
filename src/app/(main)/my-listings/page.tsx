@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader, onDarkButton } from '@/components/layout/PageHeader'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { format, formatDistanceToNow } from 'date-fns'
@@ -330,34 +331,31 @@ export default function MyListingsPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-display text-3xl text-[var(--clay)]">My listings</h1>
-          <p className="text-[var(--clay-600)] mt-1">
-            Edit, close and promote the jobs, events and services you have posted.
-          </p>
-        </div>
+      <PageHeader
+        title="My listings"
+        description="Edit, close and promote the jobs, events and services you have posted."
+      >
         <div className="flex flex-wrap gap-2">
-          <Button asChild size="sm" variant="outline">
+          <Button asChild size="sm" className={onDarkButton}>
             <Link href="/jobs/post">
               <Plus className="h-4 w-4 mr-1" />
               Job
             </Link>
           </Button>
-          <Button asChild size="sm" variant="outline">
+          <Button asChild size="sm" className={onDarkButton}>
             <Link href="/events/create">
               <Plus className="h-4 w-4 mr-1" />
               Event
             </Link>
           </Button>
-          <Button asChild size="sm" variant="outline">
+          <Button asChild size="sm" className={onDarkButton}>
             <Link href="/services/add">
               <Plus className="h-4 w-4 mr-1" />
               Service
             </Link>
           </Button>
         </div>
-      </div>
+      </PageHeader>
 
       <Card className="mb-6 border-[var(--terracotta)]/30 bg-[var(--clay-50)]">
         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">

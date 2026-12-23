@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/layout/PageHeader'
 import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -26,8 +27,7 @@ export default async function ForumPage({ params }: ForumPageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
-      <h1 className="text-display text-4xl text-[var(--clay)] dark:text-[var(--clay-50)] mb-4">{forum.name}</h1>
-      <p className="text-[var(--clay-600)] dark:text-[var(--clay-300)] mb-8">{forum.description}</p>
+      <PageHeader title={forum.name} description={forum.description} />
 
       <div className="mb-6">
         <Link href={`/forums/${categorySlug}/${forumSlug}/new`} passHref>

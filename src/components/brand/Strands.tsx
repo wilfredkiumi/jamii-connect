@@ -87,7 +87,7 @@ export function HometownStrands({ className }: { className?: string }) {
 export function StrandBand({ className }: { className?: string }) {
   return (
     <div aria-hidden className={className}>
-      {[TERRACOTTA, GOLD, FOREST, PAPER].map((c) => (
+      {[PAPER, TERRACOTTA, GOLD, FOREST].map((c) => (
         <div key={c} className="h-2" style={{ background: c }} />
       ))}
     </div>

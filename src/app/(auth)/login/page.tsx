@@ -72,7 +72,7 @@ function LoginForm() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left panel - Branding */}
-      <div className="hidden bg-[var(--clay)] text-white lg:flex lg:w-1/2 lg:flex-col">
+      <div className="hidden bg-[var(--brown)] text-white lg:flex lg:w-1/2 lg:flex-col">
         <div className="flex flex-1 flex-col justify-center p-12 xl:p-20">
           <div className="max-w-md">
             <h1 className="text-display text-5xl text-white">Welcome back</h1>
