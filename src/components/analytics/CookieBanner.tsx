@@ -19,7 +19,7 @@ export function CookieBanner() {
     >
       <p className="font-semibold text-[var(--clay)]">Can we count your visit?</p>
       <p className="mt-1 text-sm text-[var(--clay-600)]">
-        We&rsquo;d like to use Google Analytics cookies to see which pages people find useful. No
+        We&rsquo;d like to use cookies to see which pages people find useful. No
         adverts.{' '}
         <Link href="/privacy#cookies" className="underline">
           More about cookies
