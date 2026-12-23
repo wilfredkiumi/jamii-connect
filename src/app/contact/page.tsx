@@ -48,10 +48,10 @@ export default function ContactPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
-      <section className="text-center mb-12">
-        <h1 className="text-display text-4xl font-bold text-[var(--clay)] mb-4">Get in touch</h1>
-        <p className="text-lg text-[var(--clay-600)] max-w-2xl mx-auto">
-          Questions, feedback, partnership ideas, or press enquiries — we'd love to hear from you.
+      <section className="mb-12">
+        <h1 className="text-display text-4xl text-[var(--clay)] mb-4">Get in touch</h1>
+        <p className="text-lg text-[var(--clay-600)] max-w-2xl">
+          Questions, feedback, partnership ideas, or press enquiries: we'd love to hear from you.
         </p>
       </section>
 
@@ -99,7 +99,7 @@ export default function ContactPage() {
         </Card>
       </div>
 
-      <Card className="mt-10 max-w-2xl mx-auto">
+      <Card className="mt-10 max-w-2xl">
         <CardHeader>
           <CardTitle>Send us a message</CardTitle>
         </CardHeader>
@@ -163,7 +163,7 @@ export default function ContactPage() {
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
             >
               {submitting ? 'Sending...' : 'Send message'}
             </Button>

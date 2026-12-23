@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Sparkles, UserPlus, Calendar, MessageSquare, Briefcase, MapPin } from 'lucide-react'
+import { UserPlus, Calendar, MessageSquare, Briefcase, MapPin } from 'lucide-react'
 import { getRecommendations } from '@/lib/api/client'
 import ConnectDialog from '@/components/features/ConnectDialog'
 import type { Recommendations, RecommendedPerson } from '@/lib/recommendations'
@@ -62,7 +62,6 @@ export default function RecommendationsCard() {
     <Card className="border-[var(--clay-200)]">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-[var(--clay)]">
-          <Sparkles className="h-5 w-5 text-[var(--gold)]" />
           Picked for you
         </CardTitle>
         <p className="text-sm text-muted-foreground">
@@ -103,7 +102,7 @@ export default function RecommendationsCard() {
                     </div>
                     <Button
                       size="sm"
-                      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
                       onClick={() => setConnectTo(p)}
                     >
                       Connect

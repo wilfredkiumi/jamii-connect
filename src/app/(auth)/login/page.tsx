@@ -15,6 +15,7 @@ import { safeCallbackUrl } from '@/lib/safe-redirect'
 import { claimPendingInvitation } from '@/lib/invitations-client'
 import { applyPendingCountries } from '@/lib/pending-countries'
 import { Loader2 } from 'lucide-react'
+import { StrandBand } from '@/components/brand/Strands'
 
 function LoginForm() {
   const router = useRouter()
@@ -71,23 +72,21 @@ function LoginForm() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left panel - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[var(--clay)] flex-col justify-center items-center p-12 text-white">
-        <div className="max-w-md space-y-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/jamii-icon-512.png" alt="Join Jamii" className="w-20 h-20 rounded-2xl mb-8" />
-          <h1 className="text-display text-4xl font-bold text-white">
-            Welcome back to Join Jamii
-          </h1>
-          <p className="text-[var(--clay-200)] text-lg leading-relaxed">
-            Your home away from home. Reconnect with your African &amp; Caribbean diaspora
-            community, share experiences, and grow together.
-          </p>
-          <div className="pt-8 border-t border-[var(--clay-800)]">
-            <p className="text-[var(--clay-300)] text-sm italic">
-              &ldquo;Umoja ni nguvu&rdquo; &mdash; Unity is strength
+      <div className="hidden bg-[var(--clay)] text-white lg:flex lg:w-1/2 lg:flex-col">
+        <div className="flex flex-1 flex-col justify-center p-12 xl:p-20">
+          <div className="max-w-md">
+            <h1 className="text-display text-5xl text-white">Welcome back</h1>
+            <p className="mt-6 text-lg leading-relaxed text-[var(--clay-300)]">
+              Your home away from home. Pick up where you left off with your African and Caribbean community.
             </p>
           </div>
         </div>
+        <StrandBand />
+        <p className="p-12 text-[var(--clay-300)] xl:px-20">
+          <span className="font-medium text-white">Umoja ni nguvu</span>
+          <br />
+          Unity is strength
+        </p>
       </div>
 
       {/* Right panel - Form */}
@@ -100,11 +99,11 @@ function LoginForm() {
           </div>
 
           <div className="space-y-2 text-center lg:text-left">
-            <h2 className="text-display text-3xl font-bold text-[var(--clay)]">
+            <h2 className="text-display text-3xl text-[var(--clay)]">
               Sign in
             </h2>
             <p className="text-[var(--clay-600)]">
-              Enter your credentials to access your account
+              Use the email you joined with
             </p>
           </div>
 
@@ -144,7 +143,7 @@ function LoginForm() {
             </div>
             <Button
               type="submit"
-              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -153,7 +152,7 @@ function LoginForm() {
                   Signing in...
                 </>
               ) : (
-                'Sign In'
+                'Sign in'
               )}
             </Button>
           </form>
@@ -162,13 +161,13 @@ function LoginForm() {
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-[var(--clay-200)]" />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[var(--clay-50)] px-2 text-[var(--clay-400)]">Or continue with</span>
+            <div className="relative flex justify-center text-sm">
+              <span className="bg-[var(--clay-50)] px-2 text-[var(--clay-500)]">Or continue with</span>
             </div>
           </div>
 
           <Button variant="outline" className="w-full border-[var(--clay-200)] text-[var(--clay-800)] hover:bg-[var(--clay-100)]" disabled>
-            Continue with Google (Coming Soon)
+            Continue with Google (coming soon)
           </Button>
 
           <p className="text-sm text-[var(--clay-600)] text-center">

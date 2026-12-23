@@ -106,7 +106,7 @@ export default function ModerationPage() {
 
   if (forbidden) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
+      <div className="mx-auto max-w-7xl px-6 py-16 text-center">
         <ShieldAlert className="h-10 w-10 mx-auto mb-4 text-[var(--clay-400)]" />
         <p className="text-[var(--clay-600)]">This page is for moderators only.</p>
       </div>
@@ -116,7 +116,7 @@ export default function ModerationPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Moderation</h1>
+        <h1 className="text-display text-3xl text-[var(--clay)]">Moderation</h1>
         <Link href="/admin/messages" className="text-sm text-[var(--terracotta)] hover:underline">
           Contact messages
         </Link>

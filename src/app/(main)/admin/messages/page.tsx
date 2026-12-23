@@ -52,13 +52,13 @@ export default function ContactInboxPage() {
   }
 
   if (forbidden) {
-    return <p className="container mx-auto px-4 py-16 text-center">This page is for moderators only.</p>
+    return <p className="mx-auto max-w-7xl px-6 py-16 text-center">This page is for moderators only.</p>
   }
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Contact messages</h1>
+        <h1 className="text-display text-3xl text-[var(--clay)]">Contact messages</h1>
         <Link href="/admin/reports" className="text-sm text-[var(--terracotta)] hover:underline">
           Reports queue
         </Link>

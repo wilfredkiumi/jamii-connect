@@ -17,20 +17,18 @@ import {
   Search,
   MapPin,
   Briefcase,
-  DollarSign,
+  Banknote,
   Plus,
   SlidersHorizontal,
-  Building2,
-  Clock,
-  Users2,
+  
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { getUserProfile, listJobs, searchJobs } from '@/lib/api/client'
 import { PromoteButton } from '@/components/features/listings/PromoteButton'
-import { isFeaturedNow } from '@/lib/promotions'
-import { Badge } from '@/components/ui/badge'
 import type { Job, Profile } from '@/types/database'
+import { sentenceCase } from '@/lib/utils'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([])
@@ -158,12 +156,10 @@ export default function JobsPage() {
     return true
   })
 
-  const isJobFeatured = (job: Job) =>
-    job.tier === 'featured' && isFeaturedNow(job.featured_until)
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-6 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-[var(--clay-200)] rounded w-1/3"></div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -180,66 +176,20 @@ export default function JobsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="text-center space-y-4 mb-8">
-        <h1 className="text-display text-3xl md:text-4xl font-bold text-foreground">
-          Diaspora Job Board
-        </h1>
-        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Discover opportunities that value your unique perspective and cultural background. Connect with employers who understand the diaspora experience.
-        </p>
-        
-        {/* Stats: hidden until there are jobs, so a new board doesn't open on a row of zeros */}
-        {jobs.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4">
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-center space-x-2">
-                <Briefcase className="h-5 w-5 text-[var(--terracotta)]" />
-                <div className="text-left">
-                  <p className="text-2xl font-bold">{jobs.length}</p>
-                  <p className="text-xs text-muted-foreground">Active Jobs</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-center space-x-2">
-                <MapPin className="h-5 w-5 text-[var(--gold)]" />
-                <div className="text-left">
-                  <p className="text-2xl font-bold">{new Set(jobs.map(j => j.country).filter(Boolean)).size}</p>
-                  <p className="text-xs text-muted-foreground">Countries</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-center space-x-2">
-                <Building2 className="h-5 w-5 text-[var(--terracotta)]" />
-                <div className="text-left">
-                  <p className="text-2xl font-bold">{new Set(jobs.map(j => j.company)).size}</p>
-                  <p className="text-xs text-muted-foreground">Companies</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-center space-x-2">
-                <Users2 className="h-5 w-5 text-purple-600" />
-                <div className="text-left">
-                  <p className="text-2xl font-bold">{jobs.filter(j => j.is_diaspora_friendly).length}</p>
-                  <p className="text-xs text-muted-foreground">Diaspora Friendly</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        )}
-      </div>
+    <div className="mx-auto max-w-7xl px-6 py-8">
+      <PageHeader
+        title="Jobs"
+        description="Roles with employers who understand the diaspora, including visa sponsorship."
+        facts={
+          jobs.length > 0
+            ? [
+                `${jobs.length} open`,
+                `${new Set(jobs.map((j) => j.company)).size} employers`,
+                `${jobs.filter((j) => j.visa_sponsorship).length} with visa sponsorship`,
+              ]
+            : []
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filters Sidebar */}
@@ -265,7 +215,7 @@ export default function JobsPage() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
-                    placeholder="Job title or company..."
+                    placeholder="Job title or company"
                     className="pl-10"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -277,12 +227,12 @@ export default function JobsPage() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Location</label>
                 <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <MapPin className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All Countries" />
+                    <SelectValue placeholder="All countries" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Countries</SelectItem>
+                    <SelectItem value="all">All countries</SelectItem>
                     {countries.map((country) => (
                       <SelectItem key={country} value={country.toLowerCase()}>
                         {country}
@@ -292,73 +242,73 @@ export default function JobsPage() {
                 </Select>
               </div>
 
-              {/* Job Type */}
+              {/* Job type */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Job Type</label>
+                <label className="text-sm font-medium">Job type</label>
                 <Select value={selectedJobType} onValueChange={setSelectedJobType}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <Briefcase className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All Types" />
+                    <SelectValue placeholder="All types" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="all">All types</SelectItem>
                     {jobTypes.map((type) => (
                       <SelectItem key={type} value={type}>
-                        {type.replace('-', ' ').toUpperCase()}
+                        {sentenceCase(type)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              {/* Work Type */}
+              {/* Work type */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Work Type</label>
+                <label className="text-sm font-medium">Work type</label>
                 <Select value={selectedWorkType} onValueChange={setSelectedWorkType}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="All Work Types" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="All work types" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Work Types</SelectItem>
+                    <SelectItem value="all">All work types</SelectItem>
                     {workTypes.map((type) => (
                       <SelectItem key={type} value={type}>
-                        {type.replace('-', ' ').toUpperCase()}
+                        {sentenceCase(type)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              {/* Experience Level */}
+              {/* Experience level */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Experience Level</label>
+                <label className="text-sm font-medium">Experience level</label>
                 <Select value={selectedExperience} onValueChange={setSelectedExperience}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="All Levels" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="All levels" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Levels</SelectItem>
+                    <SelectItem value="all">All levels</SelectItem>
                     {experienceLevels.map((level) => (
                       <SelectItem key={level} value={level}>
-                        {level === 'entry' ? 'Entry Level' : 
-                         level === 'mid' ? 'Mid Level' : 
-                         level === 'senior' ? 'Senior Level' : 'Executive'}
+                        {level === 'entry' ? 'Entry level' : 
+                         level === 'mid' ? 'Mid level' : 
+                         level === 'senior' ? 'Senior level' : 'Executive'}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              {/* Salary Range */}
+              {/* Salary range */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Salary Range</label>
+                <label className="text-sm font-medium">Salary range</label>
                 <Select value={salaryRange} onValueChange={setSalaryRange}>
-                  <SelectTrigger>
-                    <DollarSign className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All Salaries" />
+                  <SelectTrigger className="w-full">
+                    <Banknote className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="All salaries" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Salaries</SelectItem>
+                    <SelectItem value="all">All salaries</SelectItem>
                     {salaryRanges.map((range) => (
                       <SelectItem key={range.value} value={range.value}>
                         {range.label}
@@ -368,7 +318,7 @@ export default function JobsPage() {
                 </Select>
               </div>
 
-              {/* Diaspora Friendly */}
+              {/* Diaspora friendly */}
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="diaspora-friendly"
@@ -376,15 +326,15 @@ export default function JobsPage() {
                   onCheckedChange={(checked) => setDiasporaFriendlyOnly(checked === true)}
                 />
                 <label htmlFor="diaspora-friendly" className="text-sm font-medium">
-                  Diaspora Friendly Only
+                  Diaspora friendly only
                 </label>
               </div>
 
               {/* Post Job Button */}
-              <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+              <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
                 <Link href="/jobs/post">
                   <Plus className="h-4 w-4 mr-2" />
-                  Post a Job
+                  Post a job
                 </Link>
               </Button>
               {user && (
@@ -401,11 +351,8 @@ export default function JobsPage() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-xl font-semibold text-foreground">
-                {filteredJobs.length} Jobs Found
+                {filteredJobs.length} {filteredJobs.length === 1 ? 'job' : 'jobs'}
               </h2>
-              <p className="text-muted-foreground text-sm">
-                Showing opportunities for the diaspora community
-              </p>
             </div>
             
             {/* Sort Options */}
@@ -414,10 +361,10 @@ export default function JobsPage() {
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="recent">Most Recent</SelectItem>
-                <SelectItem value="relevant">Most Relevant</SelectItem>
-                <SelectItem value="salary-high">Highest Salary</SelectItem>
-                <SelectItem value="applications">Most Applied</SelectItem>
+                <SelectItem value="recent">Most recent</SelectItem>
+                <SelectItem value="relevant">Most relevant</SelectItem>
+                <SelectItem value="salary-high">Highest salary</SelectItem>
+                <SelectItem value="applications">Most applied</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -427,26 +374,11 @@ export default function JobsPage() {
               filteredJobs.map((job) => (
                 <div key={job.id}>
                   <JobCard job={job} />
-                  <div className="flex items-center gap-2 mt-2 ml-4 flex-wrap">
-                    {isJobFeatured(job) && (
-                      <Badge className="bg-[var(--terracotta)] text-white">
-                        ★ Featured
-                      </Badge>
-                    )}
-                    {job.is_diaspora_friendly && (
-                      <Badge variant="secondary" className="bg-[var(--terracotta)]/10 text-[var(--terracotta)] border-[var(--terracotta)]/20">
-                        🌍 Diaspora Friendly
-                      </Badge>
-                    )}
-                    {job.visa_sponsorship && (
-                      <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-200">
-                        ✈️ Visa Sponsorship
-                      </Badge>
-                    )}
-                    {user && job.posted_by === user.id && (
+                  {user && job.posted_by === user.id && (
+                    <div className="mt-2">
                       <PromoteButton kind="job" id={job.id} title={job.title} featuredUntil={job.featured_until} />
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               ))
             ) : (
@@ -468,7 +400,7 @@ export default function JobsPage() {
                     setSalaryRange('all')
                     setDiasporaFriendlyOnly(false)
                   }}>
-                    Clear Filters
+                    Clear filters
                   </Button>
                 </CardContent>
               </Card>

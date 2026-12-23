@@ -37,10 +37,10 @@ export default function PostsPage() {
     <div className="container mx-auto px-4 py-8 max-w-3xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Community feed</h1>
+          <h1 className="text-display text-3xl text-[var(--clay)]">Community feed</h1>
           <p className="text-[var(--clay-600)]">Updates, questions, and stories from the diaspora.</p>
         </div>
-        <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+        <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
           <Link href="/posts/new">
             <Plus className="h-4 w-4 mr-2" />
             New post
@@ -58,7 +58,7 @@ export default function PostsPage() {
             <p className="text-[var(--clay-600)] mb-4">
               No posts yet. Be the first to share something with the community.
             </p>
-            <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+            <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
               <Link href="/posts/new">Create a post</Link>
             </Button>
           </CardContent>

@@ -43,10 +43,10 @@ export function ForumTopicList({
   return (
     <div className="space-y-4">
       {dbTopics.map((topic) => (
-        <Card key={topic.id} className="hover:shadow-md transition-shadow">
+        <Card key={topic.id} className="transition-colors hover:border-[var(--clay-300)]">
           <CardContent className="p-4">
             <Link href={`/forums/${categorySlug}/${forumSlug}/${topic.slug}`} passHref>
-              <h2 className="text-xl font-semibold text-[var(--terracotta)] hover:text-[var(--terracotta-light)] dark:text-[var(--terracotta-light)] dark:hover:text-[var(--clay-200)] cursor-pointer">
+              <h2 className="text-xl font-semibold text-[var(--terracotta)] hover:text-[var(--terracotta-dark)] dark:text-[var(--terracotta-light)] dark:hover:text-[var(--clay-200)] cursor-pointer">
                 {topic.title}
               </h2>
             </Link>

@@ -32,7 +32,7 @@ export function ForumReplyForm({ topicId, categorySlug, forumSlug }: ForumReplyF
       toast.error(error.message || 'Could not post reply. Are you logged in?')
       return
     }
-    toast.success('Reply posted!')
+    toast.success('Reply posted')
     setContent('')
     router.refresh()
   }
@@ -54,7 +54,7 @@ export function ForumReplyForm({ topicId, categorySlug, forumSlug }: ForumReplyF
           <Button
             type="submit"
             disabled={submitting}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
           >
             {submitting ? 'Posting...' : 'Post Reply'}
           </Button>

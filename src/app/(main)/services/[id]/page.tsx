@@ -63,8 +63,8 @@ export default function ServiceDetailPage() {
 
   if (!service) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-display text-2xl font-bold text-[var(--clay)]">Service not found</h1>
+      <div className="mx-auto max-w-7xl px-6 py-16 text-center space-y-4">
+        <h1 className="text-display text-2xl text-[var(--clay)]">Service not found</h1>
         <p className="text-[var(--clay-500)]">It may have been removed or paused by the provider.</p>
         <Button asChild>
           <Link href="/services">Browse services</Link>
@@ -105,7 +105,7 @@ export default function ServiceDetailPage() {
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-3 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-display text-2xl md:text-3xl font-bold text-[var(--clay)] break-words">
+                    <h1 className="text-display text-2xl md:text-3xl text-[var(--clay)] break-words">
                       {service.service_name}
                     </h1>
                     {service.is_verified && <Verified className="h-5 w-5 text-[var(--terracotta)]" />}
@@ -160,7 +160,7 @@ export default function ServiceDetailPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {service.contact_phone && (
-                <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+                <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
                   <a href={`tel:${service.contact_phone}`}>
                     <Phone className="h-4 w-4 mr-2" />
                     Call {service.contact_phone}

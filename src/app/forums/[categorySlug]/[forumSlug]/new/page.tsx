@@ -49,7 +49,7 @@ export default function NewTopicPage() {
 
   if (!category || !forum) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-6 py-8">
         <p className="text-[var(--clay-600)]">Forum not found.</p>
         <Link href="/forums" className="text-[var(--terracotta)] hover:underline">
           Back to forums
@@ -87,7 +87,7 @@ export default function NewTopicPage() {
       toast.error(error?.message || 'Could not create topic. Are you logged in?')
       return
     }
-    toast.success('Topic created!')
+    toast.success('Topic created')
     router.push(`/forums/${categorySlug}/${forumSlug}/${data.slug}`)
   }
 
@@ -101,7 +101,7 @@ export default function NewTopicPage() {
         Back to {forum.name}
       </Link>
 
-      <h1 className="text-display text-3xl font-bold text-[var(--clay)] mb-2">
+      <h1 className="text-display text-3xl text-[var(--clay)] mb-2">
         Create a new topic
       </h1>
       <p className="text-[var(--clay-600)] mb-8">
@@ -145,7 +145,7 @@ export default function NewTopicPage() {
           <Button
             type="submit"
             disabled={submitting}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
           >
             {submitting ? 'Creating...' : 'Create topic'}
           </Button>

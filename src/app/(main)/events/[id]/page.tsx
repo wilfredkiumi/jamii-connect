@@ -27,6 +27,8 @@ import { loadViewer, useViewer } from '@/hooks/use-viewer'
 import type { EventWithOrganizer as Event } from '@/types/database'
 import { getEvent, createCheckoutSession, attendEvent, leaveEvent } from '@/lib/api/client'
 import { PAID_TICKETS_ENABLED } from '@/lib/features'
+import { CountryFlag } from '@/components/ui/country-flag'
+import { sentenceCase } from '@/lib/utils'
 
 const organizerName = (e: Event) => e.organizer.full_name ?? 'Community member'
 
@@ -107,7 +109,7 @@ export default function EventDetailPage() {
     }
     setIsAttending(data.attending)
     setAttendeesCount(data.current_attendees)
-    toast.success(data.attending ? 'RSVP confirmed! See you there!' : 'RSVP cancelled')
+    toast.success(data.attending ? 'RSVP confirmed. See you there' : 'RSVP cancelled')
   }
 
   const handleShare = async () => {
@@ -173,39 +175,19 @@ export default function EventDetailPage() {
     const endDate = event.end_date ? new Date(event.end_date) : startDate
 
     if (isBefore(now, startDate)) {
-      return { status: 'upcoming', color: 'bg-green-100 text-green-800' }
+      return { status: 'upcoming', color: 'bg-white text-[var(--forest)]' }
     } else if (isAfter(now, endDate)) {
       return { status: 'past', color: 'bg-[var(--clay-100)] text-[var(--clay-800)]' }
     } else {
-      return { status: 'ongoing', color: 'bg-red-100 text-red-800' }
+      return { status: 'ongoing', color: 'bg-white text-[var(--terracotta)]' }
     }
   }
 
-  const getEventTypeColor = (type: string) => {
-    const colors = {
-      'conference': 'bg-blue-100 text-blue-800',
-      'workshop': 'bg-green-100 text-green-800',
-      'networking': 'bg-purple-100 text-purple-800',
-      'cultural': 'bg-orange-100 text-orange-800',
-      'business': 'bg-indigo-100 text-indigo-800',
-      'social': 'bg-pink-100 text-pink-800',
-    }
-    return colors[type as keyof typeof colors] || 'bg-[var(--clay-100)] text-[var(--clay-800)]'
-  }
 
-  const getCountryFlag = (country: string) => {
-    const countryFlags: { [key: string]: string } = {
-      'Nigeria': '🇳🇬', 'Ghana': '🇬🇭', 'Kenya': '🇰🇪', 'South Africa': '🇿🇦',
-      'Ethiopia': '🇪🇹', 'Jamaica': '🇯🇲', 'Trinidad and Tobago': '🇹🇹',
-      'Barbados': '🇧🇧', 'Haiti': '🇭🇹', 'United States': '🇺🇸',
-      'United Kingdom': '🇬🇧', 'Canada': '🇨🇦', 'France': '🇫🇷', 'Germany': '🇩🇪',
-    }
-    return countryFlags[country] || '🌍'
-  }
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-6 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-[var(--clay-200)] rounded w-1/3"></div>
           <div className="h-96 bg-[var(--clay-200)] rounded"></div>
@@ -216,11 +198,11 @@ export default function EventDetailPage() {
 
   if (!event) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-4">Event not found</h1>
+      <div className="mx-auto max-w-7xl px-6 py-8 text-center">
+        <h1 className="text-display text-2xl text-[var(--clay)] mb-4">Event not found</h1>
         <p className="text-[var(--clay-500)] mb-6">The event you&apos;re looking for doesn&apos;t exist or has been removed.</p>
         <Button asChild>
-          <Link href="/events">Browse All Events</Link>
+          <Link href="/events">Browse all events</Link>
         </Button>
       </div>
     )
@@ -235,7 +217,7 @@ export default function EventDetailPage() {
       {/* Back Button */}
       <Button variant="ghost" className="mb-6" onClick={() => router.back()}>
         <ArrowLeft className="h-4 w-4 mr-2" />
-        Back to Events
+        Back to events
       </Button>
 
       {viewer && viewer.id === event.created_by && (
@@ -266,11 +248,11 @@ export default function EventDetailPage() {
                 />
                 <div className="absolute top-4 left-4">
                   <Badge className={eventStatus.color}>
-                    {eventStatus.status.toUpperCase()}
+                    {sentenceCase(eventStatus.status)}
                   </Badge>
                 </div>
                 <div className="absolute top-4 right-4">
-                  <Badge className={event.is_free ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}>
+                  <Badge className={'bg-white text-[var(--clay)]'}>
                     {formatPrice()}
                   </Badge>
                 </div>
@@ -278,11 +260,11 @@ export default function EventDetailPage() {
             )}
             <CardHeader>
               <div className="space-y-4">
-                <h1 className="text-display text-3xl font-bold text-[var(--clay)]">{event.title}</h1>
+                <h1 className="text-display text-3xl text-[var(--clay)]">{event.title}</h1>
                 
                 <div className="flex flex-wrap gap-2">
-                  <Badge className={getEventTypeColor(event.event_type)}>
-                    {event.event_type.toUpperCase()}
+                  <Badge variant="secondary">
+                    {sentenceCase(event.event_type)}
                   </Badge>
                   {event.is_virtual && (
                     <Badge variant="outline" className="flex items-center gap-1">
@@ -313,7 +295,7 @@ export default function EventDetailPage() {
 
                   {!event.is_virtual && event.location && (
                     <div className="flex items-center space-x-2">
-                      {event.country && <span>{getCountryFlag(event.country)}</span>}
+                      {event.country && <CountryFlag country={event.country} />}
                       <MapPin className="h-5 w-5" />
                       <span>{event.location}{event.country && `, ${event.country}`}</span>
                     </div>
@@ -334,7 +316,7 @@ export default function EventDetailPage() {
           {/* Event Description */}
           <Card>
             <CardHeader>
-              <CardTitle>About This Event</CardTitle>
+              <CardTitle>About this event</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="prose prose-neutral max-w-none">
@@ -375,11 +357,11 @@ export default function EventDetailPage() {
           {/* RSVP Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Join This Event</CardTitle>
+              <CardTitle>Join this event</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center">
-                <div className="text-3xl font-bold text-[var(--terracotta)] mb-1">
+                <div className="text-3xl font-semibold text-[var(--terracotta)] mb-1">
                   {formatPrice()}
                 </div>
                 {!event.is_free && (
@@ -412,22 +394,22 @@ export default function EventDetailPage() {
                     <Button
                       onClick={handleRegister}
                       disabled={rsvpBusy}
-                      className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                      className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
                     >
                       {event.registration_url ? 'Register Now' : (isAttending ? 'Going' : 'RSVP')}
                     </Button>
                   ) : PAID_TICKETS_ENABLED ? (
                     <Button
                       onClick={handleBuyTickets}
-                      className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                      className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
                     >
-                      Buy Tickets — {formatPrice()}
+                      Buy tickets — {formatPrice()}
                     </Button>
                   ) : event.registration_url ? (
                     <>
                       <Button
                         onClick={() => window.open(event.registration_url!, '_blank', 'noopener')}
-                        className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                        className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
                       >
                         Book with organiser — {formatPrice()}
                       </Button>
@@ -473,7 +455,7 @@ export default function EventDetailPage() {
           {/* Organizer */}
           <Card>
             <CardHeader>
-              <CardTitle>Organized by</CardTitle>
+              <CardTitle>Organised by</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center space-x-3">
@@ -493,19 +475,19 @@ export default function EventDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Event Details */}
+          {/* Event details */}
           <Card>
             <CardHeader>
-              <CardTitle>Event Details</CardTitle>
+              <CardTitle>Event details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-[var(--clay-500)]">Event Type:</span>
+                <span className="text-[var(--clay-500)]">Event type:</span>
                 <span className="font-medium capitalize">{event.event_type}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--clay-500)]">Format:</span>
-                <span className="font-medium">{event.is_virtual ? 'Virtual' : 'In-Person'}</span>
+                <span className="font-medium">{event.is_virtual ? 'Virtual' : 'In person'}</span>
               </div>
               {event.max_attendees && (
                 <div className="flex justify-between">

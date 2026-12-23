@@ -117,7 +117,7 @@ export default function InviteCard() {
   }
 
   return (
-    <Card className="border-[var(--clay-200)] bg-gradient-to-br from-[var(--clay-50)] to-white">
+    <Card className="border-[var(--clay-200)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-[var(--clay)]">
           <Users className="h-5 w-5 text-[var(--terracotta)]" />
@@ -126,8 +126,8 @@ export default function InviteCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups —
-          everyone who joins through it is credited to you.
+          Join Jamii grows through invitations. Share your link with friends, family, and WhatsApp groups.
+          Everyone who joins through it is credited to you.
         </p>
 
         {activeCode ? (
@@ -187,7 +187,7 @@ export default function InviteCard() {
                 <Button
                   type="submit"
                   disabled={sending || !email.trim()}
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
                 >
                   {sending ? 'Sending…' : 'Send'}
                 </Button>
@@ -221,7 +221,7 @@ export default function InviteCard() {
             )}
           </>
         ) : (
-          <Button onClick={ensureInvite} disabled={creating} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+          <Button onClick={ensureInvite} disabled={creating} className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
             {creating ? 'Creating…' : 'Create my invite link'}
           </Button>
         )}

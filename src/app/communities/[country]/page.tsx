@@ -1,14 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import {
-  Users,
-  Calendar,
-  Briefcase,
-  Sparkles,
-  ArrowRight,
-} from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { CountryFlag } from '@/components/ui/country-flag'
 import { communities, getCommunityBySlug } from '@/lib/communities-data'
 
 export const dynamic = 'force-dynamic'
@@ -40,28 +34,24 @@ export default async function CommunityPage({
 
   const tiles = [
     {
-      icon: Users,
       title: 'Members',
       body: `Find ${community.name} diaspora members around the world.`,
       href: `/search?country=${encodeURIComponent(heritageQuery)}`,
       cta: 'Browse members',
     },
     {
-      icon: Calendar,
       title: 'Events',
-      body: `Cultural, networking, and social events from the ${community.name} community.`,
+      body: `Cultural, networking and social events from the ${community.name} community.`,
       href: `/events?country=${encodeURIComponent(heritageQuery)}`,
       cta: 'See events',
     },
     {
-      icon: Briefcase,
       title: 'Jobs',
-      body: `Diaspora-friendly roles and opportunities.`,
+      body: 'Roles with employers who value international experience.',
       href: `/jobs?country=${encodeURIComponent(heritageQuery)}`,
       cta: 'View jobs',
     },
     {
-      icon: Sparkles,
       title: 'Services',
       body: `Professional services offered by ${community.name} diaspora members.`,
       href: `/services?country=${encodeURIComponent(heritageQuery)}`,
@@ -70,50 +60,44 @@ export default async function CommunityPage({
   ]
 
   return (
-    <div className="container mx-auto px-4 py-12 max-w-5xl">
-      <section className="mb-10">
-        <Link
-          href="/communities"
-          className="text-sm text-[var(--clay-500)] hover:text-[var(--terracotta)]"
-        >
-          ← All communities
-        </Link>
-        <div className="flex items-center gap-4 mt-4">
-          <span className="text-5xl">{community.flag}</span>
-          <div>
-            <h1 className="text-display text-3xl md:text-4xl font-bold text-[var(--clay)]">
-              {community.name} diaspora
-            </h1>
-          </div>
-        </div>
-        <p className="text-lg text-[var(--clay-600)] mt-4 max-w-2xl">{community.blurb}</p>
-        <div className="flex flex-wrap gap-3 mt-6">
-          <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+    <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
+      <Link
+        href="/communities"
+        className="inline-flex items-center gap-2 text-sm text-[var(--clay-500)] transition-colors hover:text-[var(--terracotta)]"
+      >
+        <ArrowLeft className="size-4" /> All communities
+      </Link>
+
+      <section className="mb-12 mt-6 max-w-3xl">
+        <h1 className="text-display flex items-center gap-4 text-4xl text-[var(--clay)] sm:text-5xl">
+          <CountryFlag country={community.heritage[0]} className="h-6 w-9 rounded-[4px] sm:h-8 sm:w-12" />
+          {community.name} diaspora
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-[var(--clay-600)]">{community.blurb}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild size="lg">
             <Link href="/signup">Join this community</Link>
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild size="lg" variant="outline">
             <Link href="/connections">Connect with members</Link>
           </Button>
         </div>
       </section>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <ul className="grid gap-x-8 sm:grid-cols-2">
         {tiles.map((t) => (
-          <Card key={t.title}>
-            <CardContent className="p-6">
-              <t.icon className="h-8 w-8 text-[var(--terracotta)] mb-3" />
-              <h2 className="text-lg font-semibold text-[var(--clay)] mb-2">{t.title}</h2>
-              <p className="text-sm text-[var(--clay-600)] mb-4">{t.body}</p>
-              <Button asChild variant="outline" size="sm">
-                <Link href={t.href}>
-                  {t.cta}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <li key={t.title} className="border-t border-[var(--clay-200)] py-6">
+            <h2 className="text-display text-2xl text-[var(--clay)]">{t.title}</h2>
+            <p className="mt-2 text-[var(--clay-600)]">{t.body}</p>
+            <Link
+              href={t.href}
+              className="mt-4 inline-block font-medium text-[var(--terracotta)] transition-colors hover:text-[var(--terracotta-dark)]"
+            >
+              {t.cta}
+            </Link>
+          </li>
         ))}
-      </section>
+      </ul>
     </div>
   )
 }

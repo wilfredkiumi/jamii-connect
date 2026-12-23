@@ -24,6 +24,7 @@ import { PhotoGrid } from '@/components/features/PhotoGrid'
 import { likePost, unlikePost } from '@/lib/api/client'
 import type { PostWithAuthor as Post } from '@/types/database'
 import BusinessBadge from '@/components/features/BusinessBadge'
+import { CountryFlag } from '@/components/ui/country-flag'
 
 interface PostCardProps {
   post: Post
@@ -92,25 +93,6 @@ export default function PostCard({ post, onLike, onBookmark, onShare }: PostCard
     return post.author.country || post.author.location || 'Diaspora'
   }
 
-  const getCountryFlag = (country: string) => {
-    const countryFlags: { [key: string]: string } = {
-      'Nigeria': '🇳🇬',
-      'Ghana': '🇬🇭',
-      'Kenya': '🇰🇪',
-      'South Africa': '🇿🇦',
-      'Ethiopia': '🇪🇹',
-      'Jamaica': '🇯🇲',
-      'Trinidad and Tobago': '🇹🇹',
-      'Barbados': '🇧🇧',
-      'Haiti': '🇭🇹',
-      'United States': '🇺🇸',
-      'United Kingdom': '🇬🇧',
-      'Canada': '🇨🇦',
-      'France': '🇫🇷',
-      'Germany': '🇩🇪',
-    }
-    return countryFlags[country] || '🌍'
-  }
 
   if (removed) return null
 
@@ -134,7 +116,7 @@ export default function PostCard({ post, onLike, onBookmark, onShare }: PostCard
                 </h3>
               </Link>
               <div className="flex items-center space-x-2 text-sm text-[var(--clay-500)]">
-                <span>{getCountryFlag(post.author.country || '')}</span>
+                <CountryFlag country={post.author.country} />
                 <span>{getLocationDisplay()}</span>
                 <span>•</span>
                 <span>{formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}</span>

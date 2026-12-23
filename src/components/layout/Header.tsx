@@ -187,7 +187,7 @@ export function Header() {
               <Button variant="ghost" size="sm" className="text-[var(--clay-600)] hidden sm:inline-flex" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white h-8 px-4 text-sm" asChild>
+              <Button size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white h-9 px-4 text-sm" asChild>
                 <Link href="/signup">Join</Link>
               </Button>
             </div>

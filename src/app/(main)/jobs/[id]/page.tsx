@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   MapPin,
   Clock,
-  DollarSign,
+  Banknote,
   Building2,
   Users,
 
@@ -30,6 +30,8 @@ import { useViewer } from '@/hooks/use-viewer'
 import type { JobWithPoster as Job } from '@/types/database'
 import { getJob } from '@/lib/api/client'
 import BusinessBadge from '@/components/features/BusinessBadge'
+import { CountryFlag } from '@/components/ui/country-flag'
+import { sentenceCase } from '@/lib/utils'
 // import JobApplicationForm from '@/components/features/JobApplicationForm'
 
 const posterName = (j: Job) => j.poster.full_name ?? 'Community member'
@@ -123,49 +125,22 @@ export default function JobDetailPage() {
     }
   }
 
-  const getJobTypeColor = (type: string) => {
-    const colors = {
-      'full-time': 'bg-green-100 text-green-800',
-      'part-time': 'bg-blue-100 text-blue-800',
-      'contract': 'bg-purple-100 text-purple-800',
-      'freelance': 'bg-orange-100 text-orange-800',
-      'internship': 'bg-yellow-100 text-yellow-800',
-    }
-    return colors[type as keyof typeof colors] || 'bg-[var(--clay-100)] text-[var(--clay-800)]'
-  }
 
-  const getWorkTypeColor = (type: string) => {
-    const colors = {
-      'remote': 'bg-emerald-100 text-emerald-800',
-      'hybrid': 'bg-indigo-100 text-indigo-800',
-      'on-site': 'bg-slate-100 text-slate-800',
-    }
-    return colors[type as keyof typeof colors] || 'bg-[var(--clay-100)] text-[var(--clay-800)]'
-  }
 
   const getExperienceLevel = (level: string) => {
     const levels = {
-      'entry': 'Entry Level',
-      'mid': 'Mid Level',
-      'senior': 'Senior Level',
+      'entry': 'Entry level',
+      'mid': 'Mid level',
+      'senior': 'Senior level',
       'executive': 'Executive',
     }
     return levels[level as keyof typeof levels] || level
   }
 
-  const getCountryFlag = (country: string) => {
-    const countryFlags: { [key: string]: string } = {
-      'Nigeria': '🇳🇬', 'Ghana': '🇬🇭', 'Kenya': '🇰🇪', 'South Africa': '🇿🇦',
-      'Ethiopia': '🇪🇹', 'Jamaica': '🇯🇲', 'Trinidad and Tobago': '🇹🇹',
-      'Barbados': '🇧🇧', 'Haiti': '🇭🇹', 'United States': '🇺🇸',
-      'United Kingdom': '🇬🇧', 'Canada': '🇨🇦', 'France': '🇫🇷', 'Germany': '🇩🇪',
-    }
-    return countryFlags[country] || '🌍'
-  }
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-6 py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-[var(--clay-200)] rounded w-1/3"></div>
           <div className="h-96 bg-[var(--clay-200)] rounded"></div>
@@ -176,11 +151,11 @@ export default function JobDetailPage() {
 
   if (!job) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-4">Job not found</h1>
+      <div className="mx-auto max-w-7xl px-6 py-8 text-center">
+        <h1 className="text-display text-2xl text-[var(--clay)] mb-4">Job not found</h1>
         <p className="text-[var(--clay-500)] mb-6">The job you&apos;re looking for doesn&apos;t exist or has been removed.</p>
         <Button asChild>
-          <Link href="/jobs">Browse All Jobs</Link>
+          <Link href="/jobs">Browse all jobs</Link>
         </Button>
       </div>
     )
@@ -191,7 +166,7 @@ export default function JobDetailPage() {
       {/* Back Button */}
       <Button variant="ghost" className="mb-6" onClick={() => router.back()}>
         <ArrowLeft className="h-4 w-4 mr-2" />
-        Back to Jobs
+        Back to jobs
       </Button>
 
       {viewer && viewer.id === job.posted_by && (
@@ -222,7 +197,7 @@ export default function JobDetailPage() {
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-2">{job.title}</h1>
+                    <h1 className="text-display text-2xl text-[var(--clay)] mb-2">{job.title}</h1>
                     <div className="flex items-center space-x-2 mb-2">
                       <Building2 className="h-5 w-5 text-[var(--clay-500)]" />
                       <span className="text-lg font-medium text-[var(--clay-600)]">{job.company}</span>
@@ -234,23 +209,23 @@ export default function JobDetailPage() {
                       )}
                     </div>
                     <div className="flex items-center space-x-2 mb-4">
-                      <span>{getCountryFlag(job.country)}</span>
+                      <CountryFlag country={job.country} />
                       <MapPin className="h-4 w-4 text-[var(--clay-500)]" />
                       <span className="text-[var(--clay-500)]">{job.location}, {job.country}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Badge className={getJobTypeColor(job.job_type)}>
-                        {job.job_type.replace('-', ' ').toUpperCase()}
+                      <Badge variant="secondary">
+                        {sentenceCase(job.job_type)}
                       </Badge>
-                      <Badge className={getWorkTypeColor(job.work_type)}>
-                        {job.work_type.replace('-', ' ').toUpperCase()}
+                      <Badge variant="secondary">
+                        {sentenceCase(job.work_type)}
                       </Badge>
                       <Badge variant="outline">
                         {getExperienceLevel(job.experience_level)}
                       </Badge>
                       {job.is_diaspora_friendly && (
                         <Badge className="bg-[var(--terracotta)] text-white">
-                          Diaspora Friendly
+                          Diaspora friendly
                         </Badge>
                       )}
                     </div>
@@ -260,10 +235,10 @@ export default function JobDetailPage() {
             </CardHeader>
           </Card>
 
-          {/* Job Description */}
+          {/* Job description */}
           <Card>
             <CardHeader>
-              <CardTitle>Job Description</CardTitle>
+              <CardTitle>Job description</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="prose prose-neutral max-w-none">
@@ -297,7 +272,7 @@ export default function JobDetailPage() {
           {job.benefits && job.benefits.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Benefits & Perks</CardTitle>
+                <CardTitle>Benefits & perks</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
@@ -315,7 +290,7 @@ export default function JobDetailPage() {
           {/* Skills */}
           <Card>
             <CardHeader>
-              <CardTitle>Required Skills</CardTitle>
+              <CardTitle>Required skills</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
@@ -339,7 +314,7 @@ export default function JobDetailPage() {
             <CardContent className="space-y-4">
               {formatSalary() && (
                 <div className="flex items-center space-x-2">
-                  <DollarSign className="h-5 w-5 text-[var(--clay-500)]" />
+                  <Banknote className="h-5 w-5 text-[var(--clay-500)]" />
                   <span className="font-medium text-[var(--clay)]">{formatSalary()}</span>
                 </div>
               )}
@@ -358,8 +333,8 @@ export default function JobDetailPage() {
 
               {job.expires_at && (
                 <div className="flex items-center space-x-2">
-                  <AlertCircle className="h-5 w-5 text-orange-500" />
-                  <span className="text-orange-600 text-sm">
+                  <AlertCircle className="h-5 w-5 text-[var(--clay-500)]" />
+                  <span className="text-[var(--clay-600)] text-sm">
                     Expires {formatDistanceToNow(new Date(job.expires_at), { addSuffix: true })}
                   </span>
                 </div>
@@ -369,7 +344,7 @@ export default function JobDetailPage() {
 
               <div className="space-y-2">
                 {applyHref ? (
-                  <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+                  <Button asChild className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
                     <a
                       href={applyHref}
                       {...(job.application_url ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -444,7 +419,7 @@ export default function JobDetailPage() {
               )}
               {job.company_size && (
                 <div>
-                  <span className="text-sm font-medium">Company Size:</span>
+                  <span className="text-sm font-medium">Company size:</span>
                   <span className="text-sm text-[var(--clay-500)] ml-2">{job.company_size}</span>
                 </div>
               )}

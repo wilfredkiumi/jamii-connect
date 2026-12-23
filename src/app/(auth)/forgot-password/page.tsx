@@ -89,7 +89,7 @@ function ForgotPasswordForm() {
     <div className="min-h-screen flex items-center justify-center bg-[var(--clay-50)] p-6">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-display text-3xl font-bold text-[var(--clay)]">Reset your password</h1>
+          <h1 className="text-display text-3xl text-[var(--clay)]">Reset your password</h1>
           <p className="text-[var(--clay-600)]">
             {step === 'request'
               ? 'Enter your email and we will send you a reset code.'
@@ -112,7 +112,7 @@ function ForgotPasswordForm() {
             </div>
             <Button
               type="submit"
-              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
               disabled={isLoading}
             >
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -145,7 +145,7 @@ function ForgotPasswordForm() {
             </div>
             <Button
               type="submit"
-              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
               disabled={isLoading}
             >
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

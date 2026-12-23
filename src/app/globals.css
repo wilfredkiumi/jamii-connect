@@ -66,11 +66,16 @@
   /* Accents */
   --terracotta: #C2410C;
   --terracotta-light: #EA580C;
+  --terracotta-dark: #9A3412; /* hover on filled buttons: white text stays readable */
   --gold: #D97706;
   --gold-light: #F59E0B;
   --forest: #166534;
   --forest-light: #16A34A;
   --indigo: #3730A3;
+
+  /* One easing curve for every transition */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease);
 
   /* Functional */
   --background: var(--clay-50);
@@ -147,8 +152,11 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display), sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  /* Lucide draws at 2; 1.5 sits better beside DM Sans */
+  .lucide {
+    stroke-width: 1.5;
   }
 }
 
@@ -156,8 +164,8 @@
 @layer utilities {
   .text-display {
     font-family: var(--font-display), sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     line-height: 1.1;
   }
 
@@ -183,52 +191,16 @@
   }
 }
 
-/* Geometric kente-inspired pattern */
-.pattern-kente {
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 8px,
-      rgba(217, 119, 6, 0.04) 8px,
-      rgba(217, 119, 6, 0.04) 9px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      transparent,
-      transparent 8px,
-      rgba(194, 65, 12, 0.04) 8px,
-      rgba(194, 65, 12, 0.04) 9px
-    );
+/* The hero strands draw in once, left to right, from hometown to city */
+@keyframes strands-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
-/* Noise texture overlay */
-.texture-grain {
-  position: relative;
-}
-.texture-grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+.animate-strands-in {
+  animation: strands-in 0.9s var(--ease) both;
 }
 
-/* Stagger animation for lists */
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .animate-strands-in { animation: none; }
 }
-
-.animate-fade-up {
-  animation: fade-up 0.5s ease-out forwards;
-  opacity: 0;
-}
-
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.4s; }
-.stagger-5 { animation-delay: 0.5s; }
-.stagger-6 { animation-delay: 0.6s; }

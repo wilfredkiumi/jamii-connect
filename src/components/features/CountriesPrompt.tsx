@@ -60,7 +60,7 @@ export function CountriesPrompt({ profile, onSaved }: { profile: Profile; onSave
           <Button
             onClick={save}
             disabled={saving || (!country && !heritage) || (country === (profile.country ?? '') && heritage === (profile.heritage_countries?.[0] ?? ''))}
-            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+            className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
           >
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Save

@@ -54,9 +54,9 @@ function FeaturedBadge({ until }: { until: string | null }) {
 function StatusBadge({ tone, children }: { tone: 'live' | 'off' | 'past'; children: ReactNode }) {
   const cls =
     tone === 'live'
-      ? 'bg-emerald-100 text-emerald-800'
+      ? 'bg-[var(--forest)]/10 text-[var(--forest)]'
       : tone === 'past'
-        ? 'bg-slate-100 text-slate-700'
+        ? 'bg-[var(--clay-100)] text-[var(--clay-600)]'
         : 'bg-amber-100 text-amber-800'
   return <Badge className={cls}>{children}</Badge>
 }
@@ -129,7 +129,7 @@ function EmptyState({ icon, text, cta, href }: { icon: ReactNode; text: string; 
       <CardContent className="space-y-4">
         <div className="mx-auto w-fit text-[var(--clay-500)]">{icon}</div>
         <p className="text-[var(--clay-600)]">{text}</p>
-        <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+        <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
           <Link href={href}>
             <Plus className="h-4 w-4 mr-1.5" />
             {cta}
@@ -332,7 +332,7 @@ export default function MyListingsPage() {
     <div className="container mx-auto px-4 py-8 max-w-5xl">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-display text-3xl font-bold text-[var(--clay)]">My listings</h1>
+          <h1 className="text-display text-3xl text-[var(--clay)]">My listings</h1>
           <p className="text-[var(--clay-600)] mt-1">
             Edit, close and promote the jobs, events and services you have posted.
           </p>

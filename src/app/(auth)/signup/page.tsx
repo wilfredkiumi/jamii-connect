@@ -17,6 +17,7 @@ import { DiasporaRulesNotice, ResidenceWarning } from '@/components/features/Dia
 import { applyPendingCountries, rememberSignupCountries, ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import { CountryPicker } from '@/components/features/CountryPicker'
 import { Loader2 } from 'lucide-react'
+import { StrandBand } from '@/components/brand/Strands'
 
 function SignUpForm() {
   const [email, setEmail] = useState('')
@@ -77,23 +78,21 @@ function SignUpForm() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left panel - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[var(--clay)] flex-col justify-center items-center p-12 text-white">
-        <div className="max-w-md space-y-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-<img src="/jamii-icon-512.png" alt="Join Jamii" className="w-20 h-20 rounded-2xl mb-8" />
-          <h1 className="text-display text-4xl font-bold text-white">
-            Karibu! Join the community
-          </h1>
-          <p className="text-[var(--clay-200)] text-lg leading-relaxed">
-            Become part of a vibrant network of African &amp; Caribbean diaspora communities.
-            Find events, connect with professionals, and stay rooted in your heritage.
-          </p>
-          <div className="pt-8 border-t border-[var(--clay-800)]">
-            <p className="text-[var(--clay-300)] text-sm italic">
-              &ldquo;Mtu ni watu&rdquo; &mdash; A person is people
+      <div className="hidden bg-[var(--clay)] text-white lg:flex lg:w-1/2 lg:flex-col">
+        <div className="flex flex-1 flex-col justify-center p-12 xl:p-20">
+          <div className="max-w-md">
+            <h1 className="text-display text-5xl text-white">Karibu, join the community</h1>
+            <p className="mt-6 text-lg leading-relaxed text-[var(--clay-300)]">
+              Find events, meet people in your field and stay rooted in your heritage, with African and Caribbean communities across the diaspora.
             </p>
           </div>
         </div>
+        <StrandBand />
+        <p className="p-12 text-[var(--clay-300)] xl:px-20">
+          <span className="font-medium text-white">Mtu ni watu</span>
+          <br />
+          A person is people
+        </p>
       </div>
 
       {/* Right panel - Form */}
@@ -106,11 +105,11 @@ function SignUpForm() {
           </div>
 
           <div className="space-y-2 text-center lg:text-left">
-            <h2 className="text-display text-3xl font-bold text-[var(--clay)]">
+            <h2 className="text-display text-3xl text-[var(--clay)]">
               Create your account
             </h2>
             <p className="text-[var(--clay-600)]">
-              Join the African &amp; Caribbean diaspora community
+              It’s free to join
             </p>
           </div>
 
@@ -118,7 +117,7 @@ function SignUpForm() {
             <DiasporaRulesNotice />
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="firstName" className="text-[var(--clay-800)]">First Name</Label>
+                <Label htmlFor="firstName" className="text-[var(--clay-800)]">First name</Label>
                 <Input
                   id="firstName"
                   type="text"
@@ -130,7 +129,7 @@ function SignUpForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lastName" className="text-[var(--clay-800)]">Last Name</Label>
+                <Label htmlFor="lastName" className="text-[var(--clay-800)]">Last name</Label>
                 <Input
                   id="lastName"
                   type="text"
@@ -203,7 +202,7 @@ function SignUpForm() {
             </div>
             <Button
               type="submit"
-              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+              className="w-full bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -212,7 +211,7 @@ function SignUpForm() {
                   Creating account...
                 </>
               ) : (
-                'Create Account'
+                'Create account'
               )}
             </Button>
           </form>
@@ -221,13 +220,13 @@ function SignUpForm() {
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-[var(--clay-200)]" />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[var(--clay-50)] px-2 text-[var(--clay-400)]">Or continue with</span>
+            <div className="relative flex justify-center text-sm">
+              <span className="bg-[var(--clay-50)] px-2 text-[var(--clay-500)]">Or continue with</span>
             </div>
           </div>
 
           <Button variant="outline" className="w-full border-[var(--clay-200)] text-[var(--clay-800)] hover:bg-[var(--clay-100)]" disabled>
-            Continue with Google (Coming Soon)
+            Continue with Google (coming soon)
           </Button>
 
           <p className="text-sm text-[var(--clay-600)] text-center">

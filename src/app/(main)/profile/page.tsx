@@ -35,7 +35,6 @@ import { AccountDataCard } from '@/components/features/AccountDataCard'
 import { ProfilePhoto } from '@/components/features/ProfilePhoto'
 import { PhotoGallery } from '@/components/features/PhotoGallery'
 import { getMember, getUserProfile, updateUserProfile } from '@/lib/api/client'
-import { getCountryFlag } from '@/lib/country-flag'
 import { GENDER_OPTIONS, genderLabel } from '@/lib/gender'
 import type { Gender } from '@/types/database'
 import { CountryPicker } from '@/components/features/CountryPicker'
@@ -43,6 +42,7 @@ import { ResidenceWarning } from '@/components/features/DiasporaNotice'
 import { useTrust } from '@/hooks/use-trust'
 import { ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
 import type { MemberProfile, Photo, ProfileWithStats as Profile } from '@/types/database'
+import { CountryFlag } from '@/components/ui/country-flag'
 
 // The schema stores a single nullable full_name and a heritage_countries array;
 // the UI presents a display name and a primary heritage country.
@@ -162,7 +162,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="mx-auto max-w-7xl px-6 py-8">
         <div className="animate-pulse space-y-6">
           <div className="flex items-center space-x-4">
             <div className="w-24 h-24 bg-[var(--clay-200)] rounded-full"></div>
@@ -179,8 +179,8 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <h1 className="text-display text-2xl font-bold text-foreground mb-4">Profile not found</h1>
+      <div className="mx-auto max-w-7xl px-6 py-8 text-center">
+        <h1 className="text-display text-2xl text-foreground mb-4">Profile not found</h1>
         <p className="text-muted-foreground">Please log in to view your profile.</p>
       </div>
     )
@@ -215,7 +215,7 @@ export default function ProfilePage() {
                       />
                     </div>
                   ) : (
-                    <h1 className="text-display text-3xl font-bold text-foreground">{displayName(profile)}</h1>
+                    <h1 className="text-display text-3xl text-foreground">{displayName(profile)}</h1>
                   )}
                   {profile.is_verified && (
                     <Shield className="h-6 w-6 text-[var(--terracotta)]" />
@@ -233,7 +233,7 @@ export default function ProfilePage() {
                 )}
                 {(profile.location || profile.country) && (
                   <div className="flex items-center space-x-2 text-muted-foreground mt-1">
-                    {profile.country && <span>{getCountryFlag(profile.country)}</span>}
+                    {profile.country && <CountryFlag country={profile.country} />}
                     <MapPin className="h-4 w-4" />
                     <span>{[profile.location, profile.country].filter(Boolean).join(', ')}</span>
                   </div>
@@ -242,7 +242,7 @@ export default function ProfilePage() {
                   <div className="flex items-center space-x-2 mt-2">
                     <span className="text-sm text-muted-foreground">From</span>
                     <span className="text-sm font-medium">
-                      {getCountryFlag(heritage(profile) ?? '')} {heritage(profile)}
+                      <CountryFlag country={heritage(profile)} /> {heritage(profile)}
                     </span>
                   </div>
                 )}
@@ -260,9 +260,9 @@ export default function ProfilePage() {
                 </Badge>
               )}
               {profile.is_seeking_mentorship && (
-                <Badge variant="outline" className="border-blue-500 text-[var(--terracotta)]">
+                <Badge variant="outline" >
                   <Target className="h-3 w-3 mr-1" />
-                  Seeking Mentorship
+                  Seeking mentorship
                 </Badge>
               )}
               {!editing && profile.is_public_profile && (
@@ -276,7 +276,7 @@ export default function ProfilePage() {
               <Button
                 onClick={editing ? handleCancel : () => setEditing(true)}
                 variant={editing ? "outline" : "default"}
-                className={editing ? "" : "bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"}
+                className={editing ? "" : "bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"}
               >
                 {editing ? (
                   <>
@@ -286,7 +286,7 @@ export default function ProfilePage() {
                 ) : (
                   <>
                     <Edit className="h-4 w-4 mr-2" />
-                    Edit Profile
+                    Edit profile
                   </>
                 )}
               </Button>
@@ -294,7 +294,7 @@ export default function ProfilePage() {
                 <Button
                   onClick={handleSave}
                   disabled={saving}
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
                 >
                   <Save className="h-4 w-4 mr-2" />
                   {saving ? 'Saving...' : 'Save'}
@@ -359,7 +359,7 @@ export default function ProfilePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Contact Information</CardTitle>
+              <CardTitle>Contact information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -467,7 +467,7 @@ export default function ProfilePage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Social Links</label>
+                <label className="text-sm font-medium">Social links</label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {editing ? (
                     <>
@@ -518,11 +518,11 @@ export default function ProfilePage() {
         <TabsContent value="experience" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Professional Experience</CardTitle>
+              <CardTitle>Professional experience</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-sm font-medium">Current Position</label>
+                <label className="text-sm font-medium">Current position</label>
                 {editing ? (
                   <Input
                     value={editedProfile.profession || ''}
@@ -653,20 +653,20 @@ export default function ProfilePage() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Available as Mentor</h3>
+                  <h3 className="font-medium">Available as mentor</h3>
                   <p className="text-sm text-[var(--clay-500)]">Help others in the diaspora community</p>
                 </div>
                 <Badge className={profile.is_mentor ? "bg-[var(--terracotta)] text-white" : "bg-[var(--clay-200)] text-[var(--clay-600)]"}>
-                  {profile.is_mentor ? "Active Mentor" : "Not Available"}
+                  {profile.is_mentor ? "Active mentor" : "Not available"}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Seeking Mentorship</h3>
+                  <h3 className="font-medium">Seeking mentorship</h3>
                   <p className="text-sm text-[var(--clay-500)]">Looking for guidance and support</p>
                 </div>
                 <Badge className={profile.is_seeking_mentorship ? "bg-[var(--indigo)] text-white" : "bg-[var(--clay-200)] text-[var(--clay-600)]"}>
-                  {profile.is_seeking_mentorship ? "Seeking" : "Not Seeking"}
+                  {profile.is_seeking_mentorship ? "Seeking" : "Not seeking"}
                 </Badge>
               </div>
             </CardContent>
@@ -674,24 +674,24 @@ export default function ProfilePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Community Stats</CardTitle>
+              <CardTitle>Community stats</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-[var(--terracotta)]">{profile.connection_count}</div>
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{profile.connection_count}</div>
                   <div className="text-sm text-[var(--clay-500)]">Connections</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-[var(--terracotta)]">{profile.posts_count}</div>
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{profile.posts_count}</div>
                   <div className="text-sm text-[var(--clay-500)]">Posts</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-purple-600">{profile.events_attended}</div>
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{profile.events_attended}</div>
                   <div className="text-sm text-[var(--clay-500)]">Events</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-orange-600">{monthsSince(profile.created_at)}</div>
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{monthsSince(profile.created_at)}</div>
                   <div className="text-sm text-[var(--clay-500)]">Months</div>
                 </div>
               </div>
@@ -704,13 +704,13 @@ export default function ProfilePage() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Settings className="h-5 w-5" />
-                <span>Privacy Settings</span>
+                <span>Privacy settings</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Public Profile</h3>
+                  <h3 className="font-medium">Public profile</h3>
                   <p className="text-sm text-muted-foreground">Anyone can find and view your profile, including people who aren&apos;t signed in and search engines. Turn off to hide it from everyone but you. Your email and phone are never shown.</p>
                 </div>
                 <Switch
@@ -721,7 +721,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Available as Mentor</h3>
+                  <h3 className="font-medium">Available as mentor</h3>
                   <p className="text-sm text-muted-foreground">Allow other members to request mentorship from you</p>
                 </div>
                 <Switch
@@ -732,7 +732,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">Seeking Mentorship</h3>
+                  <h3 className="font-medium">Seeking mentorship</h3>
                   <p className="text-sm text-muted-foreground">Let mentors know you&apos;re looking for guidance</p>
                 </div>
                 <Switch
@@ -748,29 +748,29 @@ export default function ProfilePage() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Heart className="h-5 w-5" />
-                <span>Community Engagement</span>
+                <span>Community engagement</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                <div className="p-4 rounded-lg bg-[var(--terracotta)]/10">
-                  <Users className="h-6 w-6 mx-auto mb-2 text-[var(--terracotta)]" />
-                  <div className="text-2xl font-bold text-[var(--terracotta)]">{profile.connection_count}</div>
+                <div className="p-4 rounded-lg bg-[var(--clay-100)]">
+                  <Users className="h-6 w-6 mx-auto mb-2 text-[var(--clay-500)]" />
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{profile.connection_count}</div>
                   <div className="text-sm text-muted-foreground">Connections</div>
                 </div>
-                <div className="p-4 rounded-lg bg-blue-50">
-                  <MessageCircle className="h-6 w-6 mx-auto mb-2 text-[var(--terracotta)]" />
-                  <div className="text-2xl font-bold text-[var(--terracotta)]">{profile.posts_count}</div>
+                <div className="p-4 rounded-lg bg-[var(--clay-100)]">
+                  <MessageCircle className="h-6 w-6 mx-auto mb-2 text-[var(--clay-500)]" />
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{profile.posts_count}</div>
                   <div className="text-sm text-muted-foreground">Posts</div>
                 </div>
-                <div className="p-4 rounded-lg bg-purple-50">
-                  <Calendar className="h-6 w-6 mx-auto mb-2 text-purple-600" />
-                  <div className="text-2xl font-bold text-purple-600">{profile.events_attended}</div>
+                <div className="p-4 rounded-lg bg-[var(--clay-100)]">
+                  <Calendar className="h-6 w-6 mx-auto mb-2 text-[var(--clay-500)]" />
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">{profile.events_attended}</div>
                   <div className="text-sm text-muted-foreground">Events</div>
                 </div>
-                <div className="p-4 rounded-lg bg-orange-50">
-                  <Award className="h-6 w-6 mx-auto mb-2 text-orange-600" />
-                  <div className="text-2xl font-bold text-orange-600">
+                <div className="p-4 rounded-lg bg-[var(--clay-100)]">
+                  <Award className="h-6 w-6 mx-auto mb-2 text-[var(--clay-500)]" />
+                  <div className="text-2xl font-medium tabular-nums text-[var(--clay)]">
                     {monthsSince(profile.created_at)}
                   </div>
                   <div className="text-sm text-muted-foreground">Months</div>

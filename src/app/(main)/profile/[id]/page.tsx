@@ -17,9 +17,9 @@ import ConnectDialog from '@/components/features/ConnectDialog'
 import VouchButton from '@/components/features/VouchButton'
 import BusinessPanel from '@/components/features/BusinessPanel'
 import BusinessBadge from '@/components/features/BusinessBadge'
-import { getCountryFlag } from '@/lib/country-flag'
 import { genderLabel } from '@/lib/gender'
 import type { MemberProfile } from '@/types/database'
+import { CountryFlag, CountryList } from '@/components/ui/country-flag'
 
 const nameOf = (m: MemberProfile) => m.full_name ?? m.username ?? 'Jamii member'
 
@@ -65,7 +65,7 @@ function ConnectButton({ member, onChanged }: { member: MemberProfile; onChanged
     />
     <Button
       disabled={busy}
-      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white"
+      className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white"
       onClick={() =>
         accept
           ? run(() => respondToConnection(connection.id, 'accepted'), 'You are now connected')
@@ -117,7 +117,7 @@ export default function MemberProfilePage() {
           <Loader2 className="h-8 w-8 mx-auto animate-spin text-[var(--clay-400)]" />
         ) : error === 'Profile not found' ? (
           <>
-            <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-2">This profile is not available</h1>
+            <h1 className="text-display text-2xl text-[var(--clay)] mb-2">This profile is not available</h1>
             <p className="text-[var(--clay-600)] mb-6">It may be private, or the member may have left Jamii.</p>
             <Button asChild variant="outline">
               <Link href={viewer ? '/connections' : '/search'}>Find members</Link>
@@ -125,7 +125,7 @@ export default function MemberProfilePage() {
           </>
         ) : (
           <>
-            <h1 className="text-display text-2xl font-bold text-[var(--clay)] mb-2">We could not load this profile</h1>
+            <h1 className="text-display text-2xl text-[var(--clay)] mb-2">We could not load this profile</h1>
             <Button
               variant="outline"
               onClick={() => {
@@ -167,7 +167,7 @@ export default function MemberProfilePage() {
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <h1 className="text-display text-2xl font-bold text-foreground break-words">
+              <h1 className="text-display text-2xl text-foreground break-words">
                 {name}
                 {member.is_verified && (
                   <Shield aria-label="Verified" className="inline h-5 w-5 ml-2 text-[var(--terracotta)]" />
@@ -179,13 +179,13 @@ export default function MemberProfilePage() {
                 {place && (
                   <p>
                     <MapPin className="inline h-4 w-4 mr-2" />
-                    {member.country && `${getCountryFlag(member.country)} `}{place}
+                    <CountryFlag country={member.country} /> {place}
                   </p>
                 )}
                 {member.heritage_countries?.length > 0 && (
                   <p>
                     <Globe className="inline h-4 w-4 mr-2" />
-                    From {member.heritage_countries.map((c) => `${getCountryFlag(c)} ${c}`).join(', ')}
+                    From <CountryList countries={member.heritage_countries} />
                   </p>
                 )}
                 {genderLabel(member.gender, member.gender_description) && (
@@ -214,7 +214,7 @@ export default function MemberProfilePage() {
 
           <div className="flex flex-wrap items-center gap-4 mt-5">
             {signedOut && (
-              <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white">
+              <Button asChild className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-dark)] text-white">
                 <Link href={`/signup?callbackUrl=${encodeURIComponent(`/profile/${member.id}`)}`}>
                   <UserPlus className="h-4 w-4 mr-2" />
                   Join Jamii to connect
