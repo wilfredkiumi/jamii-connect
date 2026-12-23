@@ -46,13 +46,13 @@ function AnalyticsRow() {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}>
       <View style={{ flex: 1 }}>
         <Text style={[type.body, { color: colours.clay, fontWeight: '500' }]}>Share app usage</Text>
-        <Text style={type.small}>Google Analytics tells us which screens are used.</Text>
+        <Text style={type.small}>Helps us see which screens people find useful.</Text>
       </View>
       <Switch
         value={consent === 'granted'}
         onValueChange={(on) => setAnalyticsConsent(on ? 'granted' : 'denied')}
         trackColor={{ true: colours.terracotta }}
-        accessibilityLabel="Share app usage with Google Analytics"
+        accessibilityLabel="Share app usage"
       />
     </View>
   );

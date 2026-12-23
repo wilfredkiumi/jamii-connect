@@ -24,8 +24,8 @@ export function AnalyticsPrompt() {
               Help us improve Join Jamii?
             </Text>
             <Text style={type.body}>
-              With your OK, Google Analytics tells us which screens people use. It never gets your name, or who and what
-              you look at. You can change this any time under Me.
+              With your OK, we’ll count which screens people use. This never includes your name, or who and what you look
+              at. You can change this any time under Me.
             </Text>
             <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.sm }}>
               <Button title="No thanks" variant="secondary" onPress={decline} style={{ flex: 1 }} />
