@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "460870352820",
+    "project_id": "join-jamii",
+    "storage_bucket": "join-jamii.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:460870352820:android:d259b07da48b6252003ce1",
+        "android_client_info": {
+          "package_name": "com.joinjamii.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAW3HPenqlcMsNXMyJYsv2CWmig6Jsdc1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -25,6 +25,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'com.joinjamii.app',
+    // Firebase client config for push notifications. Public, safe to commit.
+    googleServicesFile: './google-services.json',
     adaptiveIcon: {
       backgroundColor: '#1C1917',
       foregroundImage: './assets/images/android-icon-foreground.png',
