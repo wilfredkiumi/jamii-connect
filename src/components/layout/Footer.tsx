@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { JoinJamiiLockup } from '@/components/brand/JamiiLogo'
+import { CookieSettingsButton } from '@/components/analytics/CookieBanner'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -53,6 +54,7 @@ export default function Footer() {
               <li><Link href="/business" className="hover:text-white transition-colors">For business</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link></li>
               <li><Link href="/terms" className="hover:text-white transition-colors">Terms</Link></li>
+              <li><CookieSettingsButton className="hover:text-white transition-colors" /></li>
             </ul>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Ellipsis, Menu, Share, SquarePlus, X } from "lucide-react";
+import { useAnalyticsConsent } from "@/hooks/use-analytics-consent";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -45,6 +46,7 @@ export function InstallPrompt() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIos, setShowIos] = useState(false);
   const [hidden, setHidden] = useState(true);
+  const consent = useAnalyticsConsent();
 
   useEffect(() => {
     if (isStandalone() || recentlyDismissed()) return;
@@ -69,7 +71,8 @@ export function InstallPrompt() {
     };
   }, []);
 
-  if (hidden) return null;
+  // The cookie banner sits in the same spot; wait until it has been answered.
+  if (hidden || consent === "unanswered") return null;
 
   const dismiss = () => {
     try {
