@@ -4,8 +4,9 @@ export const metadata = {
 }
 
 import { LEGAL_ENTITY } from '@/lib/legal'
+import { CookieSettingsButton } from '@/components/analytics/CookieBanner'
 
-const lastUpdated = '22 December 2026'
+const lastUpdated = '23 December 2026'
 
 export default function PrivacyPage() {
   return (
@@ -93,7 +94,8 @@ export default function PrivacyPage() {
           <p>
             We share data with trusted service providers who help us operate the platform:
             AWS (authentication and photo storage), Stripe (payments), Neon (database hosting),
-            Vercel (web hosting), and Sentry (error and performance monitoring). These providers process data on our behalf and under
+            Vercel (web hosting), Sentry (error and performance monitoring) and, only if you accept
+            analytics cookies, Google (Google Analytics). These providers process data on our behalf and under
             appropriate data processing agreements. We do not sell your personal data.
           </p>
         </section>
@@ -138,12 +140,22 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="cookies" className="scroll-mt-24">
           <h2 className="text-xl font-semibold text-[var(--clay)] mb-2">9. Cookies</h2>
           <p>
-            We only use essential cookies, for signing in and keeping your session secure. These
-            do not need consent. We do not use analytics or advertising cookies; if that changes
-            we will ask for your consent first.
+            Essential cookies sign you in and keep your session secure. These do not need consent.
+          </p>
+          <p className="mt-2">
+            If you accept, we also use Google Analytics cookies (named <code>_ga</code> and{' '}
+            <code>_ga_</code> followed by an ID) to count visits and see which pages are useful.
+            They last up to six months. Google receives the pages you view, your approximate
+            location, and your device and browser type. We remove email addresses, search terms and
+            member profile links from the page addresses we send. Nothing from Google Analytics
+            loads unless you accept, and we ask again after six months.
+          </p>
+          <p className="mt-2">
+            We do not use advertising cookies. You can change your mind at any time.{' '}
+            <CookieSettingsButton className="text-[var(--terracotta)] hover:underline" />
           </p>
         </section>
 

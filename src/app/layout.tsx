@@ -7,6 +7,8 @@ import { Header } from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { CookieBanner } from "@/components/analytics/CookieBanner";
 
 // Self-hosted variable fonts (SIL OFL, see src/app/fonts) so builds do not
 // depend on reaching Google Fonts.
@@ -67,6 +69,8 @@ export default function RootLayout({
         </AmplifyProvider>
         <Toaster />
         <InstallPrompt />
+        <CookieBanner />
+        <GoogleAnalytics />
         <ServiceWorkerRegister />
       </body>
     </html>
