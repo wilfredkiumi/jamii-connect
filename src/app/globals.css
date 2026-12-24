@@ -63,6 +63,14 @@
   --clay-100: #F5F5F4;
   --clay-50: #FAFAF9;
 
+  /* Warm surfaces */
+  --paper: #FBF7F0;
+  --sand: #F3E7D6;
+  --sand-300: #EADFCF;
+  --umber: #2A211C;
+  --umber-600: #4A3A30;
+  --night: #120F0D;
+
   /* Accents */
   --terracotta: #C2410C;
   --terracotta-light: #EA580C;

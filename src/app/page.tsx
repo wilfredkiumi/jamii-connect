@@ -1,269 +1,237 @@
+import type { ReactNode } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { ArrowRight, MapPin, Users, Briefcase, Calendar, Handshake } from 'lucide-react'
+import { ArrowRight, Briefcase, Calendar, Handshake, MapPin, MessageSquare, Users } from 'lucide-react'
 import CommunityStrip from '@/components/landing/CommunityStrip'
+import Flag from '@/components/landing/Flag'
+import PeoplePictures from '@/components/landing/PeoplePictures'
 import { communities } from '@/lib/communities-data'
+import parkBraai from '@/assets/home/park-braai.jpg'
+import street from '@/assets/home/street.jpg'
 
-const ukCities = [
-  { name: 'London' },
-  { name: 'Birmingham' },
-  { name: 'Manchester' },
-  { name: 'Bristol' },
-  { name: 'Leeds' },
-  { name: 'Edinburgh' },
-]
+const cities = ['London', 'Birmingham', 'New York', 'Atlanta', 'Paris', 'Amsterdam']
 
 // Illustrative examples of what members use Jamii for. Not real activity:
 // UK consumer law (DMCC Act 2024) bars presenting invented activity or reviews as real.
-const recentActivity = [
+const thingsToDo = [
+  { flagCode: 'NG', text: 'Find people from your hometown who now live in your city' },
+  { flagCode: 'GH', text: 'See events near you, from food nights to networking' },
+  { flagCode: 'JM', text: 'Ask the forums where to get your hair done near you' },
+  { flagCode: 'KE', text: 'New in town? Say hello and meet people near you' },
+]
+
+const features = [
   {
-    type: 'connection',
-    text: 'Connect with people from your hometown who now live in your city',
-    community: '🌍',
+    icon: MessageSquare,
+    title: 'Forums and advice',
+    text: 'Visa questions, school recommendations, sending money home, tax: the conversations that actually matter.',
+    link: 'Join the conversation',
+    href: '/forums',
+    tile: 'bg-[var(--terracotta)]',
+    ink: 'text-[var(--terracotta)]',
   },
   {
-    type: 'event',
-    text: 'Find community events near you, from food nights to networking',
-    community: '🇬🇭',
+    icon: Calendar,
+    title: 'Events that feel like home',
+    text: 'Cultural nights, watch parties, community gatherings and professional meetups, sorted by your city.',
+    link: 'See what’s on',
+    href: '/events',
+    tile: 'bg-[#9A5B00]',
+    ink: 'text-[#9A5B00]',
   },
   {
-    type: 'forum',
-    text: '"Best African hair salons in South London?" — ask the forums',
-    community: '🇳🇬',
+    icon: Handshake,
+    title: 'Services from your people',
+    text: 'Immigration lawyers, accountants, driving instructors and hairdressers from the diaspora.',
+    link: 'Find a service',
+    href: '/services',
+    tile: 'bg-[var(--forest)]',
+    ink: 'text-[var(--forest)]',
   },
   {
-    type: 'welcome',
-    text: 'New to London? Introduce yourself and meet people near you.',
-    community: '🌍',
+    icon: Briefcase,
+    title: 'Diaspora-friendly jobs',
+    text: 'Employers who understand visa sponsorship and value international experience.',
+    link: 'Browse opportunities',
+    href: '/jobs',
+    tile: 'bg-[var(--indigo)]',
+    ink: 'text-[var(--indigo)]',
   },
 ]
 
+const buttonStyles = {
+  primary: 'bg-[var(--terracotta)] text-white hover:bg-[#A8370A]',
+  gold: 'bg-[#F0A81C] text-[var(--clay)] hover:bg-[#F5B83D]',
+  outline: 'border border-white/35 text-white hover:bg-white/10',
+}
+
+function ButtonLink({ href, look, children }: { href: string; look: keyof typeof buttonStyles; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className={`inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-[10px] px-6 font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--clay)] ${buttonStyles[look]}`}
+    >
+      {children}
+      {look !== 'outline' && <ArrowRight className="size-[18px]" aria-hidden />}
+    </Link>
+  )
+}
+
+const heading = 'text-display text-balance text-[clamp(30px,3.6vw,48px)]'
+const container = 'mx-auto max-w-7xl px-6'
+
 export default function LandingPage() {
   return (
-    <div className="min-h-screen">
-      {/* Hero — editorial, confident, warm */}
-      <section className="relative overflow-hidden bg-[var(--clay)] text-[var(--clay-100)] pattern-kente">
-        <div className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:py-40">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Left — Message */}
-            <div>
-              <p className="text-[var(--gold-light)] font-medium text-sm uppercase tracking-widest mb-6">
-                For the African &amp; Caribbean diaspora
-              </p>
-              <h1 className="text-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl mb-6">
-                Your people are
-                <br />
-                <span className="text-[var(--terracotta-light)]">already here.</span>
-              </h1>
-              <p className="text-lg text-[var(--clay-300)] max-w-lg mb-10 leading-relaxed">
-                Find people from your hometown, your university, your field — in your city.
-                Share experiences, attend events, help each other settle. One platform for every
-                African and Caribbean diaspora community.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button
-                  size="lg"
-                  className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white px-8 h-12 text-base font-semibold"
-                  asChild
-                >
-                  <Link href="/signup">
-                    Join your community
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-                  size="lg"
-                  className="bg-transparent border border-[var(--clay-500)] text-white hover:bg-[var(--clay-700)] h-12 text-base shadow-none"
-                  asChild
-                >
-                  <Link href="/events">Browse what&apos;s happening</Link>
-                </Button>
-              </div>
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--clay)]">
+      {/* Hero */}
+      <section className="relative bg-[var(--clay)] text-white pattern-kente">
+        <div
+          className={`${container} grid items-center gap-16 pb-[clamp(120px,12vw,176px)] pt-[clamp(56px,7vw,104px)] lg:grid-cols-2`}
+        >
+          <div>
+            <p className="mb-5 font-semibold text-[#F5B83D]">For the African and Caribbean diaspora</p>
+            <h1 className="text-display text-balance text-[clamp(44px,5.4vw,80px)] leading-[1.02]">
+              Your people are <span className="block text-[#F0642A]">already here.</span>
+            </h1>
+            <p className="mb-8 mt-6 max-w-[520px] text-lg leading-relaxed text-[var(--clay-300)]">
+              Find people from your hometown, your university or your field, in your city. Share experiences,
+              go to events and help each other settle.
+            </p>
+            <div className="flex flex-wrap gap-3.5">
+              <ButtonLink href="/signup" look="primary">Join your community</ButtonLink>
+              <ButtonLink href="/events" look="outline">Browse what’s happening</ButtonLink>
             </div>
+          </div>
 
-            {/* Right — examples of what members do */}
-            <div className="hidden lg:block">
-              <div className="bg-[var(--clay-800)]/80 backdrop-blur-sm border border-[var(--clay-700)] rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="text-sm font-semibold text-[var(--clay-300)] uppercase tracking-wider">
-                    What you can do here
-                  </h3>
-                </div>
-                <div className="space-y-4">
-                  {recentActivity.map((item, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-3 p-3 rounded-lg hover:bg-[var(--clay-700)]/50 transition-colors"
-                    >
-                      <span className="text-xl flex-shrink-0 mt-0.5">{item.community}</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-[var(--clay-200)] leading-snug">{item.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          <div>
+            <Image
+              src={parkBraai}
+              alt="Friends and families at a park braai, with children chasing bubbles and a DJ playing"
+              priority
+              sizes="(min-width: 1280px) 584px, (min-width: 1024px) 45vw, 100vw"
+              className="aspect-[3/2] w-full rounded-3xl object-cover"
+            />
+            <div className="relative -mt-7 ml-[clamp(0px,4vw,56px)] rounded-[18px] border border-[var(--umber-600)] bg-[var(--umber)] px-6 pb-2 pt-5 shadow-2xl">
+              <h2 className="mb-3.5 text-lg font-semibold">What you can do here</h2>
+              <ul>
+                {thingsToDo.map((item) => (
+                  <li
+                    key={item.text}
+                    className="flex items-center gap-3.5 border-t border-white/10 py-3 text-[15px] leading-snug text-[var(--clay-200)]"
+                  >
+                    <Flag code={item.flagCode} className="h-5 w-[30px]" />
+                    {item.text}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* Diagonal cut at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-[var(--clay-50)]" style={{ clipPath: 'polygon(0 100%, 100% 100%, 100% 0)' }} />
+        {/* Diagonal cut into the next section */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 -bottom-px h-[clamp(36px,5vw,72px)] bg-[var(--paper)]"
+          style={{ clipPath: 'polygon(0 100%, 100% 100%, 100% 0)' }}
+        />
       </section>
 
       {/* What jamii means */}
-      <section className="bg-white py-16 lg:py-20 border-b border-[var(--clay-200)]">
-        <div className="mx-auto max-w-3xl px-6 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--clay-500)] mb-4">Why &ldquo;Jamii&rdquo;?</p>
-          <p className="text-display text-4xl sm:text-5xl text-[var(--clay)]">
-            jamii <span className="font-sans font-normal tracking-wide text-[var(--clay-400)] text-xl sm:text-2xl align-middle">/ jah · mee · ee /</span>
-          </p>
-          <p className="mt-3 text-sm text-[var(--clay-500)] italic">noun &middot; Swahili</p>
-          <p className="mt-6 text-xl sm:text-2xl text-[var(--clay-700)] leading-snug">
-            Family. Community. The people you belong to.
-          </p>
-          <p className="mt-6 text-[var(--clay-600)] leading-relaxed">
-            In Swahili, your jamii is more than the people you&rsquo;re related to. It&rsquo;s the
-            aunties, uncles, neighbours and friends who show up for you. Join Jamii brings that
-            feeling to everyone in the African and Caribbean diaspora, wherever you&rsquo;ve landed.
-            It&rsquo;s family, away from home.
-          </p>
-        </div>
+      <section className={`${container} pb-[clamp(64px,8vw,112px)] pt-[clamp(56px,7vw,96px)] text-center`}>
+        <h2 className="text-display text-[clamp(64px,9vw,128px)] font-extrabold leading-none">jamii</h2>
+        <p className="mb-7 mt-6 text-[17px] italic text-[#6B625B]">jah-mee-ee, noun, Swahili</p>
+        <p className="mx-auto mb-4 max-w-[760px] font-[family-name:var(--font-display)] text-[clamp(24px,2.6vw,34px)] font-medium leading-tight text-[var(--terracotta)]">
+          Family. Community. The people you belong to.
+        </p>
+        <p className="mx-auto max-w-[680px] text-lg leading-relaxed text-[var(--clay-600)]">
+          In Swahili, your jamii is more than the people you’re related to. It’s the aunties, uncles,
+          neighbours and friends who show up for you. Join Jamii brings that feeling to everyone in the
+          African and Caribbean diaspora, wherever you’ve landed. It’s family, away from home.
+        </p>
       </section>
 
-      {/* Communities strip */}
-      <section className="bg-[var(--clay-50)] py-16 border-b border-[var(--clay-200)]">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-10">
-            <h2 className="text-display text-2xl sm:text-3xl text-[var(--clay)]">
-              Find your community
-            </h2>
-            <p className="text-[var(--clay-500)] text-sm mt-2 sm:mt-0">
-              {communities.length} diaspora communities and growing
-            </p>
+      {/* Communities */}
+      <section className="bg-[var(--sand)]">
+        <div className={`${container} py-[clamp(56px,6vw,88px)]`}>
+          <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 className={heading}>Find your community</h2>
+            <p className="text-[var(--clay-600)]">{communities.length} diaspora communities and growing</p>
           </div>
           <CommunityStrip />
         </div>
       </section>
 
-      {/* What you get — asymmetric grid */}
-      <section className="bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="max-w-2xl mb-16">
-            <h2 className="text-display text-3xl sm:text-4xl text-[var(--clay)] mb-4">
-              Everything the diaspora needs,
-              <br />
-              <span className="text-[var(--terracotta)]">in one place.</span>
-            </h2>
-            <p className="text-[var(--clay-600)] text-lg">
-              Built by diaspora, for diaspora. Not another generic job board.
+      {/* What you get */}
+      <section className={`${container} py-[clamp(64px,8vw,112px)]`}>
+        <h2 className={heading}>
+          Everything the diaspora needs, <span className="text-[var(--terracotta)]">in one place.</span>
+        </h2>
+        <p className="mb-10 mt-3.5 text-lg text-[var(--clay-600)]">
+          Built by diaspora, for diaspora. Not another generic job board.
+        </p>
+
+        <article className="mb-5 grid overflow-hidden rounded-3xl bg-[var(--clay)] text-white lg:grid-cols-2">
+          <div className="flex flex-col items-start justify-center p-[clamp(28px,4vw,56px)]">
+            <Users className="size-9 text-[#F5B83D]" aria-hidden />
+            <h3 className="mb-3 mt-5 text-[clamp(28px,3vw,40px)] font-semibold leading-tight">Find your people</h3>
+            <p className="mb-6 max-w-[460px] text-lg leading-relaxed text-[var(--clay-300)]">
+              Connect with people from your country, your city back home, or your field. Mentors, flatmates,
+              football teammates, business partners.
             </p>
+            <ButtonLink href="/connections" look="gold">Start connecting</ButtonLink>
           </div>
+          <PeoplePictures />
+        </article>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Large card — Community Connection (primary feature) */}
-            <div className="lg:col-span-2 group relative overflow-hidden rounded-2xl bg-[var(--clay)] p-8 lg:p-10 text-white">
-              <div className="relative z-10">
-                <Users className="h-8 w-8 text-[var(--gold-light)] mb-4" />
-                <h3 className="text-display text-2xl mb-3">Find your people</h3>
-                <p className="text-[var(--clay-300)] max-w-md mb-6">
-                  Connect with people from your country, your city back home, or your field.
-                  Whether you just arrived or you&apos;ve been here for years — your community is waiting.
-                  Mentors, flatmates, football teammates, business partners.
-                </p>
-                <Link
-                  href="/connections"
-                  className="inline-flex items-center text-[var(--gold-light)] font-medium hover:text-[var(--gold)] transition-colors"
-                >
-                  Start connecting <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </div>
-              <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--terracotta)]/10 rounded-full blur-3xl" />
-            </div>
-
-            {/* Forums & advice */}
-            <div className="group rounded-2xl border border-[var(--clay-200)] p-8 hover:border-[var(--terracotta)]/30 hover:shadow-lg transition-all">
-              <svg className="h-8 w-8 text-[var(--terracotta)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-              <h3 className="text-display text-xl mb-3 text-[var(--clay)]">Forums & advice</h3>
-              <p className="text-[var(--clay-600)] text-sm mb-4">
-                Visa questions, school recommendations, sending money home, tax advice — the conversations that actually matter.
-              </p>
-              <Link href="/forums" className="inline-flex items-center text-[var(--terracotta)] text-sm font-medium">
-                Join the conversation <ArrowRight className="ml-1 h-3.5 w-3.5" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ icon: Icon, ...feature }) => (
+            <article
+              key={feature.href}
+              className="flex flex-col rounded-[20px] border border-[var(--sand-300)] bg-white p-7 shadow-sm"
+            >
+              <span className={`grid size-12 place-items-center rounded-[14px] text-white ${feature.tile}`}>
+                <Icon className="size-6" aria-hidden />
+              </span>
+              <h3 className="mb-2 mt-5 text-[22px] font-semibold leading-tight">{feature.title}</h3>
+              <p className="mb-3.5 leading-normal text-[var(--clay-600)]">{feature.text}</p>
+              <Link
+                href={feature.href}
+                className={`mt-auto inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold hover:underline ${feature.ink}`}
+              >
+                {feature.link} <ArrowRight className="size-4" aria-hidden />
               </Link>
-            </div>
-
-            {/* Events */}
-            <div className="group rounded-2xl border border-[var(--clay-200)] p-8 hover:border-[var(--terracotta)]/30 hover:shadow-lg transition-all">
-              <Calendar className="h-8 w-8 text-[var(--gold)] mb-4" />
-              <h3 className="text-display text-xl mb-3 text-[var(--clay)]">Events that feel like home</h3>
-              <p className="text-[var(--clay-600)] text-sm mb-4">
-                Cultural nights, sports watch parties, community gatherings, professional meetups. Sorted by your city.
-              </p>
-              <Link href="/events" className="inline-flex items-center text-[var(--gold)] text-sm font-medium">
-                See what&apos;s on <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            {/* Services */}
-            <div className="group rounded-2xl border border-[var(--clay-200)] p-8 hover:border-[var(--terracotta)]/30 hover:shadow-lg transition-all">
-              <Handshake className="h-8 w-8 text-[var(--forest)] mb-4" />
-              <h3 className="text-display text-xl mb-3 text-[var(--clay)]">Trusted services</h3>
-              <p className="text-[var(--clay-600)] text-sm mb-4">
-                Immigration lawyers, accountants, driving instructors, hairdressers — vetted by the community, not algorithms.
-              </p>
-              <Link href="/services" className="inline-flex items-center text-[var(--forest)] text-sm font-medium">
-                Find a service <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            {/* Jobs — positioned as a bonus, not the focus */}
-            <div className="group rounded-2xl border border-[var(--clay-200)] p-8 hover:border-[var(--terracotta)]/30 hover:shadow-lg transition-all">
-              <Briefcase className="h-8 w-8 text-[var(--indigo)] mb-4" />
-              <h3 className="text-display text-xl mb-3 text-[var(--clay)]">Diaspora-friendly jobs</h3>
-              <p className="text-[var(--clay-600)] text-sm mb-4">
-                Employers who understand visa sponsorship and value international experience. A job board that gets it.
-              </p>
-              <Link href="/jobs" className="inline-flex items-center text-[var(--indigo)] text-sm font-medium">
-                Browse opportunities <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* UK Cities — location matters */}
-      <section className="bg-[var(--clay-100)] py-20 pattern-kente">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+      {/* Cities. Join Jamii is not UK-only, so keep this mixed. */}
+      <section className="bg-[var(--sand)] pattern-kente">
+        <div className={`${container} py-[clamp(56px,6vw,88px)]`}>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div>
-              <h2 className="text-display text-3xl sm:text-4xl text-[var(--clay)] mb-3">
-                Across the UK — and beyond
-              </h2>
-              <p className="text-[var(--clay-600)] text-lg">
-                Your city, your people. Community is local. Launching in the UK, with the US and Europe to follow.
+              <h2 className={heading}>Across the UK, US, Europe, and beyond</h2>
+              <p className="mt-3 text-lg text-[var(--clay-600)]">
+                Community is local. Find people from home in the city you live in now.
               </p>
             </div>
             <Link
               href="/search"
-              className="text-[var(--terracotta)] font-medium text-sm mt-4 md:mt-0 inline-flex items-center"
+              className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-[var(--terracotta)] hover:underline"
             >
-              Find people near you <ArrowRight className="ml-1 h-3.5 w-3.5" />
+              Find people near you <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {ukCities.map((city) => (
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+            {cities.map((city) => (
               <Link
-                key={city.name}
-                href={`/search?q=${encodeURIComponent(city.name)}`}
-                className="group bg-white rounded-xl p-5 border border-[var(--clay-200)] hover:border-[var(--terracotta)]/40 hover:shadow-md transition-all text-center"
+                key={city}
+                href={`/search?q=${encodeURIComponent(city)}`}
+                className="flex flex-col items-center gap-1.5 rounded-[14px] border border-[var(--sand-300)] bg-white px-2.5 py-6 text-center transition-colors hover:border-[var(--terracotta)]"
               >
-                <MapPin className="h-5 w-5 text-[var(--terracotta)] mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                <div className="font-semibold text-[var(--clay)]">{city.name}</div>
-                <div className="text-xs text-[var(--clay-500)] mt-1">Find members</div>
+                <MapPin className="size-[22px] text-[var(--terracotta)]" aria-hidden />
+                <strong className="font-[family-name:var(--font-display)] text-[19px] font-semibold">{city}</strong>
+                <span className="text-sm text-[#6B625B]">Find members</span>
               </Link>
             ))}
           </div>
@@ -272,39 +240,23 @@ export default function LandingPage() {
 
       {/* Testimonials removed before launch: add back only real quotes from members who agreed to be quoted. */}
 
-      {/* CTA — bold, simple */}
-      <section className="bg-[var(--clay)] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-[var(--terracotta)]/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-[var(--gold)]/10 rounded-full blur-3xl" />
-
-        <div className="relative mx-auto max-w-3xl px-6 text-center">
-          <h2 className="text-display text-3xl sm:text-4xl lg:text-5xl mb-6">
-            Home is where your
-            <br />
-            people are.
+      {/* Closing call to action */}
+      <section className="relative overflow-hidden bg-[var(--clay)] text-white">
+        <Image src={street} alt="" fill sizes="100vw" className="object-cover" />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(20,15,12,.94)_0%,rgba(20,15,12,.78)_48%,rgba(20,15,12,.15)_100%)]"
+        />
+        <div className={`${container} relative py-[clamp(88px,10vw,152px)]`}>
+          <h2 className="text-display max-w-[620px] text-balance text-[clamp(38px,5vw,68px)]">
+            Home is where your people are.
           </h2>
-          <p className="text-[var(--clay-300)] text-lg mb-10 max-w-xl mx-auto">
-            Join diaspora community members building lives far from home, together.
-            Free to join. Always will be.
+          <p className="mb-8 mt-5 max-w-[480px] text-lg leading-relaxed text-[var(--clay-200)]">
+            Join people building lives far from home, together. It’s free to join.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              size="lg"
-              className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white px-8 h-12 text-base font-semibold"
-              asChild
-            >
-              <Link href="/signup">
-                Create your profile
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              className="bg-transparent border border-[var(--clay-500)] text-white hover:bg-[var(--clay-700)] h-12 text-base shadow-none"
-              asChild
-            >
-              <Link href="/about">Learn how it works</Link>
-            </Button>
+          <div className="flex flex-wrap gap-3.5">
+            <ButtonLink href="/signup" look="primary">Create your profile</ButtonLink>
+            <ButtonLink href="/about" look="outline">Learn how it works</ButtonLink>
           </div>
         </div>
       </section>

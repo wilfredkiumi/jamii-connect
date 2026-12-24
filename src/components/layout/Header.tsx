@@ -116,7 +116,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[var(--clay-200)] bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-7xl flex h-14 items-center justify-between px-6">
+      <div className="mx-auto max-w-7xl flex h-16 items-center justify-between px-6">
         {/* Logo */}
         <Link href="/" className="flex items-center" aria-label="Join Jamii home">
           <JamiiWordmark className="h-8 w-auto" title="Join Jamii" />
@@ -187,8 +187,8 @@ export function Header() {
               <Button variant="ghost" size="sm" className="text-[var(--clay-600)] hidden sm:inline-flex" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white h-8 px-4 text-sm" asChild>
-                <Link href="/signup">Join</Link>
+              <Button size="sm" className="bg-[var(--terracotta)] hover:bg-[var(--terracotta-light)] text-white h-10 px-4 text-sm font-semibold" asChild>
+                <Link href="/signup">Join free</Link>
               </Button>
             </div>
           )}
