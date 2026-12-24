@@ -7,7 +7,8 @@ connections or time. Everyone who joined before migration 013 is grandfathered.
 
 | Can | Can't (until trusted) |
 | --- | --- |
-| Browse, search, edit their profile, RSVP | Post, start or reply to forum topics |
+| Browse, search, edit their profile, RSVP | Post, start or reply to topics in other forums |
+| Start and reply to topics in Introductions (not if they live in a home country or need a vouch) | |
 | Send up to 10 connection requests a day, without a note | Post jobs, list services, create events |
 | Join through invites | Send email invites, add notes to connection requests, vouch for others |
 

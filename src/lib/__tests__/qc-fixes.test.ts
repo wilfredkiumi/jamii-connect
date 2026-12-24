@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { friendlyError } from '@jamii/api-client';
-import { LISTING_COUNTRIES } from '@jamii/validation';
+import { LISTING_COUNTRIES, currencyForCountry } from '@jamii/validation';
 import { blogBody, blogExcerpt, blogPosts, formatBlogDate } from '@/lib/blog-posts';
 import { communities } from '@/lib/communities-data';
-import { resources } from '@/lib/resources-data';
+import { resourceRegions, resources } from '@/lib/resources-data';
 
 describe('friendlyError', () => {
   it('never shows raw status codes', () => {
@@ -38,7 +38,11 @@ describe('links QC found broken', () => {
   });
 
   it('resources point at official sites, not missing local files', () => {
-    for (const r of resources) expect(r.link).toMatch(/^https:\/\/www\.(gov|nhs)\.uk\//);
+    for (const r of resources) expect(new URL(r.link).hostname).toMatch(/(^|\.)(gov\.uk|nhs\.uk|uscis\.gov|ssa\.gov|healthcare\.gov|canada\.ca|europa\.eu)$/);
+  });
+
+  it('resources cover every place members live, not only the UK', () => {
+    for (const region of resourceRegions) expect(resources.some((r) => r.region === region)).toBe(true);
   });
 });
 
@@ -48,5 +52,14 @@ describe('listing countries', () => {
       expect(LISTING_COUNTRIES).toContain(country);
     }
     expect(new Set(LISTING_COUNTRIES).size).toBe(LISTING_COUNTRIES.length);
+  });
+});
+
+describe('currencyForCountry', () => {
+  it('follows the country a listing is in, not the UK', () => {
+    expect(currencyForCountry('United States')).toBe('USD');
+    expect(currencyForCountry('Germany')).toBe('EUR');
+    expect(currencyForCountry('United Kingdom')).toBe('GBP');
+    expect(currencyForCountry('Kenya')).toBeNull();
   });
 });

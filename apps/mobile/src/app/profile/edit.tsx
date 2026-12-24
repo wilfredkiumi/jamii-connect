@@ -172,7 +172,7 @@ export default function EditProfile() {
         {text('linkedin_url', 'LinkedIn', { placeholder: 'https://linkedin.com/in/…', autoCapitalize: 'none', keyboardType: 'url', autoCorrect: false })}
         {text('website_url', 'Website', { placeholder: 'https://…', autoCapitalize: 'none', keyboardType: 'url', autoCorrect: false })}
         {text('twitter_url', 'X (Twitter)', { placeholder: 'https://x.com/…', autoCapitalize: 'none', keyboardType: 'url', autoCorrect: false })}
-        {text('whatsapp_number', 'WhatsApp number', { placeholder: '+44 7…', keyboardType: 'phone-pad' })}
+        {text('whatsapp_number', 'WhatsApp number', { placeholder: '+1, +44, +49…', keyboardType: 'phone-pad' })}
       </Section>
 
       <Section title="Privacy">

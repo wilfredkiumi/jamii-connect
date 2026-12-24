@@ -11,11 +11,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
+import { safeCallbackUrl, withCallback } from '@/lib/safe-redirect'
 import { Loader2 } from 'lucide-react'
 
 function VerifyEmailForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  // Same-site paths only, as on the log-in page.
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'))
   const [email, setEmail] = useState(searchParams.get('email') ?? '')
   // Prefilled from the previous auth page (sessionStorage, not the URL). ?email= still works for old links.
   useEffect(() => {
@@ -42,11 +45,11 @@ function VerifyEmailForm() {
           await Promise.all([claimPendingInvitation(), applyPendingCountries()])
           toast.success('Email verified. Karibu!')
           // Full load so the server sees the new session cookies.
-          window.location.assign('/dashboard')
+          window.location.assign(callbackUrl)
         } else {
           toast.success('Email verified. Please log in.')
           rememberAuthEmail(email)
-          router.push('/login')
+          router.push(withCallback('/login', callbackUrl))
         }
       } else {
         toast.error('Verification needs another step. Please try logging in.')

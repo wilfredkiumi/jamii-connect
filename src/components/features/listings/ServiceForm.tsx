@@ -19,7 +19,7 @@ import { ArrowLeft, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { ListingWriter } from './ListingWriter'
 import type { Service } from '@/types/database'
-import { LISTING_COUNTRIES } from '@jamii/validation'
+import { LISTING_COUNTRIES, currencyForCountry } from '@jamii/validation'
 
 const categories = [
   'Legal',
@@ -80,7 +80,9 @@ export function ServiceForm({ existing }: { existing?: Service }) {
   })
 
   const handleInputChange = (field: keyof ServiceFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
+    // A new listing takes the currency of the country it's in.
+    const currency = field === 'country' && !existing ? currencyForCountry(String(value)) : null
+    setFormData((prev) => ({ ...prev, [field]: value, ...(currency && { pricing_currency: currency }) }))
   }
 
   const addServiceArea = () => {
@@ -361,7 +363,7 @@ export function ServiceForm({ existing }: { existing?: Service }) {
                   id="contact_phone"
                   value={formData.contact_phone}
                   onChange={(e) => handleInputChange('contact_phone', e.target.value)}
-                  placeholder="+44 7..."
+                  placeholder="With country code, e.g. +1 or +44"
                 />
               </div>
             </div>

@@ -1,5 +1,5 @@
 import type { Job } from '@jamii/types';
-import { jobCreateSchema } from '@jamii/validation';
+import { currencyForCountry, jobCreateSchema } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -35,7 +35,7 @@ const blank: Form = {
   title: '',
   company: '',
   location: '',
-  country: 'United Kingdom',
+  country: '',
   job_type: 'full-time',
   work_type: 'hybrid',
   experience_level: 'mid',
@@ -95,6 +95,9 @@ export default function JobFormScreen() {
   if (!form) return <Loading />;
 
   const set = <K extends keyof Form>(key: K) => (value: Form[K]) => setForm({ ...form, [key]: value });
+  // A new listing takes the currency of the country it's in.
+  const setCountry = (country: Form['country']) =>
+    setForm({ ...form, country, currency: (!id && currencyForCountry(country)) || form.currency });
   const submit = () => {
     const result = validate(jobCreateSchema, form);
     if ('errors' in result) return setErrors(result.errors);
@@ -108,7 +111,7 @@ export default function JobFormScreen() {
       <TextField label="Job title" value={form.title} onChangeText={set('title')} error={errors.title} placeholder="e.g. Senior Accountant" />
       <TextField label="Company" value={form.company} onChangeText={set('company')} error={errors.company} />
       <TextField label="City" value={form.location} onChangeText={set('location')} error={errors.location} placeholder="e.g. Birmingham" />
-      <OptionPicker label="Country" options={COUNTRIES} value={form.country} onChange={set('country')} />
+      <OptionPicker label="Country" options={COUNTRIES} value={form.country} onChange={setCountry} />
       <OptionPicker label="Job type" options={JOB_TYPES} value={form.job_type} onChange={set('job_type')} />
       <OptionPicker label="Where" options={WORK_TYPES} value={form.work_type} onChange={set('work_type')} />
       <OptionPicker label="Experience" options={EXPERIENCE_LEVELS} value={form.experience_level} onChange={set('experience_level')} />

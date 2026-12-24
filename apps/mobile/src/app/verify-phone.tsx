@@ -12,7 +12,7 @@ import { type } from '@/lib/theme';
 export default function VerifyPhone() {
   const queryClient = useQueryClient();
   const trust = useTrust();
-  const [phone, setPhone] = useState('+44 ');
+  const [phone, setPhone] = useState('+');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,7 +55,7 @@ export default function VerifyPhone() {
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
         autoComplete="tel"
-        placeholder="+44 7400 123456"
+        placeholder="+1, +44, +49…"
       />
       <Button title={sentTo ? 'Send a new code' : 'Text me a code'} variant={sentTo ? 'secondary' : 'primary'} onPress={send} loading={busy && !sentTo} />
 

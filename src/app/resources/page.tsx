@@ -1,16 +1,19 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { resources } from '@/lib/resources-data';
+import { resourceRegions, resources } from '@/lib/resources-data';
 import { FileText, Download, ExternalLink, Lock } from 'lucide-react';
 
 export default function ResourcesPage() {
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-8 text-center">Settling in the UK: official guides</h1>
+      <h1 className="text-display text-4xl font-bold text-[var(--clay)] dark:text-[var(--clay-50)] mb-8 text-center">Settling in: official guides</h1>
 
+      {resourceRegions.map((region) => (
+      <section key={region} className="mb-12">
+      <h2 className="text-display text-2xl font-semibold text-[var(--clay)] dark:text-[var(--clay-50)] mb-4">{region}</h2>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {resources.map((resource) => (
+        {resources.filter((resource) => resource.region === region).map((resource) => (
           <Card key={resource.id} className="shadow-lg hover:shadow-xl transition-shadow duration-200 ease-in-out">
             <CardHeader>
               <CardTitle className="flex items-center">
@@ -37,6 +40,8 @@ export default function ResourcesPage() {
           </Card>
         ))}
       </div>
+      </section>
+      ))}
     </div>
   );
 }

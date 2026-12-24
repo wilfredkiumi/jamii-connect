@@ -11,7 +11,7 @@ import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
-import { safeCallbackUrl } from '@/lib/safe-redirect'
+import { safeCallbackUrl, withCallback } from '@/lib/safe-redirect'
 import { claimPendingInvitation } from '@/lib/invitations-client'
 import { applyPendingCountries } from '@/lib/pending-countries'
 import { Loader2 } from 'lucide-react'
@@ -53,7 +53,7 @@ function LoginForm() {
         }
         toast.info('Please verify your email address first. We have sent you a new code.')
         rememberAuthEmail(email)
-        router.push('/verify-email')
+        router.push(withCallback('/verify-email', callbackUrl))
       } else if (nextStep?.signInStep === 'RESET_PASSWORD') {
         rememberAuthEmail(email)
         router.push('/forgot-password')
@@ -173,7 +173,7 @@ function LoginForm() {
 
           <p className="text-sm text-[var(--clay-600)] text-center">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-[var(--terracotta)] hover:underline font-medium">
+            <Link href={withCallback('/signup', callbackUrl)} className="text-[var(--terracotta)] hover:underline font-medium">
               Sign up
             </Link>
           </p>

@@ -29,7 +29,7 @@ import { toast } from 'sonner'
 import { ListingWriter } from './ListingWriter'
 import Link from 'next/link'
 import type { Job } from '@/types/database'
-import { LISTING_COUNTRIES } from '@jamii/validation'
+import { LISTING_COUNTRIES, currencyForCountry } from '@jamii/validation'
 
 interface JobFormData {
   title: string
@@ -141,7 +141,9 @@ export function JobForm({ existing }: { existing?: Job }) {
   const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'NGN', 'GHS', 'KES', 'ZAR', 'JMD']
 
   const handleInputChange = (field: keyof JobFormData, value: string | boolean) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
+    // A new listing takes the currency of the country it's in.
+    const currency = field === 'country' && !existing ? currencyForCountry(String(value)) : null
+    setFormData((prev) => ({ ...prev, [field]: value, ...(currency && { currency: currency }) }))
   }
 
   const addRequirement = () => {

@@ -19,7 +19,7 @@ const startSchema = z.object({ phone: z.string().min(6).max(32) });
 const confirmSchema = z.object({ code: z.string().regex(/^\d{6}$/) });
 
 const START_ERRORS = {
-  invalid: [400, 'That doesn’t look like a valid phone number. Include the country code, e.g. +44 7400 123456.'],
+  invalid: [400, 'That doesn’t look like a valid phone number. Include the country code, e.g. +1, +44 or +49.'],
   not_mobile: [400, 'Please use a mobile number. Virtual, VoIP and landline numbers can’t be used.'],
   home_country: [403, 'Join Jamii is for the diaspora, so we can’t accept numbers from that country yet. Use the mobile number you have where you live now.'],
   taken: [409, 'That number is already linked to another Join Jamii account.'],

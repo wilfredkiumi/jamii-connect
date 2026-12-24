@@ -14,7 +14,7 @@ import { useTrust } from '@/hooks/use-trust'
 export default function VerifyPhonePage() {
   const router = useRouter()
   const { trust, reload } = useTrust()
-  const [phone, setPhone] = useState('+44 ')
+  const [phone, setPhone] = useState('+')
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -75,7 +75,7 @@ export default function VerifyPhonePage() {
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+44 7400 123456"
+              placeholder="+1, +44, +49…"
               required
             />
             <Button type="submit" variant={sentTo ? 'outline' : 'default'} disabled={busy} className="w-full">

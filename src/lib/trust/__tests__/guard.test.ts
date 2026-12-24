@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 const db = vi.hoisted(() => ({ getTrustStatus: vi.fn() }));
 vi.mock('@/lib/db/trust', () => db);
 
-import { requireDiasporaLister, requireTrusted } from '../guard';
+import { requireDiasporaLister, requireForumAccess, requireTrusted } from '../guard';
 import type { Profile } from '@/types/database';
 
 const limited = {
@@ -67,5 +67,27 @@ describe('requireDiasporaLister', () => {
   it('still refuses limited members first', async () => {
     db.getTrustStatus.mockResolvedValueOnce(limited);
     expect((await (await requireDiasporaLister({ ...member, phone_number: '+447400123456' }, 'post jobs'))!.json()).code).toBe('limited');
+  });
+});
+
+describe('requireForumAccess', () => {
+  const intro = { category_slug: 'general', forum_slug: 'introductions' };
+  const housing = { category_slug: 'life-abroad', forum_slug: 'housing' };
+  const me = { id: 'me' } as Profile;
+  const newMember = { ...limited, needs_vouch: false };
+
+  it('lets a new diaspora member post in Introductions but not elsewhere', async () => {
+    db.getTrustStatus.mockResolvedValue(newMember);
+    expect(await requireForumAccess(me, 'start forum topics', intro)).toBeNull();
+    expect((await requireForumAccess(me, 'start forum topics', housing))?.status).toBe(403);
+  });
+
+  it.each([
+    ['live in a home country', { lives_in_home_country: true }],
+    ['have not said where they live', { residence_set: false }],
+    ['need a vouch', { needs_vouch: true }],
+  ])('still refuses members who %s', async (_, extra) => {
+    db.getTrustStatus.mockResolvedValue({ ...newMember, ...extra });
+    expect((await requireForumAccess(me, 'start forum topics', intro))?.status).toBe(403);
   });
 });

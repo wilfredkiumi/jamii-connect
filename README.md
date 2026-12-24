@@ -1,6 +1,6 @@
 # Jamii Connect
 
-A community platform for the African and Caribbean diaspora in the UK: member directory, jobs, events, services, posts and forums.
+A community platform for the African and Caribbean diaspora across the UK, US, Europe and beyond: member directory, jobs, events, services, posts and forums.
 
 ## Tech stack
 

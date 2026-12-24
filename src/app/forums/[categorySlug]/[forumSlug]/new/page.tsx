@@ -33,14 +33,14 @@ export default function NewTopicPage() {
         setAuthenticated(!!user)
         setAuthChecked(true)
         if (!user) {
-          const loginUrl = `/login?callbackUrl=${encodeURIComponent(`/forums/${categorySlug}/${forumSlug}/new`)}`
-          router.replace(loginUrl)
+          const signupUrl = `/signup?callbackUrl=${encodeURIComponent(`/forums/${categorySlug}/${forumSlug}/new`)}`
+          router.replace(signupUrl)
         }
       })
       .catch(() => {
         setAuthChecked(true)
-        const loginUrl = `/login?callbackUrl=${encodeURIComponent(`/forums/${categorySlug}/${forumSlug}/new`)}`
-        router.replace(loginUrl)
+        const signupUrl = `/signup?callbackUrl=${encodeURIComponent(`/forums/${categorySlug}/${forumSlug}/new`)}`
+        router.replace(signupUrl)
       })
   }, [router, categorySlug, forumSlug])
 
@@ -63,7 +63,7 @@ export default function NewTopicPage() {
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="flex items-center justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-[var(--terracotta)]" />
-          <span className="ml-2 text-[var(--clay-600)]">Redirecting to login…</span>
+          <span className="ml-2 text-[var(--clay-600)]">Taking you to sign-up…</span>
         </div>
       </div>
     )
