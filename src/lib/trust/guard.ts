@@ -31,6 +31,29 @@ export async function requireTrusted(profile: Profile, action: string): Promise<
   );
 }
 
+/** Where new members can start topics and reply from day one: Introductions. */
+export function isOpenForum(categorySlug: string, forumSlug: string): boolean {
+  return categorySlug === 'general' && forumSlug === 'introductions';
+}
+
+/**
+ * Forum posting. Same as requireTrusted, except that Introductions skips the
+ * new-member wait. The diaspora checks still apply there: members living in a
+ * home country, or flagged as needing a vouch, are refused as anywhere else.
+ */
+export async function requireForumAccess(
+  profile: Profile,
+  action: string,
+  forum: { category_slug: string; forum_slug: string }
+): Promise<NextResponse | null> {
+  if (isOpenForum(forum.category_slug, forum.forum_slug)) {
+    const status = await getTrustStatus(profile);
+    const cleared = !status.needs_vouch || status.vouched;
+    if (status.residence_set && !status.lives_in_home_country && cleared) return null;
+  }
+  return requireTrusted(profile, action);
+}
+
 /**
  * Jobs, services and events are where people sell, so they need more than
  * trust: a verified mobile from outside the home countries. That keeps the

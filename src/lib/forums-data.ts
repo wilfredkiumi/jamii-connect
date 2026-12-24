@@ -41,10 +41,10 @@ export const forumCategories: ForumCategory[] = [
     ],
   },
   {
-    id: 'life-in-uk',
-    name: 'Life in the UK',
-    slug: 'life-in-uk',
-    description: 'Topics related to living, working, and studying in the UK.',
+    id: 'life-abroad',
+    name: 'Life in the UK, US, Europe and beyond',
+    slug: 'life-abroad',
+    description: 'Living, working and studying wherever you’ve settled.',
     forums: [
       {
         id: 'housing',
@@ -82,7 +82,7 @@ export const forumCategories: ForumCategory[] = [
         id: 'events-meetups',
         name: 'Events & Meetups',
         slug: 'events-meetups',
-        description: 'Organize and discuss community gatherings and events.',
+        description: 'Organise and discuss community gatherings and events.',
         postCount: 150,
         lastActivity: 'Yesterday',
       },
@@ -90,7 +90,7 @@ export const forumCategories: ForumCategory[] = [
         id: 'food-recipes',
         name: 'Food & Recipes',
         slug: 'food-recipes',
-        description: 'Share your favorite African & Caribbean recipes and discuss local eateries.',
+        description: 'Share your favourite African & Caribbean recipes and discuss local eateries.',
         postCount: 95,
         lastActivity: '4 hours ago',
       },

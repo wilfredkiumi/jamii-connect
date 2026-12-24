@@ -21,7 +21,7 @@ import { toast } from 'sonner'
 import { ListingWriter } from './ListingWriter'
 import { format } from 'date-fns'
 import type { Event } from '@/types/database'
-import { LISTING_COUNTRIES } from '@jamii/validation'
+import { LISTING_COUNTRIES, currencyForCountry } from '@jamii/validation'
 
 const eventTypes = [
   { value: 'conference', label: 'Conference' },
@@ -84,7 +84,9 @@ export function EventForm({ existing }: { existing?: Event }) {
   })
 
   const handleInputChange = (field: keyof EventFormData, value: string | boolean) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
+    // A new listing takes the currency of the country it's in.
+    const currency = field === 'country' && !existing ? currencyForCountry(String(value)) : null
+    setFormData((prev) => ({ ...prev, [field]: value, ...(currency && { currency: currency }) }))
   }
 
   const addTag = () => {

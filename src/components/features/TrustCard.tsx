@@ -76,8 +76,9 @@ export default function TrustCard() {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          To keep Join Jamii safe and for the diaspora, new members can browse, connect and RSVP straight away. Posting,
-          listing jobs, services and events, and adding notes to connection requests unlock when:
+          To keep Join Jamii safe and for the diaspora, new members can browse, connect, RSVP and say hello in
+          Introductions straight away. Posting elsewhere, listing jobs, services and events, and adding notes to connection
+          requests unlock when:
         </p>
         <ul className="space-y-2">
           <Step done={trust.residence_set}>

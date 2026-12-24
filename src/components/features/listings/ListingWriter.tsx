@@ -16,7 +16,7 @@ export interface ListingDraft {
 }
 
 const PLACEHOLDER: Record<'job' | 'event' | 'service', string> = {
-  job: 'e.g. Junior accountant, Birmingham office, £28-32k, 2 days remote, must know Xero, apply by email to jobs@…',
+  job: 'e.g. Junior accountant, Atlanta office, $55-60k, 2 days remote, must know QuickBooks, apply by email to jobs@…',
   event: 'e.g. Ghanaian Independence Day party, Sat 7 March, 7pm till late, Digbeth, £15, DJ and jollof, family friendly till 10',
   service: 'e.g. Braiding and locs in Croydon, 10 years experience, home visits, kids welcome, book on WhatsApp',
 }

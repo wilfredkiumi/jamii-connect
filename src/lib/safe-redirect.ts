@@ -16,3 +16,10 @@ export function safeCallbackUrl(raw: string | null | undefined, fallback = '/das
     return fallback;
   }
 }
+
+/** Adds where to go after auth to an auth page link, so it survives sign-up, verify and log-in. */
+export function withCallback(path: string, callbackUrl: string | null | undefined): string {
+  const target = safeCallbackUrl(callbackUrl, '');
+  if (!target || target === '/dashboard') return path;
+  return `${path}?callbackUrl=${encodeURIComponent(target)}`;
+}

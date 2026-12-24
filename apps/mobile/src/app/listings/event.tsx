@@ -1,5 +1,5 @@
 import type { Event } from '@jamii/types';
-import { eventCreateSchema } from '@jamii/validation';
+import { currencyForCountry, eventCreateSchema } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -36,7 +36,7 @@ const blank: Form = {
   end: null,
   is_virtual: false,
   location: '',
-  country: 'United Kingdom',
+  country: '',
   description: '',
   is_free: true,
   price: '',
@@ -89,6 +89,9 @@ export default function EventFormScreen() {
   if (!form) return <Loading />;
 
   const set = <K extends keyof Form>(key: K) => (value: Form[K]) => setForm({ ...form, [key]: value });
+  // A new listing takes the currency of the country it's in.
+  const setCountry = (country: Form['country']) =>
+    setForm({ ...form, country, currency: (!id && currencyForCountry(country)) || form.currency });
   const submit = () => {
     const { start, end, ...rest } = form;
     if (!start) return setErrors({ start_date: 'Choose when it starts' });
@@ -121,7 +124,7 @@ export default function EventFormScreen() {
         error={errors.location}
         placeholder={form.is_virtual ? 'e.g. Zoom, link sent on booking' : 'e.g. The Mailbox, Birmingham'}
       />
-      {!form.is_virtual ? <OptionPicker label="Country" options={COUNTRIES} value={form.country} onChange={set('country')} /> : null}
+      {!form.is_virtual ? <OptionPicker label="Country" options={COUNTRIES} value={form.country} onChange={setCountry} /> : null}
       <TextField
         label="About the event"
         value={form.description}

@@ -24,7 +24,7 @@ export const communities: Community[] = [
     flag: '🇳🇬',
     flagCode: 'NG',
     heritage: ['Nigeria'],
-    blurb: 'The largest diaspora community on Join Jamii — from Lagos to London, Houston to Toronto.',
+    blurb: 'From Lagos to London, Houston to Toronto.',
   },
   {
     name: 'Kenyan',

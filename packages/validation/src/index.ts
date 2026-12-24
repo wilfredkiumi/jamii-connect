@@ -319,3 +319,15 @@ export function genderLabel(gender: string | null | undefined, description?: str
   if (gender === 'self_described') return description?.trim() || null;
   return GENDER_OPTIONS.find((o) => o.value === gender)?.label ?? null;
 }
+
+const EURO_COUNTRIES = ['IE', 'DE', 'FR', 'NL', 'BE'];
+
+/** The currency to suggest once a listing's country is picked, or null to leave it as it is. */
+export function currencyForCountry(country: string | null | undefined): 'GBP' | 'USD' | 'EUR' | 'CAD' | 'AUD' | null {
+  const code = getCountryCode(country);
+  if (code === 'GB') return 'GBP';
+  if (code === 'US') return 'USD';
+  if (code === 'CA') return 'CAD';
+  if (code === 'AU') return 'AUD';
+  return code && EURO_COUNTRIES.includes(code) ? 'EUR' : null;
+}

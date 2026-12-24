@@ -95,7 +95,7 @@ export default function EventDetailPage() {
     // The viewer may still be loading if RSVP is pressed straight away, so wait for it.
     const member = viewer ?? (await loadViewer())
     if (!member) {
-      router.push(`/login?callbackUrl=${encodeURIComponent(`/events/${event.id}`)}`)
+      router.push(`/signup?callbackUrl=${encodeURIComponent(`/events/${event.id}`)}`)
       return
     }
     setRsvpBusy(true)

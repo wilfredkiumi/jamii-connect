@@ -59,8 +59,12 @@ export async function middleware(request: NextRequest) {
 
   if (!authenticated && isProtectedRoute) {
     const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.searchParams.set('callbackUrl', pathname);
+    // Public pages invite visitors to connect and to start topics, so most
+    // signed-out people arriving at either are new.
+    const inviting = pathname.startsWith('/connections') || pathname.startsWith('/forums/');
+    url.pathname = inviting ? '/signup' : '/login';
+    url.search = '';
+    url.searchParams.set('callbackUrl', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(url);
   }
 

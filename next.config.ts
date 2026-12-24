@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: photosCdn ? [new URL(`${photosCdn.replace(/\/$/, "")}/avatars/**`)] : [],
   },
+  async redirects() {
+    return [{ source: "/forums/life-in-uk/:path*", destination: "/forums/life-abroad/:path*", permanent: true }];
+  },
   // The service worker must never be served from a cache, or members get
   // stuck on an old version of the app.
   async headers() {

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
-import { safeCallbackUrl } from '@/lib/safe-redirect'
+import { safeCallbackUrl, withCallback } from '@/lib/safe-redirect'
 import { rememberInvite, claimPendingInvitation } from '@/lib/invitations-client'
 import { DiasporaRulesNotice, ResidenceWarning } from '@/components/features/DiasporaNotice'
 import { applyPendingCountries, rememberSignupCountries, ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
@@ -62,7 +62,7 @@ function SignUpForm() {
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {
         toast.success('Account created! Please check your email to verify your account.')
         rememberAuthEmail(email)
-        router.push('/verify-email')
+        router.push(withCallback('/verify-email', callbackUrl))
       } else {
         toast.error('Account creation requires additional steps')
       }
@@ -232,7 +232,7 @@ function SignUpForm() {
 
           <p className="text-sm text-[var(--clay-600)] text-center">
             Already have an account?{' '}
-            <Link href="/login" className="text-[var(--terracotta)] hover:underline font-medium">
+            <Link href={withCallback('/login', callbackUrl)} className="text-[var(--terracotta)] hover:underline font-medium">
               Log in
             </Link>
           </p>

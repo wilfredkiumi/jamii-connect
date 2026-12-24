@@ -1,5 +1,5 @@
 import type { Service } from '@jamii/types';
-import { serviceCreateSchema } from '@jamii/validation';
+import { currencyForCountry, serviceCreateSchema } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -33,7 +33,7 @@ const blank: Form = {
   category: '',
   description: '',
   location: '',
-  country: 'United Kingdom',
+  country: '',
   service_area: [],
   pricing_type: 'custom',
   pricing_amount: '',
@@ -84,6 +84,9 @@ export default function ServiceFormScreen() {
   if (!form) return <Loading />;
 
   const set = <K extends keyof Form>(key: K) => (value: Form[K]) => setForm({ ...form, [key]: value });
+  // A new listing takes the currency of the country it's in.
+  const setCountry = (country: Form['country']) =>
+    setForm({ ...form, country, pricing_currency: (!id && currencyForCountry(country)) || form.pricing_currency });
   const submit = () => {
     const result = validate(serviceCreateSchema, form);
     if ('errors' in result) return setErrors(result.errors);
@@ -106,7 +109,7 @@ export default function ServiceFormScreen() {
         style={{ height: 140, paddingTop: 12, textAlignVertical: 'top' }}
       />
       <TextField label="City (optional)" value={form.location} onChangeText={set('location')} error={errors.location} />
-      <OptionPicker label="Country" options={COUNTRIES} value={form.country} onChange={set('country')} />
+      <OptionPicker label="Country" options={COUNTRIES} value={form.country} onChange={setCountry} />
       <TagInput label="Areas you cover (optional)" values={form.service_area} onChange={set('service_area')} placeholder="e.g. West Midlands, then press return" />
       <OptionPicker label="Pricing" options={PRICING_TYPES} value={form.pricing_type} onChange={set('pricing_type')} />
       {form.pricing_type !== 'custom' ? (
