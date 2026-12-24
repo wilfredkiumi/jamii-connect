@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Flag from '@/components/landing/Flag'
 import { communities } from '@/lib/communities-data'
 
 function shuffled<T>(arr: T[]): T[] {
@@ -17,41 +18,21 @@ export default function CommunityStrip() {
   // Shuffle on mount so no single country is always first; SSR renders the
   // default order, then the client reorders after hydration.
   const [ordered, setOrdered] = useState(communities)
-  const [offset, setOffset] = useState(0)
 
   useEffect(() => {
     setOrdered(shuffled(communities))
   }, [])
 
-  // Auto-rotate every 4s, advancing by one position so the strip feels alive.
-  useEffect(() => {
-    const id = setInterval(() => setOffset((o) => o + 1), 4000)
-    return () => clearInterval(id)
-  }, [])
-
-  // Rotate the array by offset (mod length) so the first slot cycles.
-  const displayed = [...ordered]
-  if (displayed.length > 0) {
-    const shift = offset % displayed.length
-    for (let i = 0; i < shift; i++) displayed.push(displayed.shift()!)
-  }
-  // Show 8 at a time on desktop, fewer on mobile.
-  const visible = displayed.slice(0, 8)
-
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-      {visible.map((community, i) => (
+    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      {ordered.map((community) => (
         <Link
-          key={`${community.name}-${i}`}
+          key={community.slug}
           href={`/communities/${community.slug}`}
-          className="group flex flex-col items-center p-4 rounded-xl border border-[var(--clay-200)] bg-white hover:border-[var(--terracotta)]/30 hover:shadow-md transition-all duration-200"
+          className="flex flex-col items-center gap-3 rounded-[14px] border border-[var(--sand-300)] bg-white px-2 pb-[18px] pt-[22px] text-center text-[15px] font-semibold text-[var(--clay)] shadow-xs transition-colors hover:border-[var(--terracotta)]"
         >
-          <span className="text-3xl mb-2 group-hover:scale-110 transition-transform">
-            {community.flag}
-          </span>
-          <span className="text-sm font-medium text-[var(--clay)] text-center">
-            {community.name}
-          </span>
+          <Flag code={community.flagCode} className="h-8 w-12" />
+          {community.name}
         </Link>
       ))}
     </div>
