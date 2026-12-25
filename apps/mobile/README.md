@@ -10,7 +10,7 @@ one account works everywhere.
 Five tabs along the bottom: **Home** (feed and new post with photos), **Events**,
 **Work** (jobs and services), **Connections** (requests, your connections,
 member search) and **Me** (profile, photo, edit profile, my listings with
-promoted status, sign out, delete account). Detail pages for events, jobs,
+promoted status, your invite link, sign out, delete account). Detail pages for events, jobs,
 services and members, with Report on each.
 
 Promotions are bought on joinjamii.com only. The app shows what's promoted and

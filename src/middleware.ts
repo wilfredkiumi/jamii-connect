@@ -47,7 +47,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // '/profile' is matched exactly below: /profile/<id> is a member's public page.
-  const protectedRoutes = ['/dashboard', '/admin', '/my-listings', '/connections', '/jobs/post', '/events/create', '/services/add', '/posts/new', '/notifications', '/verify-phone', '/business'];
+  const protectedRoutes = ['/dashboard', '/admin', '/my-listings', '/connections', '/jobs/post', '/events/create', '/services/add', '/posts/new', '/notifications', '/verify-phone', '/business', '/invite-friends'];
   const isProtectedRoute =
     protectedRoutes.some(route => pathname.startsWith(route)) ||
     pathname === '/profile' ||

@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/api/', '/admin', '/dashboard', '/my-listings', '/notifications',
-        '/verify-phone', '/verify-email', '/forgot-password', '/invite/', '/search', '/unsubscribed',
+        '/verify-phone', '/verify-email', '/forgot-password', '/invite/', '/invite-friends', '/search', '/unsubscribed',
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

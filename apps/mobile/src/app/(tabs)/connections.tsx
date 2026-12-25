@@ -9,6 +9,7 @@ import { CountrySelect } from '@/components/country-select';
 import { Avatar, Button, Card, CenteredMessage, Loading, Segmented, TextField } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { place } from '@/lib/format';
+import { useInvite } from '@/lib/invite';
 import { colours, space, type } from '@/lib/theme';
 
 type Item =
@@ -55,6 +56,7 @@ export default function Connections() {
   const [livesIn, setLivesIn] = useState('');
   const [from, setFrom] = useState('');
   const [view, setView] = useState<'members' | 'mine'>('members');
+  const invite = useInvite();
   const q = search.trim();
   const filtering = q.length >= 2 || Boolean(livesIn) || Boolean(from);
   const me = useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.getUserProfile<ProfileWithStats>()) });
@@ -143,6 +145,10 @@ export default function Connections() {
             <CountrySelect label="Lives in" anyLabel="Lives anywhere" value={livesIn} countries={RESIDENCE_COUNTRIES} onChange={setLivesIn} />
             <CountrySelect label="From" anyLabel="From anywhere" value={from} countries={ORIGIN_COUNTRIES} onChange={setFrom} />
           </View>
+          <Card onPress={invite.share} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.md }}>
+            <Text style={type.body}>Know someone who should be here?</Text>
+            <Text style={{ color: colours.terracotta, fontWeight: '600' }}>Invite</Text>
+          </Card>
         </View>
       }
       renderSectionHeader={({ section }) => <Text style={[type.heading, { marginTop: space.lg, marginBottom: space.sm }]}>{section.title}</Text>}

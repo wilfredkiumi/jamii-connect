@@ -33,3 +33,15 @@ export async function claimPendingInvitation() {
     // Network error: keep the code and try again on the next sign-in.
   }
 }
+
+export interface ShareableInvite {
+  code: string;
+  status: string;
+  /** Set on email invites, which are single-use and belong to one person. */
+  invitee_email: string | null;
+}
+
+/** The member's reusable share link code, never an email invite's single-use one. */
+export function shareCode(invitations: ShareableInvite[] | undefined): string | undefined {
+  return invitations?.find((i) => i.status === 'pending' && !i.invitee_email)?.code;
+}

@@ -185,7 +185,6 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       uploadJpeg<{ avatar_url: string | null }>('/api/profile/photo', 'PUT', photo),
     removeProfilePhoto: () => request<{ avatar_url: string | null }>('/api/profile/photo', { method: 'DELETE' }),
 
-    // Invites
     // Trust: phone verification and vouching
     getTrustStatus: <T>() => request<T>('/api/me/trust'),
     startPhoneVerification: (phone: string) =>
@@ -199,6 +198,9 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
     vouchFor: (memberId: string) =>
       request<{ ok: true }>(`/api/profiles/${encodeURIComponent(memberId)}/vouch`, { method: 'POST' }),
 
+    // Invites
+    /** The member's reusable share link, created the first time it's asked for. */
+    getInviteLink: () => request<{ invitation: { code: string } }>('/api/invitations', { method: 'POST' }),
     sendEmailInvite: (email: string, note?: string) =>
       request<{ ok: true }>('/api/invitations/email', { method: 'POST', body: JSON.stringify({ email, note }) }),
 

@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { shareCode, type ShareableInvite } from '@/lib/invitations-client'
 import { Copy, Share2, Users, MessageCircle, Check, Mail } from 'lucide-react'
 
 interface InviteData {
-  invitations: { code: string; status: string; created_at: string }[]
+  invitations: ShareableInvite[]
   stats: { claimed: number; pending: number; total: number }
 }
 
@@ -60,7 +61,7 @@ export default function InviteCard() {
     }
   }
 
-  const activeCode = data?.invitations.find((i) => i.status === 'pending')?.code
+  const activeCode = shareCode(data?.invitations)
   const inviteUrl = activeCode ? `${origin}/invite/${activeCode}` : ''
   const inviteText = `Join me on Join Jamii — the home for the African & Caribbean diaspora. ${inviteUrl}`
 

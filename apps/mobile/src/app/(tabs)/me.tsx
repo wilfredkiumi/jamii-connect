@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 
+import { InviteCard } from '@/components/invite-card';
 import { TrustCard } from '@/components/trust-card';
 import { Avatar, Button, Card, CenteredMessage, Loading } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
@@ -139,6 +140,8 @@ export default function Me() {
         </View>
         <Button title="Edit profile" variant="secondary" onPress={() => router.push('/profile/edit')} style={{ alignSelf: 'stretch', marginTop: space.md }} />
       </Card>
+
+      <InviteCard />
 
       <TrustCard />
 
