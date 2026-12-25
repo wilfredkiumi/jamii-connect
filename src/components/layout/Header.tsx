@@ -27,6 +27,10 @@ import {
   BookOpen,
   LayoutList,
   BellRing,
+  Building2,
+  Flag,
+  Mail,
+  UserPlus,
 } from 'lucide-react';
 import { signOutUser, getAuthenticatedUser } from '@/lib/amplify/auth';
 import NotificationBell from '@/components/features/notifications/NotificationBell';
@@ -41,6 +45,7 @@ interface User {
   firstName: string;
   lastName: string;
   profileImage?: string;
+  isAdmin?: boolean;
 }
 
 const navigation = [
@@ -71,6 +76,7 @@ export function Header() {
             firstName,
             lastName: rest.join(' '),
             profileImage: profile.avatar_url ?? undefined,
+            isAdmin: profile.is_admin,
           });
         } else {
           // Signed in but the profile didn't load: still show the member menu,
@@ -173,8 +179,27 @@ export function Header() {
                     <Link href="/profile"><Settings className="mr-2 h-4 w-4" />Profile</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
+                    <Link href="/invite-friends"><UserPlus className="mr-2 h-4 w-4" />Invite friends</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link href="/notifications?tab=settings"><BellRing className="mr-2 h-4 w-4" />Notification settings</Link>
                   </DropdownMenuItem>
+                  {/* Only hides the links: the admin APIs check is_admin themselves. */}
+                  {user.isAdmin && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="text-xs text-[var(--clay-500)]">Admin</DropdownMenuLabel>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/reports"><Flag className="mr-2 h-4 w-4" />Reports</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/messages"><Mail className="mr-2 h-4 w-4" />Messages</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/businesses"><Building2 className="mr-2 h-4 w-4" />Businesses</Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
                     <LogOut className="mr-2 h-4 w-4" />Sign out
