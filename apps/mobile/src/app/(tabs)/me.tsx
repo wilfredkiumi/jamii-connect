@@ -3,12 +3,13 @@ import { genderLabel, getCountryFlag } from '@jamii/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { InviteCard } from '@/components/invite-card';
 import { TrustCard } from '@/components/trust-card';
 import { Avatar, Button, Card, CenteredMessage, Loading } from '@/components/ui';
+import { setAnalyticsConsent, useAnalyticsConsent } from '@/lib/analytics';
 import { api, unwrap } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
@@ -36,6 +37,25 @@ function Row({ label, onPress, danger }: { label: string; onPress: () => void; d
     <Pressable onPress={onPress} style={({ pressed }) => ({ paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
       <Text style={[type.body, { color: danger ? '#B91C1C' : colours.clay, fontWeight: '500' }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+function AnalyticsRow() {
+  const consent = useAnalyticsConsent();
+  if (consent === 'off') return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}>
+      <View style={{ flex: 1 }}>
+        <Text style={[type.body, { color: colours.clay, fontWeight: '500' }]}>Share app usage</Text>
+        <Text style={type.small}>Helps us see which screens people find useful.</Text>
+      </View>
+      <Switch
+        value={consent === 'granted'}
+        onValueChange={(on) => setAnalyticsConsent(on ? 'granted' : 'denied')}
+        trackColor={{ true: colours.terracotta }}
+        accessibilityLabel="Share app usage"
+      />
+    </View>
   );
 }
 
@@ -195,6 +215,7 @@ export default function Me() {
       </Card>
 
       <Card style={{ paddingVertical: space.sm }}>
+        <AnalyticsRow />
         <Row label="Privacy Policy" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/privacy`)} />
         <Row label="Terms" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/terms`)} />
         <Row label="Contact support" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/contact`)} />
