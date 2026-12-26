@@ -16,11 +16,17 @@ function gtag(..._args: unknown[]) {
   w.dataLayer.push(arguments);
 }
 
-let loaded = false;
+const DISABLE_FLAG = `ga-disable-${GA_ID}` as const;
 
-function loadTag(page: Record<string, string>) {
-  if (loaded) return;
-  loaded = true;
+let tag: Promise<void> | null = null;
+
+/**
+ * Loads Google's tag once. While it starts up it sends its own page view with the
+ * raw address and title, even with `send_page_view: false`, so it must load while
+ * the disable flag is on. Turn the flag off only once this resolves.
+ */
+function loadTag(page: Record<string, string>): Promise<void> {
+  if (tag) return tag;
   gtag('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',
@@ -39,7 +45,11 @@ function loadTag(page: Record<string, string>) {
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  tag = new Promise((resolve) => {
+    script.onload = () => setTimeout(resolve, 0);
+  });
   document.head.appendChild(script);
+  return tag;
 }
 
 /** Loads Google Analytics after consent and reports each page visited. */
@@ -50,13 +60,13 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     if (consent === 'off') return;
-    const allowed = consent === 'granted' && isTrackedPath(pathname);
-    (window as unknown as GtagWindow)[`ga-disable-${GA_ID}`] = !allowed;
+    const w = window as unknown as GtagWindow;
+    w[DISABLE_FLAG] = true;
     if (consent !== 'granted') {
       clearAnalyticsCookies();
       return;
     }
-    if (!allowed) return;
+    if (!isTrackedPath(pathname)) return;
 
     const url = reportableUrl(window.location.href);
     const referrer =
@@ -66,9 +76,17 @@ export function GoogleAnalytics() {
     // and profile titles contain the member's name. `set` makes the automatic
     // events (scrolls, downloads) use the same cleaned values.
     const page = { page_location: url, page_referrer: referrer, page_title: new URL(url).pathname };
-    loadTag(page);
-    gtag('set', page);
-    gtag('event', 'page_view', page);
+    let current = true;
+    loadTag(page).then(() => {
+      // They may have moved on or changed their answer while the tag loaded.
+      if (!current) return;
+      w[DISABLE_FLAG] = false;
+      gtag('set', page);
+      gtag('event', 'page_view', page);
+    });
+    return () => {
+      current = false;
+    };
   }, [consent, pathname]);
 
   return null;
