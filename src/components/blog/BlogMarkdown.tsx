@@ -11,6 +11,11 @@ const components: Components = {
   p: ({ children }) => <p className="my-4">{children}</p>,
   ul: ({ children }) => <ul className="my-4 list-disc space-y-2 pl-6">{children}</ul>,
   ol: ({ children }) => <ol className="my-4 list-decimal space-y-3 pl-6">{children}</ol>,
+  blockquote: ({ children }) => (
+    <blockquote className="my-6 rounded-lg bg-[var(--sand)] px-5 py-2 text-[var(--clay)] dark:bg-[var(--clay-800)] dark:text-[var(--clay-50)]">
+      {children}
+    </blockquote>
+  ),
   a: ({ href = '', children }) => {
     const className =
       'text-[var(--terracotta)] underline underline-offset-4 hover:text-[var(--terracotta-light)] dark:text-[var(--gold-light)]';

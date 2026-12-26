@@ -68,6 +68,16 @@ Film and television is the exception. Pact only endorses exceptional talent, so 
 
 ## What evidence do you need?
 
+### What mattered most for our founder
+
+Wilfred Kiumi, founder of Join Jamii, was endorsed as exceptional talent. This is his advice:
+
+> I have gone through the process and it was seamless. The most important thing was providing evidence of a sustained media presence. The work you have been doing in the five years before you apply needs to be in the public domain and verifiable, such as coverage in major media outlets or speaking at major conferences.
+
+The official guidance points the same way. In tech, you must show that others have recognised you in the last five years, and speaking at a prestigious conference is one of the examples GOV.UK gives. In the arts, fashion, design and architecture, international media recognition is one of the types of evidence you can use.
+
+So start before you apply. Search your own name and list what a stranger could check: articles, interviews, talks, awards. Save the link, the date and the publication for each one. If the list is short, build it up first.
+
 ### For digital technology
 
 - A CV of up to three pages
