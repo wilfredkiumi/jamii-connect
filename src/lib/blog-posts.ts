@@ -1,3 +1,5 @@
+import { globalTalentVisaUk } from './blog/global-talent-visa-uk';
+
 export interface BlogPost {
   slug: string;
   title: string;
@@ -5,12 +7,25 @@ export interface BlogPost {
   date: string;
   image: string;
   category: string;
+  /** Search result and share text, under 160 characters. */
+  description?: string;
   content: string; // Markdown content
 }
 
 // Real people only, and only with their agreement: UK consumer law (DMCC Act 2024)
 // bars presenting invented stories as real.
 export const blogPosts: BlogPost[] = [
+  {
+    slug: 'global-talent-visa-uk',
+    title: 'Global Talent visa UK: a guide for African applicants',
+    author: 'Join Jamii Team',
+    date: '2026-12-26',
+    image: '/globe.svg',
+    category: 'Guide',
+    description:
+      'No job offer or sponsor needed. Which route fits you, what it costs for a family, the evidence you need, and how many Africans get the visa.',
+    content: globalTalentVisaUk,
+  },
   {
     slug: 'navigating-uk-immigration',
     title: 'Navigating UK Immigration as a Kenyan',
