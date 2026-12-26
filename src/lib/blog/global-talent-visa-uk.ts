@@ -71,7 +71,7 @@ Film and television is the exception. Pact only endorses exceptional talent, so 
 Wilfred Kiumi, founder of Join Jamii, did not arrive in the UK on a Global Talent visa. He came in 2018 to study for a master's in film distribution and marketing at Birmingham City University (BCU).
 
 1. **A workshop at university.** While at BCU he went to a session on how to start a business in the UK. He wrote a business plan and a panel reviewed it. The university then gave him the sponsorship letter he needed for a Start-up visa.
-2. **A start-up in lockdown.** COVID hit and there was little he could do, so his visa was extended by a year. He used the time to build and test the first version of his platform, Vumi Central.
+2. **A start-up in lockdown.** COVID hit and there was little he could do, so his visa was extended by a year. He used the time to build and test the first version of his platform, [Vumi Central](https://vumicentral.com).
 3. **A better fit.** Then he found the Global Talent visa. He had about 15 years behind him in film, media, training and creative tech.
 4. **The tech route, with a film background.** His work at ADMI, the creative media and tech school he founded, had also involved a lot of gaming and tech. So he applied under digital technology, not film.
 5. **Endorsed, then switched.** He was endorsed as exceptional talent and applied for the visa without leaving the UK.
