@@ -26,49 +26,6 @@ export const blogPosts: BlogPost[] = [
       'No job offer or sponsor needed. Which route fits you, what it costs for a family, the evidence you need, and how many Africans get the visa.',
     content: globalTalentVisaUk,
   },
-  {
-    slug: 'navigating-uk-immigration',
-    title: 'Navigating UK Immigration as a Kenyan',
-    author: 'Join Jamii Team',
-    date: '2025-06-20',
-    image: '/globe.svg',
-    category: 'Article',
-    content: `
-# Navigating UK Immigration as a Kenyan
-
-Welcome to the UK! Understanding the immigration process can be complex, but we're here to help.
-
-## Visa Types
-
-There are various visa routes available for Kenyans looking to live, work, or study in the UK. Common types include:
-
-*   **Skilled Worker Visa**: For those with a job offer from a licensed sponsor.
-*   **Student Visa**: For individuals coming to the UK for higher education.
-*   **Family Visa**: For those joining family members already settled in the UK.
-
-## Application Process
-
-The application process typically involves:
-
-1.  **Gathering Documents**: Passport, visa application form, financial proof, English proficiency, etc.
-2.  **Online Application**: Completing the application form on the UK government's website.
-3.  **Biometrics Appointment**: Attending an appointment at a visa application centre to provide fingerprints and a photograph.
-4.  **Decision**: Awaiting a decision on your application.
-
-## Key Considerations
-
-*   **English Language Requirement**: Most visa routes require you to prove your English language proficiency.
-*   **Financial Requirements**: You must demonstrate you have sufficient funds to support yourself without relying on public funds.
-*   **Healthcare Surcharge**: You will likely need to pay an Immigration Health Surcharge as part of your application.
-
-## Useful Resources
-
-*   [GOV.UK Visas and Immigration](https://www.gov.uk/browse/visas-immigration)
-*   [Immigration Advisers](https://www.gov.uk/find-an-immigration-adviser)
-
-Remember, immigration rules can change, so always refer to the official UK government website for the most up-to-date information.
-    `,
-  },
 ];
 
 /** The body without its leading "# Title" line, which the page already shows. */
