@@ -14,6 +14,7 @@ import { Hub } from 'aws-amplify/utils';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { api } from './api';
+import { applyPendingNews, rememberSignupNews } from './pending-news';
 import { unregisterForPush } from './push';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
@@ -28,7 +29,7 @@ interface AuthContextValue {
   status: Status;
   member: Member | null;
   signIn: (email: string, password: string) => Promise<'done' | 'confirm'>;
-  signUp: (input: { email: string; password: string; name: string }) => Promise<void>;
+  signUp: (input: { email: string; password: string; name: string; wantsNews: boolean }) => Promise<void>;
   /** Confirms the email; signs straight in when the password is still in memory from sign-up. Returns whether it did. */
   confirmSignUp: (email: string, code: string) => Promise<boolean>;
   resendCode: (email: string) => Promise<void>;
@@ -80,16 +81,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn: async (email, password) => {
         const result = await signIn({ username: email.trim().toLowerCase(), password });
         if (result.nextStep.signInStep === 'CONFIRM_SIGN_UP') return 'confirm';
+        await applyPendingNews(email);
         await refresh();
         return 'done';
       },
-      signUp: async ({ email, password, name }) => {
+      signUp: async ({ email, password, name, wantsNews }) => {
         await signUp({
           username: email.trim().toLowerCase(),
           password,
           options: { userAttributes: { email: email.trim().toLowerCase(), name: name.trim() } },
         });
         pendingSignUp.current = { email: email.trim().toLowerCase(), password };
+        await rememberSignupNews(email, wantsNews);
       },
       confirmSignUp: async (email, code) => {
         const username = email.trim().toLowerCase();
@@ -98,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         pendingSignUp.current = null;
         if (pending?.email !== username) return false;
         await signIn({ username, password: pending.password });
+        await applyPendingNews(email);
         await refresh();
         return true;
       },

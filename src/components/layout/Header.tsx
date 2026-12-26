@@ -27,7 +27,7 @@ import {
   BookOpen,
   LayoutList,
   BellRing,
-  Building2,
+  Building2, Megaphone,
   Flag,
   Mail,
   UserPlus,
@@ -197,6 +197,9 @@ export function Header() {
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link href="/admin/businesses"><Building2 className="mr-2 h-4 w-4" />Businesses</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/news"><Megaphone className="mr-2 h-4 w-4" />News emails</Link>
                       </DropdownMenuItem>
                     </>
                   )}

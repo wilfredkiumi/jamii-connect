@@ -15,6 +15,7 @@ import { safeCallbackUrl, withCallback } from '@/lib/safe-redirect'
 import { rememberInvite, claimPendingInvitation } from '@/lib/invitations-client'
 import { DiasporaRulesNotice, ResidenceWarning } from '@/components/features/DiasporaNotice'
 import { applyPendingCountries, rememberSignupCountries, ORIGIN_COUNTRIES, RESIDENCE_COUNTRIES } from '@/lib/pending-countries'
+import { applyPendingNews, rememberSignupNews } from '@/lib/pending-news'
 import { CountryPicker } from '@/components/features/CountryPicker'
 import { Loader2 } from 'lucide-react'
 
@@ -25,6 +26,7 @@ function SignUpForm() {
   const [lastName, setLastName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [agreed, setAgreed] = useState(false)
+  const [wantsNews, setWantsNews] = useState(false)
   const [country, setCountry] = useState('')
   const [heritage, setHeritage] = useState('')
   const router = useRouter()
@@ -51,12 +53,13 @@ function SignUpForm() {
     setIsLoading(true)
     // Saved onto the profile at first sign-in, once the account exists.
     rememberSignupCountries({ country, heritage })
+    rememberSignupNews(email, wantsNews)
 
     try {
       const { userId, isSignUpComplete, nextStep } = await signUpUser(email, password, firstName, lastName)
 
       if (isSignUpComplete) {
-        await Promise.all([claimPendingInvitation(), applyPendingCountries()])
+        await Promise.all([claimPendingInvitation(), applyPendingCountries(), applyPendingNews(email)])
         toast.success('Account created successfully! Welcome to Join Jamii.')
         router.push(callbackUrl)
       } else if (nextStep?.signUpStep === 'CONFIRM_SIGN_UP') {
@@ -187,7 +190,7 @@ function SignUpForm() {
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
                 required
-                className="mt-1 h-4 w-4 accent-[var(--terracotta)]"
+                className="mt-1 h-4 w-4 shrink-0 accent-[var(--terracotta)]"
               />
               <label htmlFor="agree" className="text-sm text-[var(--clay-700)] leading-snug">
                 I am 16 or over and I agree to the{' '}
@@ -199,6 +202,18 @@ function SignUpForm() {
                   Privacy Policy
                 </Link>
                 .
+              </label>
+            </div>
+            <div className="flex items-start gap-3">
+              <input
+                id="news"
+                type="checkbox"
+                checked={wantsNews}
+                onChange={(e) => setWantsNews(e.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-[var(--terracotta)]"
+              />
+              <label htmlFor="news" className="text-sm text-[var(--clay-700)] leading-snug">
+                Email me news and offers from Join Jamii. Optional, and you can stop at any time.
               </label>
             </div>
             <Button

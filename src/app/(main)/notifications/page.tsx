@@ -15,6 +15,7 @@ import {
 } from '@/lib/api/client'
 import type { Notification } from '@/lib/db/notifications'
 import { timeAgo } from '@/components/features/notifications/time-ago'
+import NewsEmailsCard from '@/components/features/NewsEmailsCard'
 import SponsoredTopicsCard from '@/components/features/SponsoredTopicsCard'
 
 type Frequency = 'daily' | 'weekly' | 'off'
@@ -198,6 +199,8 @@ export default function NotificationsPage() {
                   ))}
                 </CardContent>
               </Card>
+
+              <NewsEmailsCard />
 
               <SponsoredTopicsCard />
             </>

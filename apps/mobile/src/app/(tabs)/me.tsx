@@ -59,6 +59,34 @@ function AnalyticsRow() {
   );
 }
 
+function NewsRow() {
+  const queryClient = useQueryClient();
+  // Per member, so a shared phone never shows someone else's choice.
+  const queryKey = ['news-emails', useAuth().member?.sub];
+  const news = useQuery({ queryKey, queryFn: () => unwrap(api.getNewsEmails()) });
+  const save = useMutation({
+    mutationFn: (on: boolean) => unwrap(api.saveNewsEmails(on, 'settings_app')),
+    onSuccess: (data) => queryClient.setQueryData(queryKey, data),
+    onError: (error) => Alert.alert('Not saved', error.message),
+  });
+  if (!news.data) return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}>
+      <View style={{ flex: 1 }}>
+        <Text style={[type.body, { color: colours.clay, fontWeight: '500' }]}>News and offers by email</Text>
+        <Text style={type.small}>What’s new on Join Jamii, and our offers.</Text>
+      </View>
+      <Switch
+        value={save.isPending ? save.variables : news.data.subscribed}
+        onValueChange={(on) => save.mutate(on)}
+        disabled={save.isPending}
+        trackColor={{ true: colours.terracotta }}
+        accessibilityLabel="News and offers by email"
+      />
+    </View>
+  );
+}
+
 export default function Me() {
   const auth = useAuth();
   const queryClient = useQueryClient();
@@ -215,6 +243,7 @@ export default function Me() {
       </Card>
 
       <Card style={{ paddingVertical: space.sm }}>
+        <NewsRow />
         <AnalyticsRow />
         <Row label="Privacy Policy" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/privacy`)} />
         <Row label="Terms" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/terms`)} />

@@ -14,6 +14,7 @@ import { recallAuthEmail, rememberAuthEmail } from '@/lib/auth-email'
 import { safeCallbackUrl, withCallback } from '@/lib/safe-redirect'
 import { claimPendingInvitation } from '@/lib/invitations-client'
 import { applyPendingCountries } from '@/lib/pending-countries'
+import { applyPendingNews } from '@/lib/pending-news'
 import { Loader2 } from 'lucide-react'
 
 function LoginForm() {
@@ -40,7 +41,7 @@ function LoginForm() {
       const { isSignedIn, nextStep } = await signInUser(email, password)
 
       if (isSignedIn) {
-        await Promise.all([claimPendingInvitation(), applyPendingCountries()])
+        await Promise.all([claimPendingInvitation(), applyPendingCountries(), applyPendingNews(email)])
         toast.success('Signed in')
         // Full navigation so the header and cached viewer pick up the new session.
         window.location.assign(callbackUrl)

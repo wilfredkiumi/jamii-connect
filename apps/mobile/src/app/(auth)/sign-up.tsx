@@ -1,19 +1,20 @@
 import { Link, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 
 import { AuthScreen } from '@/components/auth-screen';
 import { Button, FormError, TextField } from '@/components/ui';
 import { authErrorMessage, useAuth } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
-import { colours } from '@/lib/theme';
+import { colours, space, type } from '@/lib/theme';
 
 export default function SignUp() {
   const auth = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [wantsNews, setWantsNews] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -21,7 +22,7 @@ export default function SignUp() {
     setError(null);
     setBusy(true);
     try {
-      await auth.signUp({ name, email, password });
+      await auth.signUp({ name, email, password, wantsNews });
       router.push({ pathname: '/verify', params: { email } });
     } catch (e) {
       setError(authErrorMessage(e));
@@ -53,6 +54,15 @@ export default function SignUp() {
         textContentType="newPassword"
         placeholder="At least 8 characters"
       />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Text style={[type.small, { flex: 1 }]}>Email me news and offers from Join Jamii. Optional, and you can stop at any time.</Text>
+        <Switch
+          value={wantsNews}
+          onValueChange={setWantsNews}
+          trackColor={{ true: colours.terracotta }}
+          accessibilityLabel="Email me news and offers from Join Jamii"
+        />
+      </View>
       <FormError message={error} />
       <Button title="Create account" onPress={submit} loading={busy} disabled={!name || !email || password.length < 8} />
       <Text style={{ textAlign: 'center', color: colours.clay500, fontSize: 13, lineHeight: 19 }}>

@@ -236,6 +236,11 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
         { method: 'PUT', body: JSON.stringify(prefs) }
       ),
 
+    /** News and offers from Join Jamii by email. Off until the member says yes. */
+    getNewsEmails: () => request<{ subscribed: boolean }>('/api/me/news'),
+    saveNewsEmails: (subscribed: boolean, source: 'signup_app' | 'settings_app') =>
+      request<{ subscribed: boolean }>('/api/me/news', { method: 'PUT', body: JSON.stringify({ subscribed, source }) }),
+
     // Push notifications (mobile app)
     registerDevice: (token: string, platform: 'ios' | 'android') =>
       request<{ registered: boolean }>('/api/devices', { method: 'POST', body: JSON.stringify({ token, platform }) }),
