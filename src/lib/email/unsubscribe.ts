@@ -12,8 +12,8 @@ function secret(): string {
   return s;
 }
 
-/** What the link turns off: the digest, or sponsored emails from businesses. */
-export type UnsubscribeKind = 'digest' | 'sponsored';
+/** What the link turns off: the digest, sponsored emails from businesses, or Join Jamii news. */
+export type UnsubscribeKind = 'digest' | 'sponsored' | 'news';
 
 export function unsubscribeToken(userId: string, kind: UnsubscribeKind = 'digest'): string {
   return createHmac('sha256', secret()).update(`${kind}:${userId}`).digest('base64url');

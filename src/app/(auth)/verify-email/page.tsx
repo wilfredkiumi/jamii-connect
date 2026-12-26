@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { completeAutoSignIn, confirmSignUpUser, resendVerificationCode } from '@/lib/amplify/auth'
 import { claimPendingInvitation } from '@/lib/invitations-client'
 import { applyPendingCountries } from '@/lib/pending-countries'
+import { applyPendingNews } from '@/lib/pending-news'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -42,7 +43,7 @@ function VerifyEmailForm() {
           rememberAuthEmail(email)
           router.push('/forgot-password')
         } else if (nextStep?.signUpStep === 'COMPLETE_AUTO_SIGN_IN' && (await completeAutoSignIn())) {
-          await Promise.all([claimPendingInvitation(), applyPendingCountries()])
+          await Promise.all([claimPendingInvitation(), applyPendingCountries(), applyPendingNews(email)])
           toast.success('Email verified. Karibu!')
           // Full load so the server sees the new session cookies.
           window.location.assign(callbackUrl)

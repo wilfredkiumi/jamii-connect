@@ -75,7 +75,12 @@ export default function PrivacyPage() {
               &ldquo;Public profile&rdquo; in your profile settings to hide your profile.
             </li>
             <li>To process payments and prevent fraud.</li>
-            <li>To send service notifications and, with your consent, marketing communications.</li>
+            <li>To send service notifications.</li>
+            <li>
+              To email you news and offers from Join Jamii, only if you say yes. We keep a record of
+              when and where you agreed. You can stop at any time with the unsubscribe link in each
+              email, or in your notification settings.
+            </li>
             <li>To comply with legal obligations and enforce our terms.</li>
           </ul>
         </section>

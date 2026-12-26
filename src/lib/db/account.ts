@@ -25,6 +25,7 @@ export async function exportAccountData(profileId: string): Promise<Record<strin
     payments,
     reports,
     photos,
+    emailPreferences,
   ] = await Promise.all([
     one(`SELECT * FROM profiles WHERE id = $1`),
     one(`SELECT * FROM posts WHERE user_id = $1 ORDER BY created_at`),
@@ -49,6 +50,7 @@ export async function exportAccountData(profileId: string): Promise<Record<strin
        FROM content_reports WHERE reporter_id = $1`
     ),
     one(`SELECT url, post_id, created_at FROM photos WHERE user_id = $1 ORDER BY created_at`),
+    one(`SELECT * FROM notification_preferences WHERE user_id = $1`),
   ]);
 
   const p = (profile[0] ?? {}) as Record<string, unknown>;
@@ -75,6 +77,7 @@ export async function exportAccountData(profileId: string): Promise<Record<strin
     payments,
     reports_made: reports,
     photos,
+    notification_preferences: emailPreferences,
   };
 }
 

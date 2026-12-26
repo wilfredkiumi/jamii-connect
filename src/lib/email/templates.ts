@@ -329,3 +329,29 @@ export function sponsoredEmail(opts: {
   const text = `Sponsored by ${opts.companyName}\n\n${opts.subject}\n\n${opts.body}\n\n${opts.ctaLabel}: ${opts.ctaUrl}\n\nYou're getting this because you opted in to sponsored emails about ${opts.topicLabel}. Join Jamii never shares your email with ${opts.companyName}. Stop sponsored emails: ${opts.unsubscribeUrl}`;
   return { subject: `[Sponsored] ${opts.subject}`, html, text };
 }
+
+/** News and offers from Join Jamii, only for members who said yes to them. */
+export function newsEmail(opts: {
+  subject: string;
+  body: string;
+  ctaUrl: string | null;
+  ctaLabel: string | null;
+  unsubscribeUrl: string;
+}): { subject: string; html: string; text: string } {
+  const label = opts.ctaLabel || 'Find out more';
+  const paragraphs = opts.body
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 16px 0;font:15px/23px Arial,sans-serif;color:${C.clay};white-space:pre-wrap;">${escapeHtml(p.trim())}</p>`)
+    .join('');
+  const html = layout({
+    title: opts.subject,
+    preheader: opts.body.replace(/\s+/g, ' ').slice(0, 120),
+    body: `
+      <h1 style="margin:0 0 16px 0;font:700 24px/30px Georgia,serif;color:${C.clay};">${escapeHtml(opts.subject)}</h1>
+      ${paragraphs}
+      ${opts.ctaUrl ? button(opts.ctaUrl, label) : ''}`,
+    footer: `You’re getting this because you asked for news and offers from Join Jamii. <a href="${escapeHtml(opts.unsubscribeUrl)}" style="color:${C.stone};">Unsubscribe</a>`,
+  });
+  const text = `${opts.subject}\n\n${opts.body}${opts.ctaUrl ? `\n\n${label}: ${opts.ctaUrl}` : ''}\n\nYou're getting this because you asked for news and offers from Join Jamii. Unsubscribe: ${opts.unsubscribeUrl}`;
+  return { subject: opts.subject, html, text };
+}
