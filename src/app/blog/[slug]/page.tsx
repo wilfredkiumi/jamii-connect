@@ -1,13 +1,29 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
-import { blogBody, blogPosts, formatBlogDate } from '@/lib/blog-posts';
+import type { Metadata } from 'next';
+import { BlogMarkdown } from '@/components/blog/BlogMarkdown';
+import { blogBody, blogExcerpt, blogPosts, formatBlogDate } from '@/lib/blog-posts';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = blogPosts.find((p) => p.slug === slug);
+  if (!post) return { title: 'Post not found — Join Jamii' };
+
+  const description = post.description ?? blogExcerpt(post);
+  const url = `/blog/${post.slug}`;
+  return {
+    title: `${post.title} — Join Jamii`,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'article', title: post.title, description, url, publishedTime: post.date },
+  };
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -33,8 +49,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         By {post.author} · {formatBlogDate(post.date)} · {post.category}
       </p>
 
-      <article className="prose prose-lg dark:prose-invert max-w-none">
-        <ReactMarkdown>{blogBody(post)}</ReactMarkdown>
+      <article>
+        <BlogMarkdown>{blogBody(post)}</BlogMarkdown>
       </article>
     </div>
   );
