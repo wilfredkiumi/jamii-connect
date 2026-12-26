@@ -188,7 +188,9 @@ You do not need an English test for the visa itself.
 
 After that comes citizenship. You can usually [apply](https://www.gov.uk/apply-citizenship-indefinite-leave-to-remain) once you have lived in the UK for five years and held indefinite leave to remain for 12 months. It costs £1,839, and there are limits on time spent abroad.
 
-**Watch this part.** The government is changing how settlement works. The [first changes](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-791-10-december-2026) start on 27 January 2027 and cover Skilled Workers, not Global Talent. The government's [November 2026 plan](https://www.gov.uk/government/consultations/earned-settlement) keeps a three-year path for a "highest talent group", but it has not settled who counts. Its advisers have also recommended a minimum income at settlement. Do not plan your family's future on the three-year date alone.
+**Watch this part.** The government is changing how settlement works. The [first changes](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-791-10-december-2026) start on 27 January 2027. They change settlement for Skilled Workers and leave the Global Talent rules as they are.
+
+More changes are due from 2027, and those could reach Global Talent. The government's [November 2026 plan](https://www.gov.uk/government/consultations/earned-settlement) keeps a three-year path for a "highest talent group", but it has not settled who counts, and it does not mention the five-year promise route. It also asks most people applying to settle to have earned at least £12,571 a year for at least three years. Being in the UK already does not guarantee you today's rules, so do not plan your family's future on the three-year date alone.
 
 ## Do you need a lawyer?
 
