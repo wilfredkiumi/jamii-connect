@@ -66,11 +66,31 @@ The choice matters later. Talent can lead to settlement after three years. In te
 
 Film and television is the exception. Pact only endorses exceptional talent, so there is no promise route for early-career filmmakers.
 
+## How our founder got it: from a master's in Birmingham to Global Talent
+
+Wilfred Kiumi, founder of Join Jamii, did not arrive in the UK on a Global Talent visa. He came in 2018 to study for a master's in film distribution and marketing at Birmingham City University (BCU).
+
+1. **A workshop at university.** While at BCU he went to a session on how to start a business in the UK. He wrote a business plan and a panel reviewed it. The university then gave him the sponsorship letter he needed for a Start-up visa.
+2. **A start-up in lockdown.** COVID hit and there was little he could do, so his visa was extended by a year. He used the time to build and test the first version of his platform, Vumi Central.
+3. **A better fit.** Then he found the Global Talent visa. He had about 15 years behind him in film, media, training and creative tech.
+4. **The tech route, with a film background.** His work at ADMI, the creative media and tech school he founded, had also involved a lot of gaming and tech. So he applied under digital technology, not film.
+5. **Endorsed, then switched.** He was endorsed as exceptional talent and applied for the visa without leaving the UK.
+
+His story shows that your job title does not decide your route. Your evidence does. If your work crosses two fields, read the rules for both before you choose.
+
+### Why not just stay on a Start-up or Graduate visa?
+
+Because neither one leads to settlement, as Wilfred points out. The rules say plainly that the [Graduate route](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-graduate) "is not a route to settlement", and you cannot extend a Graduate visa. Time on a Student, Graduate or Start-up visa does not count towards the three or five years you need under Global Talent either. Time on some other visas does, [including Skilled Worker and Innovator Founder](https://www.gov.uk/indefinite-leave-to-remain-business-investor-global-talent).
+
+So if you are in the UK on a Graduate visa, plan your next move before it runs out.
+
+The Start-up visa has since closed. You can [no longer apply for one](https://www.gov.uk/start-up-visa). GOV.UK now points new founders to the [Innovator Founder visa](https://www.gov.uk/innovator-founder-visa), which needs an endorsement of its own.
+
 ## What evidence do you need?
 
-### What mattered most for our founder
+### Start with public proof
 
-Wilfred Kiumi, founder of Join Jamii, was endorsed as exceptional talent. This is his advice:
+This was the hardest part for Wilfred, and it is his main advice:
 
 > I have gone through the process and it was seamless. The most important thing was providing evidence of a sustained media presence. The work you have been doing in the five years before you apply needs to be in the public domain and verifiable, such as coverage in major media outlets or speaking at major conferences.
 
@@ -165,6 +185,8 @@ You will also need to:
 - prove your English, which rises from level B1 to B2 for applications made on or after 26 March 2027
 
 You do not need an English test for the visa itself.
+
+After that comes citizenship. You can usually [apply](https://www.gov.uk/apply-citizenship-indefinite-leave-to-remain) once you have lived in the UK for five years and held indefinite leave to remain for 12 months. It costs £1,839, and there are limits on time spent abroad.
 
 **Watch this part.** The government is changing how settlement works. The [first changes](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-791-10-december-2026) start on 27 January 2027 and cover Skilled Workers, not Global Talent. The government's [November 2026 plan](https://www.gov.uk/government/consultations/earned-settlement) keeps a three-year path for a "highest talent group", but it has not settled who counts. Its advisers have also recommended a minimum income at settlement. Do not plan your family's future on the three-year date alone.
 
