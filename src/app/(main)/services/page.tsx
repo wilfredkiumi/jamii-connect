@@ -125,6 +125,7 @@ export default function ServicesPage() {
     'Technology',
     'Creative Services',
     'Food & Catering',
+    'Shops & Groceries',
     'Healthcare',
     'Education',
     'Real Estate',
@@ -208,6 +209,14 @@ export default function ServicesPage() {
         </h1>
         <p className="text-[var(--clay-600)] text-lg max-w-2xl mx-auto">
           Discover professional services offered by talented members of the African and Caribbean diaspora community worldwide.
+        </p>
+        <p>
+          <Link
+            href="/services/african-shops"
+            className="text-[var(--terracotta)] underline underline-offset-4 hover:text-[var(--terracotta-light)]"
+          >
+            Find an African or Caribbean shop near you
+          </Link>
         </p>
       </div>
 
