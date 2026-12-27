@@ -132,7 +132,7 @@ Ask who else is going in our [events and meetups forum](/forums/culture-communit
 export const nottingHillGuide = `
 # Notting Hill Carnival 2027: dates, times and what to expect
 
-Notting Hill Carnival 2027 is on Sunday 29 and Monday 30 August, in west London. Both days are free and you do not need a ticket. The steel band competition, Panorama, is the evening before, on Saturday 28 August, and that one is ticketed.
+Notting Hill Carnival 2027 is on Sunday 29 and Monday 30 August, in west London. Both days are free and you do not need a ticket. The steel band competition, Panorama, is the evening before, on Saturday 28 August, and that one is ticketed. Panorama tickets usually go on sale in the second half of July.
 
 *Checked on 27 December 2026. Look at the [official Carnival website](https://nhcarnival.org/) before you travel, because times can change.*
 
@@ -144,7 +144,7 @@ Notting Hill Carnival 2027 is on Sunday 29 and Monday 30 August, in west London.
 | **Sunday 29 August** | J'ouvert, the opening ceremony, then the children's parade | J'ouvert 6am to 9am, ceremony 10am |
 | **Monday 30 August** | The adults' parade, the biggest day | From 10.30am |
 
-On Monday the sound systems play from 12 noon to 7pm. At 3pm the music stops for 72 seconds of silence, in memory of the people who died in the Grenfell Tower fire.
+The sound systems play from 12 noon to 7pm on both days. In recent years the music has also stopped at 3pm for 72 seconds of silence, in memory of the people who died in the Grenfell Tower fire.
 
 ## Sunday or Monday?
 
