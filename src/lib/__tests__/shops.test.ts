@@ -6,7 +6,9 @@ import {
   citiesWithShops,
   getShopCity,
   isInCity,
+  mentionsButcher,
   shopAddress,
+  townOptions,
   unclaimedIn,
   withoutPicks,
   type DirectoryShop,
@@ -68,6 +70,26 @@ describe('shop directory', () => {
     const claimed = { location: shopAddress(shop({ town: 'Enfield', city: 'London' })), country: 'United Kingdom' };
     expect(isInCity(claimed, london)).toBe(true);
     expect(isInCity({ ...claimed, location: shopAddress(shop({})) }, london)).toBe(false);
+  });
+
+  it('keeps towns with the same name in different countries apart', () => {
+    const directory = [shop({}), shop({ city: 'Birmingham', country: 'United States' })];
+    const us = getShopCity('birmingham-united-states', directory)!;
+    expect(us.country).toBe('United States');
+    expect(unclaimedIn(directory, us)).toHaveLength(1);
+    expect(unclaimedIn(directory, getShopCity('birmingham', directory)!)).toHaveLength(0);
+  });
+
+  it('offers every town by name, with and without shops', () => {
+    const towns = townOptions([], [shop({})]);
+    expect(towns.find((t) => t.slug === 'luton')?.count).toBe(1);
+    expect(towns.find((t) => t.slug === 'houston')?.count).toBe(0);
+    expect(towns.map((t) => t.name)).toEqual(towns.map((t) => t.name).sort((a, b) => a.localeCompare(b)));
+  });
+
+  it('knows a butcher from its description', () => {
+    expect(mentionsButcher('A farm shop and butchery')).toBe(true);
+    expect(mentionsButcher('Yams and plantain', null)).toBe(false);
   });
 
   it('does not repeat a shop we recommend', () => {

@@ -14,6 +14,10 @@ Migration 017 loads 440 UK shops from the Overture Maps places data, release 202
 
 Keep the Overture credit on any page that shows this data.
 
+## Dropdowns and new countries
+
+The Country, Town and Type dropdowns send people to a town's own page, for example `/services/african-shops/london?type=butcher`. Countries and towns come from `SHOP_CITIES` in `src/lib/shops.ts` plus every town in `directory_shops`, so loading shops for a new country adds it to the dropdowns without a code change. If a town name is already used in another country, the newer page gets the country in its address (`birmingham-united-states`).
+
 ## Claiming a shop
 
 1. A signed-in member opens "Claim this shop" and sends their role, phone number, a way to check, and a description. A member can have three claims waiting.
