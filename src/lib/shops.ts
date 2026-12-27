@@ -21,6 +21,7 @@ export const SHOP_CITIES: ShopCity[] = [
   { slug: 'manchester', name: 'Manchester', country: 'United Kingdom' },
   { slug: 'leeds', name: 'Leeds', country: 'United Kingdom' },
   { slug: 'leicester', name: 'Leicester', country: 'United Kingdom' },
+  { slug: 'rotherham', name: 'Rotherham', country: 'United Kingdom' },
   { slug: 'nottingham', name: 'Nottingham', country: 'United Kingdom' },
   { slug: 'bristol', name: 'Bristol', country: 'United Kingdom' },
   { slug: 'glasgow', name: 'Glasgow', country: 'United Kingdom' },
@@ -31,8 +32,47 @@ export const SHOP_CITIES: ShopCity[] = [
   { slug: 'toronto', name: 'Toronto', country: 'Canada' },
 ];
 
-export function getShopCity(slug: string): ShopCity | undefined {
-  return SHOP_CITIES.find((c) => c.slug === slug);
+/** Towns not listed above get a page as soon as the directory has a shop there. */
+export function getShopCity(slug: string, directory: DirectoryShop[] = []): ShopCity | undefined {
+  return allShopCities(directory).find((c) => c.slug === slug);
+}
+
+export type DirectoryShopStatus = 'listed' | 'claimed' | 'hidden';
+
+/** A shop found in public place data, not listed by a member. */
+export interface DirectoryShop {
+  id: string;
+  slug: string;
+  name: string;
+  street: string;
+  town: string;
+  /** The page it shows on, e.g. London for a shop in Enfield. */
+  city: string;
+  postcode: string;
+  country: string;
+  phone: string | null;
+  website: string | null;
+  is_butcher: boolean;
+  status: DirectoryShopStatus;
+  service_id: string | null;
+}
+
+/** One line, always naming the city so the claimed listing lands on the same page. */
+export function shopAddress(shop: Pick<DirectoryShop, 'street' | 'town' | 'city' | 'postcode'>): string {
+  return [shop.street, shop.town, ...(shop.city !== shop.town ? [shop.city] : []), shop.postcode].join(', ');
+}
+
+export function citySlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function allShopCities(directory: DirectoryShop[]): ShopCity[] {
+  const cities = new Map(SHOP_CITIES.map((c) => [c.slug, c]));
+  for (const shop of directory) {
+    const slug = citySlug(shop.city);
+    if (!cities.has(slug)) cities.set(slug, { slug, name: shop.city, country: shop.country });
+  }
+  return [...cities.values()];
 }
 
 interface Placed {
@@ -40,14 +80,34 @@ interface Placed {
   country?: string | null;
 }
 
-/** True when the listing's own location names the city, in the same country. */
+const STREET_WORDS = 'road|rd|street|st|lane|ln|avenue|ave|way|close|drive|terrace|place|row|hill';
+
+/** True when the listing's own location names the city (not a "London Road"), in the same country. */
 export function isInCity(listing: Placed, city: ShopCity): boolean {
   if (listing.country && listing.country !== city.country) return false;
-  return new RegExp(`\\b${city.name}\\b`, 'i').test(listing.location ?? '');
+  return new RegExp(`\\b${city.name}\\b(?!\\s+(?:${STREET_WORDS})\\b)`, 'i').test(listing.location ?? '');
 }
 
-export function citiesWithShops<T extends Placed>(shops: T[]): { city: ShopCity; count: number }[] {
-  return SHOP_CITIES.map((city) => ({ city, count: shops.filter((s) => isInCity(s, city)).length })).filter(
-    (c) => c.count > 0
-  );
+/** Shops from the directory in one city that nobody has claimed yet. */
+export function unclaimedIn(directory: DirectoryShop[], city: ShopCity): DirectoryShop[] {
+  return directory.filter((s) => s.status === 'listed' && s.country === city.country && citySlug(s.city) === city.slug);
+}
+
+/** Every city with a shop, counting listings and unclaimed directory shops. Biggest first. */
+export function citiesWithShops<T extends Placed>(
+  shops: T[],
+  directory: DirectoryShop[] = []
+): { city: ShopCity; count: number }[] {
+  return allShopCities(directory)
+    .map((city) => ({
+      city,
+      count: shops.filter((s) => isInCity(s, city)).length + unclaimedIn(directory, city).length,
+    }))
+    .filter((c) => c.count > 0)
+    .sort((a, b) => b.count - a.count || a.city.name.localeCompare(b.city.name));
+}
+
+/** Leaves out directory shops that are already shown as one of our picks. */
+export function withoutPicks(directory: DirectoryShop[], picks: { location: string }[]): DirectoryShop[] {
+  return directory.filter((s) => !picks.some((p) => p.location.includes(s.postcode)));
 }

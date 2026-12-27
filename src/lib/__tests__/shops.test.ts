@@ -1,9 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { blogPosts } from '@/lib/blog-posts';
 import { SHOP_PICKS } from '@/lib/shop-picks';
-import { SHOP_CITIES, citiesWithShops, getShopCity, isInCity } from '@/lib/shops';
+import {
+  SHOP_CITIES,
+  citiesWithShops,
+  getShopCity,
+  isInCity,
+  shopAddress,
+  unclaimedIn,
+  withoutPicks,
+  type DirectoryShop,
+} from '@/lib/shops';
 
 const london = getShopCity('london')!;
+
+const shop = (over: Partial<DirectoryShop>): DirectoryShop => ({
+  id: 'id',
+  slug: 'a-shop-luton',
+  name: 'A shop',
+  street: '1 London Road',
+  town: 'Luton',
+  city: 'Luton',
+  postcode: 'LU1 1AA',
+  country: 'United Kingdom',
+  phone: null,
+  website: null,
+  is_butcher: false,
+  status: 'listed',
+  service_id: null,
+  ...over,
+});
 
 describe('shop directory', () => {
   it('matches a city named anywhere in the location', () => {
@@ -23,6 +49,29 @@ describe('shop directory', () => {
       { location: 'Luton', country: 'United Kingdom' },
     ]);
     expect(found.map((c) => [c.city.slug, c.count])).toEqual([['birmingham', 2]]);
+  });
+
+  it('gives a town its own page once the directory has a shop there', () => {
+    const directory = [shop({}), shop({ town: 'Enfield', city: 'London' })];
+    expect(getShopCity('luton')).toBeUndefined();
+    expect(getShopCity('luton', directory)?.name).toBe('Luton');
+    expect(citiesWithShops([], directory).map((c) => c.city.slug)).toEqual(['london', 'luton']);
+  });
+
+  it('keeps the page but drops the entry when a shop is claimed', () => {
+    const directory = [shop({ status: 'claimed' })];
+    const luton = getShopCity('luton', directory)!;
+    expect(unclaimedIn(directory, luton)).toEqual([]);
+  });
+
+  it('puts a claimed listing on the same city page and no other', () => {
+    const claimed = { location: shopAddress(shop({ town: 'Enfield', city: 'London' })), country: 'United Kingdom' };
+    expect(isInCity(claimed, london)).toBe(true);
+    expect(isInCity({ ...claimed, location: shopAddress(shop({})) }, london)).toBe(false);
+  });
+
+  it('does not repeat a shop we recommend', () => {
+    expect(withoutPicks([shop({})], [{ location: '1 London Road, Luton LU1 1AA' }])).toEqual([]);
   });
 
   it('shows every shop we recommend on a city page', () => {

@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { blogPosts } from '@/lib/blog-posts';
 import { communities } from '@/lib/communities-data';
 import { forumCategories } from '@/lib/forums-data';
-import { getShops, getSponsoredJobs } from '@/lib/directory';
+import { getShopDirectory, getSponsoredJobs } from '@/lib/directory';
 import { listSitemapRows, type SitemapRow } from '@/lib/db/sitemap';
 import { SHOP_PICKS } from '@/lib/shop-picks';
 import { MIN_LISTINGS_FOR_SEARCH, citiesWithShops } from '@/lib/shops';
@@ -18,11 +18,12 @@ const PAGES = [
 
 /** The directory pages that have enough listings to be worth finding. */
 async function directoryPages(): Promise<string[]> {
-  const [listed, jobs] = await Promise.all([getShops(), getSponsoredJobs()]);
-  const shops = [...SHOP_PICKS, ...listed];
+  const [{ members, directory }, jobs] = await Promise.all([getShopDirectory(), getSponsoredJobs()]);
+  const cities = citiesWithShops([...SHOP_PICKS, ...members], directory);
+  const total = SHOP_PICKS.length + members.length + directory.filter((s) => s.status === 'listed').length;
   return [
-    ...(shops.length >= MIN_LISTINGS_FOR_SEARCH ? ['/services/african-shops'] : []),
-    ...citiesWithShops(shops)
+    ...(total >= MIN_LISTINGS_FOR_SEARCH ? ['/services/african-shops'] : []),
+    ...cities
       .filter((c) => c.count >= MIN_LISTINGS_FOR_SEARCH)
       .map((c) => `/services/african-shops/${c.city.slug}`),
     ...(jobs.length >= MIN_LISTINGS_FOR_SEARCH ? ['/jobs/visa-sponsorship'] : []),
