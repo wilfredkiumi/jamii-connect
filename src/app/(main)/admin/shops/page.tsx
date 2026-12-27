@@ -8,6 +8,7 @@ import { Store } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { ShopSuggestions } from '@/components/features/ShopSuggestions'
 import { domainFromWebsite, emailDomain, isFreeEmailDomain } from '@/lib/business/config'
 import { shopAddress, type DirectoryShop } from '@/lib/shops'
 
@@ -165,6 +166,8 @@ export default function AdminShopsPage() {
           </CardContent>
         </Card>
       ))}
+
+      <ShopSuggestions />
 
       <h2 className="pt-6 text-xl font-semibold">Take a shop down</h2>
       <form

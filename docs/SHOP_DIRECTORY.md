@@ -6,11 +6,13 @@
 | --- | --- | --- |
 | Shops we recommend | `src/lib/shop-picks.ts` | Vouched for by the Join Jamii team |
 | Member listings | `services` rows in "Shops & Groceries" | Run by a member |
-| More shops in … | `directory_shops` table | No. Public place data, and the page says so |
+| More shops in … | `directory_shops` table | No. Public place data and members' suggestions, and the page says so |
 
 ## Where the data came from
 
 Migration 017 loads 440 UK shops from the Overture Maps places data, release 2026-12-16.0 (CDLA-Permissive-2.0, with some records from Foursquare under Apache 2.0). Google Maps wasn't used, because its terms don't allow storing its listings. Shops were matched by name and category, then checked by eye. Homes, online-only sellers and mobile numbers were left out. Nobody has rung the shops, so some will have closed or moved.
+
+The first load matched on names, so it missed shops whose name doesn't say African or Caribbean, such as CC Continental in Leeds. Names like "Continental" or "International" can't be added in bulk, because many are Polish or South Asian shops. Migration 018 adds the ones confirmed so far.
 
 Keep the Overture credit on any page that shows this data.
 
@@ -26,10 +28,14 @@ The Country, Town and Type dropdowns send people to a town's own page, for examp
 
 An approved owner skips the usual rules on who can list, because an admin has checked them.
 
+## Suggesting a shop
+
+Members suggest a missing shop at `/services/african-shops/suggest`, up to ten waiting at a time. A shop already listed at the same postcode is refused with a link to its page. Admins check suggestions at `/admin/shops`, correct the details, choose the town page it shows on (London for a shop in Enfield), and add it or turn it down with a note.
+
 ## Taking a shop down
 
 Search for it at `/admin/shops` and choose Hide. If the owner deletes their listing or account, the shop doesn't come back by itself; use Put back.
 
 ## Deploying
 
-Run `database/migrations/017_shop_directory.sql` before deploying. It's safe to run twice. Without it the pages still load, but show only recommended and member shops.
+Run `017_shop_directory.sql` and `019_shop_suggestions.sql` before deploying the code that reads them. `018_more_shops.sql` only adds shops, so it can run at any time. All are safe to run twice. Without 017 the pages still load, but show only recommended and member shops.

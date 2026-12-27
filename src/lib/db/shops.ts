@@ -1,5 +1,5 @@
 import pool, { query, queryOne } from './index';
-import { SHOP_CATEGORY, shopAddress, type DirectoryShop } from '@/lib/shops';
+import { SHOP_CATEGORY, citySlug, isSameShop, shopAddress, type DirectoryShop } from '@/lib/shops';
 
 const SHOP_COLUMNS = `id, slug, name, street, town, city, postcode, country, phone, website, is_butcher, status, service_id`;
 
@@ -197,5 +197,133 @@ export async function setShopHidden(id: string, hidden: boolean): Promise<Direct
      WHERE id = $1 AND service_id IS NULL AND ($2 = 'listed' OR status = 'listed')
      RETURNING ${SHOP_COLUMNS}`,
     [id, hidden ? 'hidden' : 'listed']
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Suggestions
+
+export interface ShopDetails {
+  name: string;
+  street: string;
+  town: string;
+  postcode: string;
+  country: string;
+  phone?: string | null;
+  website?: string | null;
+  is_butcher: boolean;
+}
+
+export interface ShopSuggestion extends ShopDetails {
+  id: string;
+  profile_id: string;
+  note: string | null;
+  status: ClaimStatus;
+  review_note: string | null;
+  created_at: string;
+  account_name: string | null;
+  account_email: string;
+}
+
+export const MAX_PENDING_SUGGESTIONS = 10;
+
+/** A shop already in the directory with this name and postcode, hidden ones included. */
+async function findSameShop(shop: Pick<ShopDetails, 'name' | 'postcode'>): Promise<DirectoryShop | null> {
+  const nearby = await query<DirectoryShop>(
+    `SELECT ${SHOP_COLUMNS} FROM directory_shops WHERE replace(postcode, ' ', '') = replace($1, ' ', '')`,
+    [shop.postcode]
+  );
+  return nearby.find((s) => isSameShop(s.name, shop.name)) ?? null;
+}
+
+export type CreateSuggestionResult =
+  | { ok: true }
+  | { ok: false; reason: 'too_many' }
+  | { ok: false; reason: 'listed'; shop: DirectoryShop };
+
+export async function createSuggestion(
+  profileId: string,
+  input: ShopDetails & { note?: string }
+): Promise<CreateSuggestionResult> {
+  const existing = await findSameShop(input);
+  if (existing && existing.status !== 'hidden') return { ok: false, reason: 'listed', shop: existing };
+  const row = await queryOne<{ id: string }>(
+    `INSERT INTO shop_suggestions (profile_id, name, street, town, postcode, country, phone, website, is_butcher, note)
+     SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
+     WHERE (SELECT COUNT(*) FROM shop_suggestions WHERE profile_id = $1 AND status = 'pending') < $11
+     RETURNING id`,
+    [
+      profileId, input.name, input.street, input.town, input.postcode, input.country,
+      input.phone ?? null, input.website ?? null, input.is_butcher, input.note ?? null, MAX_PENDING_SUGGESTIONS,
+    ]
+  );
+  return row ? { ok: true } : { ok: false, reason: 'too_many' };
+}
+
+export async function listSuggestions(status: ClaimStatus): Promise<ShopSuggestion[]> {
+  return query<ShopSuggestion>(
+    `SELECT g.id, g.profile_id, g.name, g.street, g.town, g.postcode, g.country, g.phone, g.website, g.is_butcher,
+            g.note, g.status, g.review_note, g.created_at, p.full_name AS account_name, p.email AS account_email
+     FROM shop_suggestions g JOIN profiles p ON p.id = g.profile_id
+     WHERE g.status = $1 ORDER BY g.created_at DESC LIMIT 200`,
+    [status]
+  );
+}
+
+export type ApproveSuggestionResult =
+  | { ok: true; profile_id: string; shop: DirectoryShop }
+  | { ok: false; reason: 'decided' | 'listed' };
+
+/** Adds the shop, using the details as the admin corrected them. `city` is the page it shows on. */
+export async function approveSuggestion(
+  id: string,
+  adminId: string,
+  details: ShopDetails & { city: string }
+): Promise<ApproveSuggestionResult> {
+  if (await findSameShop(details)) return { ok: false, reason: 'listed' };
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query<{ profile_id: string }>(
+      `SELECT profile_id FROM shop_suggestions WHERE id = $1 AND status = 'pending' FOR UPDATE`,
+      [id]
+    );
+    if (!rows[0]) {
+      await client.query('ROLLBACK');
+      return { ok: false, reason: 'decided' };
+    }
+    // Part of the id keeps two shops with one name in the same city apart.
+    const slug = `${citySlug(`${details.name} ${details.city}`)}-${id.slice(0, 6)}`;
+    const shop = await client.query<DirectoryShop>(
+      `INSERT INTO directory_shops (slug, name, street, town, city, postcode, country, phone, website, is_butcher, source)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'member') RETURNING ${SHOP_COLUMNS}`,
+      [
+        slug, details.name, details.street, details.town, details.city, details.postcode, details.country,
+        details.phone ?? null, details.website ?? null, details.is_butcher,
+      ]
+    );
+    await client.query(
+      `UPDATE shop_suggestions SET status = 'approved', shop_id = $2, reviewed_by = $3, reviewed_at = NOW() WHERE id = $1`,
+      [id, shop.rows[0].id, adminId]
+    );
+    await client.query('COMMIT');
+    return { ok: true, profile_id: rows[0].profile_id, shop: shop.rows[0] };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function rejectSuggestion(
+  id: string,
+  adminId: string,
+  note: string
+): Promise<{ profile_id: string; name: string } | null> {
+  return queryOne(
+    `UPDATE shop_suggestions SET status = 'rejected', review_note = $3, reviewed_by = $2, reviewed_at = NOW()
+     WHERE id = $1 AND status = 'pending' RETURNING profile_id, name`,
+    [id, adminId, note]
   );
 }
