@@ -53,6 +53,10 @@ export default function TermsPage() {
             <li>Use the Service for commercial purposes other than those explicitly supported
             (e.g. listing services, posting jobs, promoting events).</li>
           </ul>
+          <p className="mt-3">
+            We have zero tolerance for objectionable content or abusive members. Content like
+            this is removed, and members who post it lose their account.
+          </p>
         </section>
 
         <section>
@@ -103,6 +107,11 @@ export default function TermsPage() {
             We may remove content, suspend, or terminate accounts that violate these Terms or
             our community guidelines. We may also act on reports from members and law
             enforcement.
+          </p>
+          <p className="mt-3">
+            You can report any post, listing or profile, and we review reports within 24 hours.
+            You can also block a member: you then won&rsquo;t see each other&rsquo;s posts or
+            profiles, and any connection between you ends. Blocked members aren&rsquo;t told.
           </p>
         </section>
 

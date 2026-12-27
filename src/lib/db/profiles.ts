@@ -1,3 +1,4 @@
+import { notBlocked } from './blocks';
 import { query, queryOne } from './index';
 import type { MemberProfile, Profile, ProfileWithStats } from '@/types/database';
 
@@ -196,7 +197,11 @@ export async function getMemberProfile(
         LIMIT 1
       ) AS connection
      FROM profiles p
-     WHERE p.id = $1 AND (p.is_public_profile IS TRUE OR p.id = $2 OR $3::boolean)`,
+     WHERE p.id = $1 AND (p.is_public_profile IS TRUE OR p.id = $2 OR $3::boolean)
+       -- A member who blocked the viewer disappears for them (moderators still see them).
+       AND ($3::boolean OR NOT EXISTS (
+         SELECT 1 FROM member_blocks mb WHERE mb.blocker_id = p.id AND mb.blocked_id = $2
+       ))`,
     [id, viewer.id, viewer.is_admin]
   );
 }
@@ -223,6 +228,8 @@ export async function listProfiles(options?: {
   relevantTo?: { country: string | null; heritage_countries: string[] | null };
   /** Gender is only sent to signed-in members. */
   signedIn?: boolean;
+  /** Signed-in profile id: members blocked either way are left out. */
+  viewerId?: string;
 }): Promise<PublicProfile[]> {
   // Private profiles never appear in the directory.
   const conditions: string[] = ['is_public_profile = TRUE'];
@@ -236,6 +243,10 @@ export async function listProfiles(options?: {
   if (options?.heritage) {
     conditions.push(`EXISTS (SELECT 1 FROM unnest(heritage_countries) h WHERE LOWER(h) = LOWER($${i++}))`);
     params.push(options.heritage);
+  }
+  if (options?.viewerId) {
+    conditions.push(notBlocked('profiles.id', `$${i++}`));
+    params.push(options.viewerId);
   }
   if (options?.is_mentor !== undefined) {
     conditions.push(`is_mentor = $${i++}`);

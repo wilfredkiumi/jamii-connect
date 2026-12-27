@@ -9,7 +9,7 @@ import { Body, DetailScreen, ReportLink, Section } from '@/components/detail';
 import { Avatar, Button, Chip } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { place } from '@/lib/format';
-import { reportContent } from '@/lib/report';
+import { confirmBlock, reportContent } from '@/lib/report';
 import { radius, space, type } from '@/lib/theme';
 
 const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || 'them';
@@ -28,6 +28,19 @@ export default function Member() {
       Alert.alert('Thanks for vouching', 'Their account is now unlocked.');
     },
     onError: (error) => Alert.alert('Vouch not saved', error.message),
+  });
+  const blockStatus = useQuery({ queryKey: ['block', id], enabled: Boolean(me.data) && !isMe, queryFn: () => unwrap(api.getBlockStatus(id)) });
+  const afterBlockChange = () => {
+    queryClient.invalidateQueries({ queryKey: ['block', id] });
+    queryClient.invalidateQueries({ queryKey: ['member', id] });
+    queryClient.invalidateQueries({ queryKey: ['posts'] });
+    queryClient.invalidateQueries({ queryKey: ['connections'] });
+    queryClient.invalidateQueries({ queryKey: ['blocked'] });
+  };
+  const unblock = useMutation({
+    mutationFn: () => unwrap(api.unblockMember(id)),
+    onSuccess: afterBlockChange,
+    onError: (error) => Alert.alert('Not unblocked', error.message),
   });
   const connect = useMutation({
     mutationFn: () => unwrap(api.createConnection(id)),
@@ -62,6 +75,11 @@ export default function Member() {
             </View>
             {isMe ? (
               <Button title="Edit your profile" onPress={() => router.push('/profile/edit')} />
+            ) : blockStatus.data?.blocked ? (
+              <>
+                <Text style={[type.small, { textAlign: 'center' }]}>You blocked {firstName(m.full_name)}. You won’t see each other’s posts.</Text>
+                <Button title="Unblock" variant="secondary" loading={unblock.isPending} onPress={() => unblock.mutate()} />
+              </>
             ) : (
               <Button title={label} disabled={Boolean(status)} loading={connect.isPending} onPress={() => connect.mutate()} />
             )}
@@ -103,7 +121,19 @@ export default function Member() {
                 </View>
               </Section>
             ) : null}
-            <ReportLink onPress={() => reportContent('profile', m.id)} />
+            {isMe ? null : (
+              <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+                <ReportLink onPress={() => reportContent('profile', m.id)} />
+                {blockStatus.data && !blockStatus.data.blocked ? (
+                  <Button
+                    title="Block"
+                    variant="ghost"
+                    onPress={() => confirmBlock(m.id, m.full_name, afterBlockChange)}
+                    style={{ alignSelf: 'center', height: 36 }}
+                  />
+                ) : null}
+              </View>
+            )}
           </>
         );
       }}

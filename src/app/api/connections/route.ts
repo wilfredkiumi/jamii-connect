@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isBlockedEitherWay } from '@/lib/db/blocks';
 import { listConnections, createConnection, respondToConnection, cancelConnection } from '@/lib/db/connections';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { notify } from '@/lib/notifications';
@@ -64,6 +65,10 @@ export async function POST(request: Request) {
       { error: `New members can’t add a note to connection requests yet. ${unlockHint(trust)}`, code: 'limited', trust },
       { status: 403 }
     );
+  }
+
+  if (await isBlockedEitherWay(auth.profile.id, parsed.data.addressee_id)) {
+    return NextResponse.json({ error: 'You can’t connect with this member.', code: 'blocked' }, { status: 403 });
   }
 
   const connection = await createConnection({

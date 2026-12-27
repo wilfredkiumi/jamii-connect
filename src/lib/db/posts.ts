@@ -1,3 +1,4 @@
+import { notBlocked } from './blocks';
 import pool, { isUuid, query, queryOne } from './index';
 import type { Post, PostWithAuthor } from '@/types/database';
 
@@ -52,6 +53,10 @@ export async function listPosts(options?: {
   if (options?.user_id) {
     conditions.push(`p.user_id = $${i++}`);
     params.push(options.user_id);
+  }
+  if (options?.viewer_id) {
+    conditions.push(notBlocked('p.user_id', `$${i++}`));
+    params.push(options.viewer_id);
   }
   if (options?.q) {
     conditions.push(`(p.content ILIKE $${i} OR $${i + 1} = ANY(p.tags))`);

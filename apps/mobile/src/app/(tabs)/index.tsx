@@ -11,7 +11,7 @@ import { TrustCard } from '@/components/trust-card';
 import { Avatar, Card } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { API_URL } from '@/lib/config';
-import { reportContent } from '@/lib/report';
+import { confirmBlock, reportContent } from '@/lib/report';
 import { ago, place } from '@/lib/format';
 import { colours, radius, space, type } from '@/lib/theme';
 
@@ -71,7 +71,14 @@ function PostCard({ post, mine }: { post: PostWithAuthor; mine: boolean }) {
     Alert.alert('Post options', undefined, [
       ...(mine
         ? [{ text: 'Delete post', style: 'destructive' as const, onPress: remove }]
-        : [{ text: 'Report post', onPress: () => reportContent('post', post.id) }]),
+        : [
+            { text: 'Report post', onPress: () => reportContent('post', post.id) },
+            {
+              text: 'Block author',
+              style: 'destructive' as const,
+              onPress: () => confirmBlock(post.user_id, post.author?.full_name ?? null, () => queryClient.invalidateQueries({ queryKey: ['posts'] })),
+            },
+          ]),
       { text: 'Cancel', style: 'cancel' as const },
     ]);
 
