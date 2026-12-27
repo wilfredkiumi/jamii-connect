@@ -342,3 +342,28 @@ export function currencyForCountry(country: string | null | undefined): 'GBP' | 
   if (code === 'AU') return 'AUD';
   return code && EURO_COUNTRIES.includes(code) ? 'EUR' : null;
 }
+
+/** An optional field from a plain form, where empty means not given. */
+const blankable = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((v) => v || undefined);
+
+/** A shop's public details, as a member suggests them or an admin corrects them. */
+export const shopDetailsSchema = z.object({
+  name: z.string().trim().min(2, 'Enter the shop’s name').max(120),
+  street: z.string().trim().min(3, 'Enter the street address').max(160),
+  town: z.string().trim().min(2, 'Enter the town or city').max(80),
+  postcode: z.string().trim().min(3, 'Enter the postcode').max(12).transform((v) => v.toUpperCase().replace(/\s+/g, ' ')),
+  country: z.enum(LISTING_COUNTRIES),
+  phone: blankable(30).refine((v) => !v || /^\+?[\d\s()-]{9,}$/.test(v), 'Enter a full phone number'),
+  website: blankable(300)
+    .transform((v) => (v && !/^https?:\/\//i.test(v) ? `https://${v}` : v))
+    .refine((v) => !v || (/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v) && URL.canParse(v)), 'Enter a full web address'),
+  is_butcher: z.boolean().default(false),
+});
+
+export const shopSuggestionSchema = shopDetailsSchema.extend({ note: blankable(500) });

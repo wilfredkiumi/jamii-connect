@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { shopSuggestionSchema } from '@jamii/validation';
 import { blogPosts } from '@/lib/blog-posts';
 import { SHOP_PICKS } from '@/lib/shop-picks';
 import {
@@ -6,6 +7,7 @@ import {
   citiesWithShops,
   getShopCity,
   isInCity,
+  isSameShop,
   mentionsButcher,
   shopAddress,
   townOptions,
@@ -90,6 +92,19 @@ describe('shop directory', () => {
   it('knows a butcher from its description', () => {
     expect(mentionsButcher('A farm shop and butchery')).toBe(true);
     expect(mentionsButcher('Yams and plantain', null)).toBe(false);
+  });
+
+  it('spots a suggestion for a shop already listed', () => {
+    expect(isSameShop('CC Continental Supermarket, Chapeltown', 'C.C. Continental Supermarket Ltd')).toBe(true);
+    expect(isSameShop('Muna Afro-Caribbean Market', 'Apollo Supermarket')).toBe(false);
+    expect(isSameShop('The Food Store', 'The Market')).toBe(false);
+  });
+
+  it('tidies a suggestion and refuses a bad link', () => {
+    const base = { name: 'Muna', street: '1 High Street', town: 'Walsall', postcode: 'ws1  1sz', country: 'United Kingdom' };
+    const ok = shopSuggestionSchema.parse({ ...base, website: 'muna.co.uk', phone: '' });
+    expect(ok).toMatchObject({ postcode: 'WS1 1SZ', website: 'https://muna.co.uk', phone: undefined, is_butcher: false });
+    expect(shopSuggestionSchema.safeParse({ ...base, website: 'javascript:alert(1)' }).success).toBe(false);
   });
 
   it('does not repeat a shop we recommend', () => {

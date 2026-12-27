@@ -133,3 +133,21 @@ export function citiesWithShops<T extends Placed>(
 export function withoutPicks(directory: DirectoryShop[], picks: { location: string }[]): DirectoryShop[] {
   return directory.filter((s) => !picks.some((p) => p.location.includes(s.postcode)));
 }
+
+/** Whether two names at one postcode are the same shop: "CC Continental" and "C.C. Continental Supermarket Ltd". */
+export function isSameShop(a: string, b: string): boolean {
+  const key = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/\b(ltd|limited|the|and|shop|store|stores|supermarket|foods?|market)\b/g, '')
+      .replace(/[^a-z0-9]/g, '');
+  const [x, y] = [key(a), key(b)];
+  if (!x || !y) return a.trim().toLowerCase() === b.trim().toLowerCase();
+  return x.startsWith(y) || y.startsWith(x);
+}
+
+/** The address of the town page a shop shows on. */
+export function pageAddress(city: Pick<ShopCity, 'name' | 'country'>, directory: DirectoryShop[]): string {
+  const page = allShopCities(directory).find((c) => c.name === city.name && c.country === city.country);
+  return `/services/african-shops/${page?.slug ?? citySlug(city.name)}`;
+}

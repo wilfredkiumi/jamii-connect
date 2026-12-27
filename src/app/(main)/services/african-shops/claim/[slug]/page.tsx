@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/features/Breadcrumbs'
 import { ClaimShopForm } from '@/components/features/ClaimShopForm'
 import { getDirectoryShop } from '@/lib/db/shops'
 import { getShopDirectory } from '@/lib/directory'
-import { allShopCities, shopAddress } from '@/lib/shops'
+import { pageAddress, shopAddress } from '@/lib/shops'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,8 +21,7 @@ export default async function ClaimShopPage({ params }: ClaimPageProps) {
   const shop = await getDirectoryShop((await params).slug)
   if (!shop) notFound()
   const { directory } = await getShopDirectory()
-  const city = allShopCities([...directory, shop]).find((c) => c.name === shop.city && c.country === shop.country)!
-  const cityPath = `/services/african-shops/${city.slug}`
+  const cityPath = pageAddress({ name: shop.city, country: shop.country }, [...directory, shop])
 
   return (
     <div className="container mx-auto max-w-2xl px-4 py-12">

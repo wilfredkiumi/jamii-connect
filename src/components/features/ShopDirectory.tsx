@@ -86,13 +86,13 @@ function claimPath(slug: string): string {
   return `/services/african-shops/claim/${slug}`
 }
 
-/** Shops from public place data. Nobody has checked them with the shop, so the page says so. */
+/** Shops from public place data and members' suggestions. Nobody has checked them with the shop, so the page says so. */
 export function UnclaimedShops({ shops, heading }: { shops: DirectoryShop[]; heading: string }) {
   return (
     <section className="mt-10">
       <h2 className="text-display text-2xl font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">{heading}</h2>
       <p className="mt-2 max-w-2xl text-[var(--clay-600)] dark:text-[var(--clay-300)]">
-        We found these in public listings and haven&rsquo;t checked them with the shops, so call or look them up before
+        We found these in public listings or members suggested them. We haven&rsquo;t checked them with the shops, so call or look them up before
         you travel. If one is yours, claim it to add your hours and what you sell.
       </p>
       <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
@@ -166,9 +166,9 @@ export function AddShop({ place, empty }: { place?: string; empty: boolean }) {
       </Button>
       <p className="mt-4 text-[var(--clay-600)] dark:text-[var(--clay-300)]">
         Know a shop we&rsquo;ve missed?{' '}
-        <a href={`mailto:hello@joinjamii.com?subject=${encodeURIComponent(`Missing shop${place ? ` in ${place}` : ''}`)}`} className={LINK}>
-          Tell us its name and town
-        </a>
+        <Link href={`/services/african-shops/suggest${place ? `?town=${encodeURIComponent(place)}` : ''}`} className={LINK}>
+          Suggest it
+        </Link>
       </p>
     </section>
   )
