@@ -69,10 +69,32 @@ export function citySlug(name: string): string {
 export function allShopCities(directory: DirectoryShop[]): ShopCity[] {
   const cities = new Map(SHOP_CITIES.map((c) => [c.slug, c]));
   for (const shop of directory) {
-    const slug = citySlug(shop.city);
+    const base = citySlug(shop.city);
+    // Birmingham in the UK and Birmingham in the US need a page each.
+    const taken = cities.get(base);
+    const slug = taken && taken.country !== shop.country ? `${base}-${citySlug(shop.country)}` : base;
     if (!cities.has(slug)) cities.set(slug, { slug, name: shop.city, country: shop.country });
   }
   return [...cities.values()];
+}
+
+/** Every town for the dropdowns, by name, including the ones still waiting for a first shop. */
+export function townOptions<T extends Placed>(shops: T[], directory: DirectoryShop[]) {
+  const counts = new Map(citiesWithShops(shops, directory).map((c) => [c.city.slug, c.count]));
+  return allShopCities(directory)
+    .map((city) => ({ ...city, count: counts.get(city.slug) ?? 0 }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export type ShopType = 'all' | 'butcher';
+
+export function parseShopType(value: unknown): ShopType {
+  return value === 'butcher' ? 'butcher' : 'all';
+}
+
+/** For shops described in words: does it say it has a butcher? */
+export function mentionsButcher(...text: (string | null | undefined)[]): boolean {
+  return /\bbutcher/i.test(text.join(' '));
 }
 
 interface Placed {
@@ -90,7 +112,7 @@ export function isInCity(listing: Placed, city: ShopCity): boolean {
 
 /** Shops from the directory in one city that nobody has claimed yet. */
 export function unclaimedIn(directory: DirectoryShop[], city: ShopCity): DirectoryShop[] {
-  return directory.filter((s) => s.status === 'listed' && s.country === city.country && citySlug(s.city) === city.slug);
+  return directory.filter((s) => s.status === 'listed' && s.country === city.country && s.city === city.name);
 }
 
 /** Every city with a shop, counting listings and unclaimed directory shops. Biggest first. */

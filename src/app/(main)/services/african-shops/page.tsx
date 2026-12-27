@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { Breadcrumbs } from '@/components/features/Breadcrumbs'
 import { AddShop, ShopList, ShopPicks } from '@/components/features/ShopDirectory'
+import { ShopFilters } from '@/components/features/ShopFilters'
 import { getShopDirectory } from '@/lib/directory'
 import { SHOP_PICKS } from '@/lib/shop-picks'
-import { MIN_LISTINGS_FOR_SEARCH, citiesWithShops } from '@/lib/shops'
+import { MIN_LISTINGS_FOR_SEARCH, getShopCity, parseShopType, townOptions } from '@/lib/shops'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,13 +24,21 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function AfricanShopsPage() {
+interface ShopsPageProps {
+  searchParams: Promise<{ town?: string | string[]; type?: string | string[] }>
+}
+
+export default async function AfricanShopsPage({ searchParams }: ShopsPageProps) {
+  const { town, type } = await searchParams
   const { members: shops, directory, claimable } = await getShopDirectory()
-  const cities = citiesWithShops([...SHOP_PICKS, ...shops], directory)
-  const big = cities.filter((c) => c.count >= MIN_LISTINGS_FOR_SEARCH)
-  const small = cities
-    .filter((c) => c.count < MIN_LISTINGS_FOR_SEARCH)
-    .sort((a, b) => a.city.name.localeCompare(b.city.name))
+
+  // The dropdowns send people here first. Each town has its own page.
+  const chosen = typeof town === 'string' ? getShopCity(town, directory) : undefined
+  if (chosen) redirect(`${PATH}/${chosen.slug}${parseShopType(type) === 'butcher' ? '?type=butcher' : ''}`)
+
+  const towns = townOptions([...SHOP_PICKS, ...shops], directory)
+  const withShops = towns.filter((t) => t.count > 0)
+  const countries = [...new Set(withShops.map((t) => t.country))]
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-12">
@@ -41,44 +51,7 @@ export default async function AfricanShopsPage() {
         sells the food you grew up with.
       </p>
 
-      {cities.length > 0 && (
-        <nav aria-labelledby="shops-by-town" className="mt-10">
-          <h2 id="shops-by-town" className="text-display text-2xl font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">
-            Choose your town
-          </h2>
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {big.map(({ city, count }) => (
-              <li key={city.slug}>
-                <Link
-                  href={`${PATH}/${city.slug}`}
-                  prefetch={false}
-                  className="inline-block rounded-md border border-[var(--border)] px-4 py-2 text-[var(--clay)] hover:border-[var(--terracotta)] dark:text-[var(--clay-50)]"
-                >
-                  {city.name} ({count})
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {small.length > 0 && (
-            <>
-              <h3 className="mt-8 font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">Towns with one or two shops</h3>
-              <ul className="mt-2 columns-2 gap-6 text-sm sm:columns-3 lg:columns-4">
-                {small.map(({ city }) => (
-                  <li key={city.slug} className="break-inside-avoid">
-                    <Link
-                      href={`${PATH}/${city.slug}`}
-                      prefetch={false}
-                      className="inline-block py-1.5 text-[var(--clay-600)] hover:text-[var(--terracotta)] hover:underline dark:text-[var(--clay-300)]"
-                    >
-                      {city.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </nav>
-      )}
+      <ShopFilters towns={towns} country="United Kingdom" />
 
       <ShopPicks picks={SHOP_PICKS} claimable={claimable} />
 
@@ -90,6 +63,35 @@ export default async function AfricanShopsPage() {
           <ShopList shops={shops} />
         </section>
       )}
+
+      {/* Plain links, so every town page can be found without using the dropdowns. */}
+      <nav aria-label="All towns with shops" className="mt-10">
+        <details>
+          <summary className="cursor-pointer py-2 font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">
+            See all {withShops.length} towns
+          </summary>
+          {countries.map((country) => (
+            <div key={country} className="mt-4">
+              <h2 className="font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">{country}</h2>
+              <ul className="mt-2 columns-2 gap-6 text-sm sm:columns-3 lg:columns-4">
+                {withShops
+                  .filter((t) => t.country === country)
+                  .map((t) => (
+                    <li key={t.slug} className="break-inside-avoid">
+                      <Link
+                        href={`${PATH}/${t.slug}`}
+                        prefetch={false}
+                        className="inline-block py-1.5 text-[var(--clay-600)] hover:text-[var(--terracotta)] hover:underline dark:text-[var(--clay-300)]"
+                      >
+                        {t.name} ({t.count})
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+        </details>
+      </nav>
 
       <AddShop empty={false} />
     </div>
