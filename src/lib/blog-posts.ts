@@ -1,3 +1,4 @@
+import { earnedSettlementUk } from './blog/earned-settlement-uk';
 import { citySplashGuide, nottingHillGuide, reggaeLandGuide, simmerDownGuide } from './blog/festival-guides';
 import { globalTalentVisaUk } from './blog/global-talent-visa-uk';
 
@@ -16,6 +17,17 @@ export interface BlogPost {
 // Real people only, and only with their agreement: UK consumer law (DMCC Act 2024)
 // bars presenting invented stories as real.
 export const blogPosts: BlogPost[] = [
+  {
+    slug: 'earned-settlement-uk',
+    title: 'Earned settlement UK: who waits 10 years and who gets 5',
+    author: 'Join Jamii Team',
+    date: '2026-12-27',
+    image: '/globe.svg',
+    category: 'Guide',
+    description:
+      'Most Skilled Workers will need 10 years to settle from 27 January 2027. See who still gets five, by job and salary, and what to do before the rules change.',
+    content: earnedSettlementUk,
+  },
   {
     slug: 'global-talent-visa-uk',
     title: 'Global Talent visa UK: a guide for African applicants',
