@@ -51,6 +51,7 @@ interface JobFormData {
   application_url: string
   application_email: string
   is_diaspora_friendly: boolean
+  visa_sponsorship: boolean
   expires_at: string
 }
 
@@ -83,6 +84,7 @@ export function JobForm({ existing }: { existing?: Job }) {
     application_url: existing?.application_url ?? '',
     application_email: existing?.application_email ?? '',
     is_diaspora_friendly: existing?.is_diaspora_friendly ?? false,
+    visa_sponsorship: existing?.visa_sponsorship ?? false,
     expires_at: existing?.expires_at ? existing.expires_at.slice(0, 10) : '',
   })
 
@@ -384,7 +386,18 @@ export function JobForm({ existing }: { existing?: Job }) {
                 onCheckedChange={(checked) => handleInputChange('is_diaspora_friendly', checked as boolean)}
               />
               <Label htmlFor="diaspora_friendly" className="text-sm">
-                This position is diaspora-friendly (visa sponsorship, remote work, cultural understanding)
+                This position is diaspora-friendly (remote work, cultural understanding)
+              </Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="visa_sponsorship"
+                checked={formData.visa_sponsorship}
+                onCheckedChange={(checked) => handleInputChange('visa_sponsorship', checked as boolean)}
+              />
+              <Label htmlFor="visa_sponsorship" className="text-sm">
+                We can sponsor a work visa for this job
               </Label>
             </div>
           </CardContent>
