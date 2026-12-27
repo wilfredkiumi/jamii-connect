@@ -189,14 +189,6 @@ export default function JobsPage() {
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
           Discover opportunities that value your unique perspective and cultural background. Connect with employers who understand the diaspora experience.
         </p>
-        <p>
-          <Link
-            href="/jobs/visa-sponsorship"
-            className="text-[var(--terracotta)] underline underline-offset-4 hover:text-[var(--terracotta-light)]"
-          >
-            UK jobs with visa sponsorship
-          </Link>
-        </p>
         
         {/* Stats: hidden until there are jobs, so a new board doesn't open on a row of zeros */}
         {jobs.length > 0 && (

@@ -27,7 +27,6 @@ const categories = [
   'Technology',
   'Creative Services',
   'Food & Catering',
-  'Shops & Groceries',
   'Healthcare',
   'Education',
   'Real Estate',

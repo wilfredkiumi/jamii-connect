@@ -1,4 +1,4 @@
-import { citySplashGuide, nottingHillGuide, reggaeLandGuide, simmerDownGuide } from './blog/festival-guides';
+import { nottingHillGuide } from './blog/festival-guides';
 import { globalTalentVisaUk } from './blog/global-talent-visa-uk';
 
 export interface BlogPost {
@@ -26,39 +26,6 @@ export const blogPosts: BlogPost[] = [
     description:
       'No job offer or sponsor needed. Which route fits you, what it costs for a family, the evidence you need, and how many Africans get the visa.',
     content: globalTalentVisaUk,
-  },
-  {
-    slug: 'city-splash-2027-guide',
-    title: 'City Splash 2027: a guide to the Brockwell Park festival',
-    author: 'Join Jamii Team',
-    date: '2026-12-27',
-    image: '/globe.svg',
-    category: 'Festival guide',
-    description:
-      'Monday 31 May 2027 in Brockwell Park, London. How to get there, whether children can go, the bag rules and what to bring.',
-    content: citySplashGuide,
-  },
-  {
-    slug: 'simmer-down-festival-2027-guide',
-    title: 'Simmer Down Festival 2027: a guide to the day in Handsworth Park',
-    author: 'Join Jamii Team',
-    date: '2026-12-27',
-    image: '/globe.svg',
-    category: 'Festival guide',
-    description:
-      'Sunday 25 July 2027 in Handsworth Park, Birmingham. Tickets, children, parking, and whether it is still free.',
-    content: simmerDownGuide,
-  },
-  {
-    slug: 'reggae-land-2027-guide',
-    title: 'Reggae Land 2027: a guide for your first time',
-    author: 'Join Jamii Team',
-    date: '2026-12-27',
-    image: '/globe.svg',
-    category: 'Festival guide',
-    description:
-      '31 July and 1 August 2027 at the National Bowl, Milton Keynes. Times, tickets, parking, bag sizes and taking under 18s.',
-    content: reggaeLandGuide,
   },
   {
     slug: 'notting-hill-carnival-2027-guide',

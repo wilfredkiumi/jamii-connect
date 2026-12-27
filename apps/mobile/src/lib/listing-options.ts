@@ -36,7 +36,7 @@ export const EVENT_TYPES = [
 ] as const;
 
 export const SERVICE_CATEGORIES = [
-  'Legal', 'Financial Services', 'Technology', 'Creative Services', 'Food & Catering', 'Shops & Groceries', 'Healthcare', 'Education',
+  'Legal', 'Financial Services', 'Technology', 'Creative Services', 'Food & Catering', 'Healthcare', 'Education',
   'Real Estate', 'Marketing', 'Consulting', 'Translation', 'Business Services', 'Other',
 ] as const;
 
