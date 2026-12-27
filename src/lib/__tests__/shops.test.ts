@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blogPosts } from '@/lib/blog-posts';
-import { citiesWithShops, getShopCity, isInCity } from '@/lib/shops';
+import { SHOP_PICKS } from '@/lib/shop-picks';
+import { SHOP_CITIES, citiesWithShops, getShopCity, isInCity } from '@/lib/shops';
 
 const london = getShopCity('london')!;
 
@@ -22,6 +23,10 @@ describe('shop directory', () => {
       { location: 'Luton', country: 'United Kingdom' },
     ]);
     expect(found.map((c) => [c.city.slug, c.count])).toEqual([['birmingham', 2]]);
+  });
+
+  it('shows every shop we recommend on a city page', () => {
+    for (const pick of SHOP_PICKS) expect(SHOP_CITIES.some((city) => isInCity(pick, city))).toBe(true);
   });
 });
 

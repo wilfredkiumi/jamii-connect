@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/features/Breadcrumbs'
-import { AddShop, ShopList } from '@/components/features/ShopDirectory'
+import { AddShop, ShopList, ShopPicks } from '@/components/features/ShopDirectory'
 import { getShops } from '@/lib/directory'
+import { SHOP_PICKS } from '@/lib/shop-picks'
 import { MIN_LISTINGS_FOR_SEARCH, citiesWithShops } from '@/lib/shops'
 
 export const dynamic = 'force-dynamic'
@@ -14,15 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'African and Caribbean shops near you — Join Jamii',
     description:
-      'Find African and Caribbean food shops and grocers by city, listed by the people who run them.',
+      'Find African and Caribbean food shops and grocers by city, from shops we recommend and shops our members run.',
     alternates: { canonical: PATH },
-    robots: shops.length < MIN_LISTINGS_FOR_SEARCH ? { index: false, follow: true } : undefined,
+    robots: shops.length + SHOP_PICKS.length < MIN_LISTINGS_FOR_SEARCH ? { index: false, follow: true } : undefined,
   }
 }
 
 export default async function AfricanShopsPage() {
   const shops = await getShops()
-  const cities = citiesWithShops(shops)
+  const cities = citiesWithShops([...SHOP_PICKS, ...shops])
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-12">
@@ -31,8 +32,8 @@ export default async function AfricanShopsPage() {
         African and Caribbean shops near you
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-[var(--clay-600)] dark:text-[var(--clay-300)]">
-        Yam, plantain, unga, scotch bonnet, the right brand of seasoning. Find a shop near you, listed by the people
-        who run it.
+        Yam, plantain, unga, scotch bonnet, the right brand of seasoning. Find a shop near you that
+        sells the food you grew up with.
       </p>
 
       {cities.length > 0 && (
@@ -52,16 +53,18 @@ export default async function AfricanShopsPage() {
         </nav>
       )}
 
+      <ShopPicks picks={SHOP_PICKS} />
+
       {shops.length > 0 && (
         <section className="mt-10">
           <h2 className="text-display mb-4 text-2xl font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">
-            All shops
+            Listed by members
           </h2>
           <ShopList shops={shops} />
         </section>
       )}
 
-      <AddShop empty={shops.length === 0} />
+      <AddShop empty={false} />
     </div>
   )
 }

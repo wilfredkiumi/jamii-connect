@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import type { ShopPick } from '@/lib/shop-picks'
 import type { ServiceWithProvider } from '@/types/database'
 
 export function ShopList({ shops }: { shops: ServiceWithProvider[] }) {
@@ -30,6 +31,43 @@ export function ShopList({ shops }: { shops: ServiceWithProvider[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Shops the team recommends. They are not member listings, so they link to the shop's own site. */
+export function ShopPicks({ picks }: { picks: ShopPick[] }) {
+  return (
+    <section className="mt-10">
+      <h2 className="text-display mb-4 text-2xl font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">
+        {picks.length === 1 ? 'A shop we recommend' : 'Shops we recommend'}
+      </h2>
+      <ul className="grid gap-6">
+        {picks.map((pick) => (
+          <li key={pick.name}>
+            <Card className="py-0">
+              <CardContent className="p-6">
+                <h3 className="text-lg font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">{pick.name}</h3>
+                <p className="mt-1 flex items-center gap-1 text-sm text-[var(--clay-600)] dark:text-[var(--clay-300)]">
+                  <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  {pick.location}
+                </p>
+                <p className="mt-3 max-w-2xl text-[var(--clay-600)] dark:text-[var(--clay-300)]">{pick.description}</p>
+                <p className="mt-3 max-w-2xl text-sm text-[var(--clay-600)] dark:text-[var(--clay-300)]">
+                  <span className="font-semibold text-[var(--clay)] dark:text-[var(--clay-50)]">Go for:</span>{' '}
+                  {pick.goodFor.join(', ')}. Stock changes, so check before you travel.
+                </p>
+                <a
+                  href={pick.website}
+                  className="mt-4 inline-block text-[var(--terracotta)] underline underline-offset-4 dark:text-[var(--gold-light)]"
+                >
+                  Visit the {pick.name} website
+                </a>
+              </CardContent>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

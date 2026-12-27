@@ -16,6 +16,8 @@ export interface ShopCity {
 export const SHOP_CITIES: ShopCity[] = [
   { slug: 'london', name: 'London', country: 'United Kingdom' },
   { slug: 'birmingham', name: 'Birmingham', country: 'United Kingdom' },
+  { slug: 'walsall', name: 'Walsall', country: 'United Kingdom' },
+  { slug: 'wolverhampton', name: 'Wolverhampton', country: 'United Kingdom' },
   { slug: 'manchester', name: 'Manchester', country: 'United Kingdom' },
   { slug: 'leeds', name: 'Leeds', country: 'United Kingdom' },
   { slug: 'leicester', name: 'Leicester', country: 'United Kingdom' },
