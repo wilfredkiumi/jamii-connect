@@ -220,6 +220,17 @@ export const contactSchema = z.object({
   message: z.string().trim().min(5).max(5000),
 });
 
+export const shopClaimSchema = z.object({
+  role: z.enum(['owner', 'manager', 'staff']),
+  contact_phone: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(/^\+?[\d\s()-]{9,}$/, 'Enter a full phone number'),
+  proof: z.string().trim().min(10).max(1000),
+  description: z.string().trim().min(30).max(2000),
+});
+
 export const reportSchema = z.object({
   content_type: z.enum(['post', 'job', 'event', 'service', 'forum_topic', 'forum_post', 'profile', 'photo']),
   content_id: z.string().uuid(),
