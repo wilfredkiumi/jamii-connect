@@ -245,6 +245,7 @@ export default function Me() {
       <Card style={{ paddingVertical: space.sm }}>
         <NewsRow />
         <AnalyticsRow />
+        <Row label="Blocked members" onPress={() => router.push('/blocked')} />
         <Row label="Privacy Policy" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/privacy`)} />
         <Row label="Terms" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/terms`)} />
         <Row label="Contact support" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/contact`)} />

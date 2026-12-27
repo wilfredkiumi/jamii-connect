@@ -19,3 +19,28 @@ export function reportContent(contentType: ContentType, contentId: string) {
     { text: 'Cancel', style: 'cancel' },
   ]);
 }
+
+/**
+ * Asks to confirm, then blocks a member: their posts and profile disappear for
+ * you, yours for them, and any connection between you ends.
+ */
+export function confirmBlock(memberId: string, name: string | null, onDone?: () => void) {
+  const who = name?.trim().split(/\s+/)[0] || 'this member';
+  Alert.alert(
+    `Block ${who}?`,
+    'You won’t see each other’s posts or profiles, and any connection between you ends. They aren’t told. You can unblock them from Me, Blocked members.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Block',
+        style: 'destructive',
+        onPress: async () => {
+          const { error } = await api.blockMember(memberId);
+          if (error) return Alert.alert('Not blocked', error.message);
+          Alert.alert(`${who} is blocked`, 'You won’t see their posts any more.');
+          onDone?.();
+        },
+      },
+    ]
+  );
+}

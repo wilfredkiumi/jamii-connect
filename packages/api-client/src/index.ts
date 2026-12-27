@@ -195,6 +195,15 @@ export function createApiClient({ baseUrl = '', getToken }: ApiClientOptions = {
       request<{ member_limited: boolean; vouched: boolean; vouched_by_me: boolean; can_vouch: boolean }>(
         `/api/profiles/${encodeURIComponent(memberId)}/vouch`
       ),
+    // Blocking (App Store guideline 1.2)
+    getBlockStatus: (memberId: string) =>
+      request<{ blocked: boolean }>(`/api/profiles/${encodeURIComponent(memberId)}/block`),
+    blockMember: (memberId: string) =>
+      request<{ blocked: boolean }>(`/api/profiles/${encodeURIComponent(memberId)}/block`, { method: 'POST' }),
+    unblockMember: (memberId: string) =>
+      request<{ blocked: boolean }>(`/api/profiles/${encodeURIComponent(memberId)}/block`, { method: 'DELETE' }),
+    listBlocked: () =>
+      request<{ id: string; full_name: string | null; avatar_url: string | null; blocked_at: string }[]>('/api/me/blocks'),
     vouchFor: (memberId: string) =>
       request<{ ok: true }>(`/api/profiles/${encodeURIComponent(memberId)}/vouch`, { method: 'POST' }),
 
