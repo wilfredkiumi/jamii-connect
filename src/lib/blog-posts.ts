@@ -1,3 +1,4 @@
+import { nottingHillGuide } from './blog/festival-guides';
 import { globalTalentVisaUk } from './blog/global-talent-visa-uk';
 
 export interface BlogPost {
@@ -25,6 +26,17 @@ export const blogPosts: BlogPost[] = [
     description:
       'No job offer or sponsor needed. Which route fits you, what it costs for a family, the evidence you need, and how many Africans get the visa.',
     content: globalTalentVisaUk,
+  },
+  {
+    slug: 'notting-hill-carnival-2027-guide',
+    title: 'Notting Hill Carnival 2027: dates, times and what to expect',
+    author: 'Join Jamii Team',
+    date: '2026-12-27',
+    image: '/globe.svg',
+    category: 'Festival guide',
+    description:
+      'Sunday 29 and Monday 30 August 2027. What happens each day, which day suits children, and how to get there.',
+    content: nottingHillGuide,
   },
 ];
 
