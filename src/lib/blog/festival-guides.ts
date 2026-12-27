@@ -50,7 +50,7 @@ If nobody you know is free, ask in our [events and meetups forum](/forums/cultur
 export const citySplashGuide = `
 # City Splash 2027: a guide to the Brockwell Park festival
 
-City Splash 2027 is listed for Monday 31 May, the late May bank holiday, at Brockwell Park in south London. It is a one-day festival of reggae, dancehall and Caribbean food, with Damian Marley on the bill.
+City Splash 2027 is on Monday 31 May, the late May bank holiday, at Brockwell Park in south London, from midday to 10pm. It is a one-day festival of reggae, dancehall and Caribbean food, with Damian "Jr. Gong" Marley at the top of the bill.
 
 *Checked on 27 December 2026. Look at the [City Splash website](https://www.city-splash.com/faqs) before you travel, because details can change.*
 
@@ -59,11 +59,17 @@ City Splash 2027 is listed for Monday 31 May, the late May bank holiday, at Broc
 | | |
 |---|---|
 | **When** | Monday 31 May 2027 |
-| **Where** | Brockwell Park, London |
-| **Hours** | Listed as 12 noon to 10pm, with last entry at 6pm |
+| **Where** | Brockwell Park, London. The organisers say this is subject to licence |
+| **Hours** | Midday to 10pm. Last entry is listed as 6pm |
 | **Nearest station** | Herne Hill |
 | **Step-free station** | Brixton |
 | **Re-entry** | Not allowed |
+
+## Who is playing?
+
+The first names announced include Damian "Jr. Gong" Marley, Dexta Daps, Skillibeng, Wayne Wonder, Stefflon Don, Warrior King, DJ Tunez and DJ Puffy. Sound systems and selectors include Channel One, Saxon Sound and Rampage Sound. More are still to be announced.
+
+The organisers promise 7 stages, more than 80 artists and more than 60 food traders, for a crowd of 30,000.
 
 ## Can you take children?
 
