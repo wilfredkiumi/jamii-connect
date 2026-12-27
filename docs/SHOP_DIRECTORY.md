@@ -12,6 +12,8 @@
 
 Migration 017 loads 440 UK shops from the Overture Maps places data, release 2026-12-16.0 (CDLA-Permissive-2.0, with some records from Foursquare under Apache 2.0). Google Maps wasn't used, because its terms don't allow storing its listings. Shops were matched by name and category, then checked by eye. Homes, online-only sellers and mobile numbers were left out. Nobody has rung the shops, so some will have closed or moved.
 
+The first load matched on names, so it missed shops whose name doesn't say African or Caribbean, such as CC Continental in Leeds. Names like "Continental" or "International" can't be added in bulk, because many are Polish or South Asian shops. Migration 018 adds the ones confirmed so far.
+
 Keep the Overture credit on any page that shows this data.
 
 ## Dropdowns and new countries
