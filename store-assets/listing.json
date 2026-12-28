@@ -1,0 +1,64 @@
+{
+  "description": "Store listing for Join Jamii 1.0.0. Source of truth for humans: the submission pack doc https://claude.ai/artifact/8uzjC2BHEJiAe9WMLANbs8",
+  "appStore": {
+    "ascAppId": "6849843389",
+    "locale": "en-GB",
+    "name": "Join Jamii",
+    "subtitle": "Family, away from home",
+    "promotionalText": "Find your people, wherever you are. Meet African and Caribbean families near you, see what's on, find work and services, and invite your own people in.",
+    "keywords": "diaspora,african,caribbean,community,kenyan,nigerian,ghanaian,jamaican,events,jobs,network,uk",
+    "primaryCategory": "SOCIAL_NETWORKING",
+    "secondaryCategory": "LIFESTYLE",
+    "supportUrl": "https://joinjamii.com/contact",
+    "marketingUrl": "https://joinjamii.com",
+    "privacyPolicyUrl": "https://joinjamii.com/privacy",
+    "copyright": "2026 Africa Digital Media Studios",
+    "build": "15",
+    "screenshots6_9": ["ios-6.9in/01-welcome.png", "ios-6.9in/02-home.png", "ios-6.9in/03-events.png", "ios-6.9in/04-work.png", "ios-6.9in/05-connections.png", "ios-6.9in/06-member.png", "ios-6.9in/07-me.png"],
+    "ageRating": {
+      "userGeneratedContent": true,
+      "messagingAndChat": false,
+      "unrestrictedWebAccess": false,
+      "gambling": false,
+      "allViolenceSexualDrugsHorrorMedicalCategories": "NONE",
+      "target": "16+"
+    },
+    "reviewContact": { "firstName": "Wilfred", "email": "support@joinjamii.com" }
+  },
+  "play": {
+    "packageName": "see app.config.ts android.package",
+    "language": "en-GB",
+    "title": "Join Jamii",
+    "shortDescription": "Meet African & Caribbean families near you. Events, jobs and community.",
+    "category": "SOCIAL",
+    "contactEmail": "support@joinjamii.com",
+    "website": "https://joinjamii.com",
+    "privacyPolicy": "https://joinjamii.com/privacy",
+    "containsAds": false,
+    "phoneScreenshots": ["android-phone/01-welcome.png", "android-phone/02-home.png", "android-phone/03-events.png", "android-phone/04-work.png", "android-phone/05-connections.png", "android-phone/06-member.png", "android-phone/07-me.png"],
+    "featureGraphic": "android-feature/feature-graphic-1024x500.png",
+    "icon": "android-feature/play-icon-512.png",
+    "targetAudience": ["16-17", "18+"]
+  },
+  "fullDescription": "Family, away from home.\n\nJoin Jamii is where African and Caribbean families across the diaspora find each other. Whether you moved last month or your grandparents did, your people are already here.\n\nMEET PEOPLE FROM HOME\nSearch members by where they live and where they're from. Find Kenyans in Birmingham, Ghanaians in Manchester or Jamaicans in Toronto, and send a connection request.\n\nSEE WHAT'S ON\nParties, festivals, food, networking breakfasts and online Q&As run by and for the community. RSVP in a tap and see who else is going.\n\nFIND WORK AND SERVICES\nJobs that welcome the diaspora, including roles with visa sponsorship, plus trusted caterers, solicitors, hair stylists and more, listed by members.\n\nSHARE YOUR NEWS\nPost your wins, questions and recommendations to the community feed, with photos.\n\nBRING YOUR PEOPLE IN\nShare one invite link with family, friends and WhatsApp groups.\n\nBUILT TO FEEL SAFE\nNew accounts unlock posting once they verify a mobile number and are vouched for by someone who knows them. You can report anything, block anyone, and we review reports within 24 hours.\n\nOne account works in the app and at joinjamii.com. Join Jamii is free.\n\nKaribu. Akwaaba. Nnoo. Welcome home.",
+  "reviewNotes": "Join Jamii is a community app for African and Caribbean families in the diaspora. The demo account above is fully unlocked so you can post.\n\nNew accounts can browse, connect and RSVP straight away. To stop spam, posting and listing unlock after the member verifies a mobile number and is vouched for by an existing member.\n\nUser-generated content (Guideline 1.2):\n- Terms with a zero-tolerance clause: shown and linked at sign-up, and under Me, Terms.\n- AI screening blocks abusive posts before they are published.\n- Report: the ... menu on any post, and Report on any member profile or listing. Reports are reviewed within 24 hours.\n- Block: the ... menu on a post (Block author) or Block on a member profile. Blocked members' posts and profiles are hidden both ways. Unblock under Me, Blocked members.\n- Contact: Me, Contact support (support@joinjamii.com).\n\nAccount deletion (Guideline 5.1.1(v)): Me, Delete account. This deletes the account and its data.\n\nPayments: the app sells nothing. Paid promotion of listings is only offered on the website and is not linked from the app.\n\nAnalytics are off until the member taps Allow on first launch. No advertising ID or tracking.",
+  "privacy": {
+    "tracking": false,
+    "sharedWithThirdParties": false,
+    "encryptedInTransit": true,
+    "deletionInApp": true,
+    "collected": [
+      { "data": "Email address", "apple": "Contact Info: Email Address", "play": "Personal info: Email address", "linked": true, "purposes": ["App functionality", "Account management"], "optional": false },
+      { "data": "Name", "apple": "Contact Info: Name", "play": "Personal info: Name", "linked": true, "purposes": ["App functionality"], "optional": false },
+      { "data": "Phone number", "apple": "Contact Info: Phone Number", "play": "Personal info: Phone number", "linked": true, "purposes": ["App functionality", "Fraud prevention, security"], "optional": true },
+      { "data": "City, countries, gender typed in profile", "apple": "User Content: Other User Content", "play": "Personal info: Other info", "linked": true, "purposes": ["App functionality"], "optional": true },
+      { "data": "Photos", "apple": "User Content: Photos or Videos", "play": "Photos and videos: Photos", "linked": true, "purposes": ["App functionality"], "optional": true },
+      { "data": "Posts, listings, reports", "apple": "User Content: Other User Content", "play": "App activity: Other user-generated content", "linked": true, "purposes": ["App functionality"], "optional": true },
+      { "data": "Member ID", "apple": "Identifiers: User ID", "play": "Personal info: User IDs", "linked": true, "purposes": ["App functionality"], "optional": false },
+      { "data": "Push token", "apple": "Identifiers: Device ID", "play": "Device or other IDs", "linked": true, "purposes": ["App functionality"], "optional": true },
+      { "data": "Screens viewed", "apple": "Usage Data: Product Interaction", "play": "App activity: App interactions", "linked": false, "purposes": ["Analytics"], "optional": true },
+      { "data": "Approximate location (Google Analytics)", "apple": "Location: Coarse Location", "play": "Location: Approximate location", "linked": false, "purposes": ["Analytics"], "optional": true },
+      { "data": "Crash and performance logs (Sentry)", "apple": "Diagnostics: Crash Data, Performance Data", "play": "App info and performance: Crash logs, Diagnostics", "linked": false, "purposes": ["App functionality"], "optional": false }
+    ]
+  }
+}
