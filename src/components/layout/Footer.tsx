@@ -54,6 +54,7 @@ export default function Footer() {
               <li><Link href="/business" className="hover:text-white transition-colors">For business</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link></li>
               <li><Link href="/terms" className="hover:text-white transition-colors">Terms</Link></li>
+              <li><Link href="/child-safety" className="hover:text-white transition-colors">Child safety</Link></li>
               <li><CookieSettingsButton className="hover:text-white transition-colors" /></li>
             </ul>
           </div>
