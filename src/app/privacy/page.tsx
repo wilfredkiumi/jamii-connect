@@ -125,8 +125,12 @@ export default function PrivacyPage() {
             <li>Lodge a complaint with the ICO or your local data protection authority.</li>
           </ul>
           <p className="mt-2">
-            You can download a copy of your data or delete your account yourself under
-            Profile &rarr; Settings &rarr; Your Data. For anything else, email{' '}
+            You can download a copy of your data or delete your account yourself on your
+            profile page on the website, or in the app under Me &rarr; Delete account (see{' '}
+            <a href="/delete-account" className="text-[var(--terracotta)] hover:underline">
+              how to delete your account
+            </a>
+            ). For anything else, email{' '}
             <a href="mailto:privacy@joinjamii.com" className="text-[var(--terracotta)] hover:underline">
               privacy@joinjamii.com
             </a>

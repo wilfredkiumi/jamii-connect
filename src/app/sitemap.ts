@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 const PAGES = [
   '/', '/about', '/jobs', '/events', '/services', '/forums', '/communities',
-  '/blog', '/resources', '/contact', '/signup', '/privacy', '/terms',
+  '/blog', '/resources', '/contact', '/signup', '/privacy', '/terms', '/delete-account', '/child-safety',
 ];
 
 /** The directory pages that have enough listings to be worth finding. */
