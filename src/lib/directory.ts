@@ -3,7 +3,14 @@ import { listJobs } from '@/lib/db/jobs';
 import { listServices, type ServiceWithProvider } from '@/lib/db/services';
 import { listDirectoryShops } from '@/lib/db/shops';
 import { SHOP_PICKS } from '@/lib/shop-picks';
-import { SHOP_CATEGORY, withoutPicks, type DirectoryShop } from '@/lib/shops';
+import {
+  MIN_LISTINGS_FOR_SEARCH,
+  SHOP_CATEGORY,
+  citiesWithShops,
+  withoutPicks,
+  type DirectoryShop,
+  type ShopCity,
+} from '@/lib/shops';
 import type { Job } from '@/types/database';
 
 // Cached per request, because the page and its metadata both need the list.
@@ -45,3 +52,28 @@ export const getSponsoredJobs = cache(async (): Promise<Job[]> => {
   const jobs = await listJobs({ visa_sponsorship: true, country: 'United Kingdom', limit: 100 });
   return jobs.filter((j) => !j.expires_at || new Date(j.expires_at) > new Date());
 });
+
+export interface DirectoryPages {
+  shops: boolean;
+  cities: { city: ShopCity; count: number }[];
+  sponsoredJobs: boolean;
+}
+
+/** The directory pages that have enough listings to be worth finding. */
+export async function getDirectoryPages(): Promise<DirectoryPages> {
+  const [{ members, directory }, jobs] = await Promise.all([getShopDirectory(), getSponsoredJobs()]);
+  const total = SHOP_PICKS.length + members.length + directory.filter((s) => s.status === 'listed').length;
+  return {
+    shops: total >= MIN_LISTINGS_FOR_SEARCH,
+    cities: citiesWithShops([...SHOP_PICKS, ...members], directory).filter((c) => c.count >= MIN_LISTINGS_FOR_SEARCH),
+    sponsoredJobs: jobs.length >= MIN_LISTINGS_FOR_SEARCH,
+  };
+}
+
+export function directoryPaths(pages: DirectoryPages): string[] {
+  return [
+    ...(pages.shops ? ['/services/african-shops'] : []),
+    ...pages.cities.map((c) => `/services/african-shops/${c.city.slug}`),
+    ...(pages.sponsoredJobs ? ['/jobs/visa-sponsorship'] : []),
+  ];
+}
