@@ -54,7 +54,8 @@ const config: ExpoConfig = {
     favicon: './assets/images/favicon.png',
   },
   plugins: [
-    'expo-router',
+    // The developer sitemap page crashes on phones: it reads window.location.
+    ['expo-router', { sitemap: false }],
     'expo-secure-store',
     [
       'expo-notifications',

@@ -2,10 +2,13 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { api } from './api';
+import { appRoute } from './app-links';
+import { API_URL } from './config';
 
 // Show alerts that arrive while the app is open, as banners.
 if (Platform.OS !== 'web') {
@@ -66,7 +69,7 @@ export async function unregisterForPush(): Promise<void> {
   await api.unregisterDevice(token).catch(() => undefined);
 }
 
-/** Opens the screen a notification points at when the member taps it, including from a cold start. */
+/** Opens the screen (or website page) a notification points at when the member taps it, including from a cold start. */
 export const useNotificationTaps: (enabled: boolean) => void =
   // Notifications are native only; the web build (used for quick checks) skips them.
   Platform.OS === 'web' ? () => undefined : useNativeNotificationTaps;
@@ -76,7 +79,11 @@ function useNativeNotificationTaps(enabled: boolean) {
   useEffect(() => {
     if (!enabled || !last) return;
     const url = last.notification.request.content.data?.url;
-    if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
+    if (typeof url === 'string' && url.startsWith('/')) {
+      const route = appRoute(url);
+      if (route) router.push(route as never);
+      else WebBrowser.openBrowserAsync(`${API_URL}${url}`).catch(() => undefined);
+    }
     Notifications.clearLastNotificationResponse();
   }, [enabled, last]);
 }

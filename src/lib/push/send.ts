@@ -5,7 +5,7 @@ const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 export interface PushMessage {
   title: string;
   body: string;
-  /** App route to open when the notification is tapped, e.g. /events/123. */
+  /** Website path to open when the notification is tapped, e.g. /events/123. The app maps it to a screen (apps/mobile/src/lib/app-links.ts). */
   url: string;
 }
 
