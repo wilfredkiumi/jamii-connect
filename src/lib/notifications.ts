@@ -6,7 +6,7 @@ export interface NotifyInput {
   type: string;
   title: string;
   body: string;
-  /** App route to open, e.g. /events/123. */
+  /** Website path to open, e.g. /events/123. The app maps it to a screen (apps/mobile/src/lib/app-links.ts). */
   url: string;
   actorId?: string | null;
 }
