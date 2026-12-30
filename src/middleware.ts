@@ -80,6 +80,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|robots\\.txt|llms\\.txt|sitemap\\.xml|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // Town shop pages are the same for everyone, so they skip the sign-in check and its CPU time.
+    '/((?!api|services/african-shops/(?!claim/|suggest)|_next/static|_next/image|favicon.ico|robots\\.txt|llms\\.txt|sitemap\\.xml|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

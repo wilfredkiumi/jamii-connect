@@ -34,7 +34,7 @@ export default async function AfricanShopsPage({ searchParams }: ShopsPageProps)
 
   // The dropdowns send people here first. Each town has its own page.
   const chosen = typeof town === 'string' ? getShopCity(town, directory) : undefined
-  if (chosen) redirect(`${PATH}/${chosen.slug}${parseShopType(type) === 'butcher' ? '?type=butcher' : ''}`)
+  if (chosen) redirect(`${PATH}/${chosen.slug}${parseShopType(type) === 'butcher' ? '/butchers' : ''}`)
 
   const towns = townOptions([...SHOP_PICKS, ...shops], directory)
   const withShops = towns.filter((t) => t.count > 0)
