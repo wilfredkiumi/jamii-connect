@@ -1,3 +1,4 @@
+import { attachDatabasePool } from '@vercel/functions';
 import { Pool } from 'pg';
 
 const connectionString = process.env.DATABASE_URL;
@@ -21,6 +22,18 @@ const pool = new Pool({
   idleTimeoutMillis: 10_000,
   connectionTimeoutMillis: 10_000,
 });
+
+// Neon can drop a connection while it sits idle in the pool. pg reports that as
+// an 'error' event, and with no listener Node treats it as an uncaught exception
+// and kills the function. The pool has already discarded the client, so the next
+// query just opens a new one.
+pool.on('error', (err) => {
+  console.warn('[db] idle connection dropped:', err.message);
+});
+
+// Keeps a Vercel function awake until idle connections have closed, so it isn't
+// suspended while still holding sockets that Neon will drop. No-op elsewhere.
+attachDatabasePool(pool);
 
 export default pool;
 
