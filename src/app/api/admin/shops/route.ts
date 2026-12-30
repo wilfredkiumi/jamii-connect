@@ -15,6 +15,7 @@ import {
   type ClaimStatus,
 } from '@/lib/db/shops';
 import { notify } from '@/lib/notifications';
+import { refreshShopPages } from '@/lib/shop-pages';
 import { pageAddress } from '@/lib/shops';
 import { shopDetailsSchema } from '@/lib/validation/schemas';
 
@@ -70,6 +71,7 @@ export async function PATCH(request: Request) {
   if (body.action === 'hide' || body.action === 'show') {
     const shop = await setShopHidden(body.shop_id, body.action === 'hide');
     if (!shop) return NextResponse.json({ error: 'That shop has an owner’s listing, so change the listing instead.' }, { status: 409 });
+    refreshShopPages();
     return NextResponse.json({ shop });
   }
 
@@ -82,6 +84,7 @@ export async function PATCH(request: Request) {
           : 'That suggestion has already been decided.';
       return NextResponse.json({ error: message }, { status: 409 });
     }
+    refreshShopPages();
     after(async () => {
       const { shop, profile_id } = added;
       await notify(profile_id, {
@@ -114,6 +117,7 @@ export async function PATCH(request: Request) {
   const result = await reviewClaim(body.claim_id, body.action, auth.profile.id, note);
   if (!result) return NextResponse.json({ error: 'That claim has already been decided.' }, { status: 409 });
 
+  if (body.action === 'approve') refreshShopPages();
   after(async () => {
     const claimUrl = `/services/african-shops/claim/${result.shop_slug}`;
     await notify(

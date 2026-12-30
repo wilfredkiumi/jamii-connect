@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/forums/life-in-uk/:path*", destination: "/forums/life-abroad/:path*", permanent: true },
+      // Butchers have their own address now; the filter used to be a query.
+      {
+        source: "/services/african-shops/:city",
+        has: [{ type: "query", key: "type", value: "butcher" }],
+        destination: "/services/african-shops/:city/butchers",
+        permanent: true,
+      },
       { source: "/blog/navigating-uk-immigration", destination: "/blog/global-talent-visa-uk", permanent: true },
     ];
   },

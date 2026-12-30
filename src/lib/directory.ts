@@ -34,8 +34,8 @@ export const getDirectoryShops = cache(async (): Promise<DirectoryShop[]> => {
 });
 
 /** Everything the shop pages count and show, with nothing listed twice. */
-export const getShopDirectory = cache(async () => {
-  const [members, all] = await Promise.all([getShops(), getDirectoryShops()]);
+async function loadShopDirectory(strict: boolean) {
+  const [members, all] = await Promise.all([getShops(), strict ? listDirectoryShops() : getDirectoryShops()]);
   const directory = withoutPicks(all, SHOP_PICKS);
   // A pick can be claimed too: link to its entry until it is.
   const claimable = new Map(
@@ -45,7 +45,14 @@ export const getShopDirectory = cache(async () => {
     })
   );
   return { members, directory, claimable };
-});
+}
+
+const loadOnce = cache(loadShopDirectory);
+
+/** `strict` fails when the directory can't be read, for pages that are saved and served again. */
+export function getShopDirectory({ strict = false } = {}) {
+  return loadOnce(strict);
+}
 
 /** Open UK jobs whose employer says they can sponsor a work visa. */
 export const getSponsoredJobs = cache(async (): Promise<Job[]> => {

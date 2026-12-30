@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { accountDeletionBlockers, deleteAccount } from '@/lib/db/account';
 import { deletePhotos } from '@/lib/photos';
+import { refreshShopPages } from '@/lib/shop-pages';
 
 /**
  * Erase the signed-in member's data (UK GDPR Article 17). The client then
@@ -26,6 +27,8 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: blockers[0], blockers }, { status: 409 });
   }
 
-  await deletePhotos(await deleteAccount(auth.profile.id));
+  const photos = await deleteAccount(auth.profile.id);
+  refreshShopPages(); // before the photos, in case removing those fails
+  await deletePhotos(photos);
   return NextResponse.json({ deleted: true });
 }

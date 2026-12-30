@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { z } from 'zod';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { deleteContent, updateOwnedContent, type ContentType } from '@/lib/db/moderation';
+import { refreshShopPages } from '@/lib/shop-pages';
 import { parseBody } from '@/lib/validation/schemas';
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -18,6 +19,7 @@ export async function handleDelete(type: Exclude<ContentType, 'profile'>, id: st
   });
   switch (result) {
     case 'deleted':
+      if (type === 'service') refreshShopPages();
       return NextResponse.json({ deleted: true });
     case 'not_found':
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -50,5 +52,6 @@ export async function handleUpdate<S extends z.ZodTypeAny>(
   if (result === 'forbidden') {
     return NextResponse.json({ error: 'You can only edit your own content' }, { status: 403 });
   }
+  if (type === 'service') refreshShopPages();
   return NextResponse.json(result);
 }

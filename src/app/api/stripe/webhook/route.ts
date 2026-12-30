@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { refreshShopPages } from '@/lib/shop-pages';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getStripe, getStripeWebhookSecret } from '@/lib/stripe/server';
@@ -81,6 +82,7 @@ export async function POST(request: NextRequest) {
     } else if (paid.product_type in PRODUCT_KIND) {
       const kind = PRODUCT_KIND[paid.product_type as keyof typeof PRODUCT_KIND];
       await activatePromotion(kind, paid.reference_id, PROMOTIONS[kind].days);
+      if (kind === 'service') refreshShopPages();
     }
   } else if (event.type === 'charge.refunded') {
     // Only full refunds undo the purchase. Partial refunds (e.g. a goodwill
@@ -90,6 +92,7 @@ export async function POST(request: NextRequest) {
     if (intentId && charge.refunded) {
       const payment = await getPaymentByIntent(intentId);
       if (payment) await applyRefund(payment);
+      refreshShopPages();
     }
   } else if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
     const session = event.data.object as Stripe.Checkout.Session;

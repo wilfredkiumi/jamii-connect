@@ -7,6 +7,7 @@ import { listServices, createService } from '@/lib/db/services';
 import { getAuthenticatedUser } from '@/lib/auth/verify-token';
 import { flagForReview, refusal, screenContent } from '@/lib/ai/moderation';
 import { requireDiasporaLister } from '@/lib/trust/guard';
+import { refreshShopPages } from '@/lib/shop-pages';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
     featured_until: null,
     provider_id: auth.profile.id,
   });
+  refreshShopPages();
   await flagForReview(screen, 'service', service.id);
   return NextResponse.json(service, { status: 201 });
 }
